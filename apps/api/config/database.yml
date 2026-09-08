@@ -4,8 +4,8 @@ default: &default
   encoding: unicode
   pool: <%= ENV.fetch("RAILS_MAX_THREADS", 5) %>
   host: <%= ENV.fetch("PGHOST", "127.0.0.1").to_json %>
-  port: <%= ENV.fetch("PGPORT", 54329) %>
-  username: <%= ENV.fetch("PGUSER", "postgres").to_json %>
+  port: 54339
+  username: meta_clinic_owner
   password: <%= ENV["PGPASSWORD"].to_json %>
   connect_timeout: 5
   variables:
@@ -15,12 +15,12 @@ default: &default
 
 development:
   <<: *default
-  database: <%= ENV.fetch("APPLY_DEVELOPMENT_DATABASE", "apply_development").to_json %>
+  database: <%= ENV.fetch("META_CLINIC_DEVELOPMENT_DATABASE", "meta_clinic_development").to_json %>
 
 test:
   <<: *default
-  database: <%= ENV.fetch("APPLY_TEST_DATABASE", "apply_test").to_json %>
+  database: <%= ENV.fetch("META_CLINIC_TEST_DATABASE", "meta_clinic_test").to_json %>
 
 production:
   <<: *default
-  database: <%= ENV.fetch("PGDATABASE", "apply").to_json %>
+  database: <%= ENV.fetch("PGDATABASE", "meta_clinic").to_json %>

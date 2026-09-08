@@ -22,7 +22,7 @@ class Clinic::Inventory::PharmacyTest < ActiveSupport::TestCase
   end
 
   test "batch and actor composite references reject cross-clinic inserts" do
-    other = Clinic::Practice.create!(name: "Other test clinic")
+    other = create_operational_practice!(name: "Other test clinic")
     assert_database_rejects(ActiveRecord::StatementInvalid) do
       Clinic::Inventory::PharmacyBatch.insert_all!([ @batch.attributes.except("id").merge("practice_id" => other.id, "lot_number" => "INVALID") ])
     end

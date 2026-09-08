@@ -1,6 +1,6 @@
-# APPly Rails API
+# meta_clinic Rails API
 
-See [the repository README](../../README.md) for orientation, [developer documentation](../../docs/development/README.md) for workflow, and [Software Architecture](../../APPlyVault/03%20Execution/Software%20Architecture.md) for module ownership. Local startup and verification are below.
+See [the repository README](../../README.md) for orientation, [developer documentation](../../docs/development/README.md) for workflow, and [Software Architecture](../../meta_clinic_vault/03%20Execution/Software%20Architecture.md) for module ownership. Local startup and verification are below.
 
 **PostgreSQL is now required in every application environment.** The installed EC2 bootstrap images still use SQLite pending the reviewed maintenance cutover; see [the cutover runbook](../../ops/aws/ec2/postgres-cutover.md). Existing SQLite files are preserved solely as conversion/recovery sources, never an alternative application adapter.
 
@@ -27,7 +27,7 @@ Clinic data is a non-production synthetic prototype. Separate prefixed tables, p
 
 The pharmacy module at `/clinic/pharmacy` uses a shared office/pharmacy ledger, exact typed quantities, lot/location balances, separate receipt provenance/costs, overlapping holds, count observations/approvals and versioned synthetic configuration. Database constraints/triggers enforce clinic/actor references, exact units, nonnegative stock and protected history. Receipt retries do not repost stock. Catalog changes retain actor/field metadata. Action permissions distinguish catalog, receipt, adjustment, hold, release, count and configuration. Existing package history is retained without reinterpretation. `db/structure.sql`, generated from `db/migrate/`, is the canonical PostgreSQL schema. The founder removed the former reference proposal; no runtime or migration depends on it.
 
-`Integrations::Fda::NdcDirectory` performs only explicit public-directory searches over HTTPS, with time/size limits and controlled query fields. The lookup is rate-limited per account; no API key, background polling or bulk ingestion is configured. Responses are escaped as text. Signed import references expire after 20 minutes and are bound to the initiating clinic/account; public results cannot choose local ownership or add stock. See [Clinic Workspace](../../APPlyVault/03%20Execution/Clinic%20Workspace.md) and [PostgreSQL and Inventory Foundation](../../APPlyVault/03%20Execution/PostgreSQL%20and%20Inventory%20Foundation.md) for supported features and intentional exclusions.
+`Integrations::Fda::NdcDirectory` performs only explicit public-directory searches over HTTPS, with time/size limits and controlled query fields. The lookup is rate-limited per account; no API key, background polling or bulk ingestion is configured. Responses are escaped as text. Signed import references expire after 20 minutes and are bound to the initiating clinic/account; public results cannot choose local ownership or add stock. See [Clinic Workspace](../../meta_clinic_vault/03%20Execution/Clinic%20Workspace.md) and [PostgreSQL and Inventory Foundation](../../meta_clinic_vault/03%20Execution/PostgreSQL%20and%20Inventory%20Foundation.md) for supported features and intentional exclusions.
 
 ## Production runtime configuration
 
@@ -88,7 +88,7 @@ The same `bin/dev start`, `restart`, `status`, and `stop` lifecycle supervises `
 
 Open [local login](http://localhost:3000/login) and explicitly choose **Continue as demo client**. Each entry creates an isolated fictional Test Clinic and demo launch document. Navigation never creates a session; there is no clinic picker or public signup. Do not expose or tunnel the development server. Normal accounts use the interactive `members:create` task after payment confirmation; assisted password reset revokes sessions. No email delivery or payment automation is implemented.
 
-For reusable local personas, run `APP_DEVELOPMENT_LOGIN=1 bin/postgres exec bin/rails members:prepare_test_accounts` in your own development database, then start the app with the same flag. The local login selector offers Test Client A, Test Client B, Test Admin (inquiry inbox, no clinic), Test Disabled (expected denial), and OmniLogin. Omni's existing clinic is populated in place with the rich patient, appointment, encounter, vital-sign and SOAP scenarios described below; it is not reassigned to a backend-review clinic. Client progress and separate test clinics persist across visits; repeated setup preserves existing state and refuses identity conflicts. No passwords are issued, and these profiles cannot use ordinary password login or hosted shortcuts. Sessions have an absolute 12-hour maximum, including legacy sessions originally issued with a longer expiry. See [Client Access Workflow](../../APPlyVault/03%20Execution/Client%20Access%20Workflow.md) for accepted structure and remaining production gates.
+For reusable local personas, run `APP_DEVELOPMENT_LOGIN=1 bin/postgres exec bin/rails members:prepare_test_accounts` in your own development database, then start the app with the same flag. The local login selector offers Test Client A, Test Client B, Test Admin (inquiry inbox, no clinic), Test Disabled (expected denial), and OmniLogin. Omni's existing clinic is populated in place with the rich patient, appointment, encounter, vital-sign and SOAP scenarios described below; it is not reassigned to a backend-review clinic. Client progress and separate test clinics persist across visits; repeated setup preserves existing state and refuses identity conflicts. No passwords are issued, and these profiles cannot use ordinary password login or hosted shortcuts. Sessions have an absolute 12-hour maximum, including legacy sessions originally issued with a longer expiry. See [Client Access Workflow](../../meta_clinic_vault/03%20Execution/Client%20Access%20Workflow.md) for accepted structure and remaining production gates.
 
 ## Refactor compatibility
 
@@ -98,7 +98,7 @@ The generated nested `.github/dependabot.yml` remains dormant; moving it to repo
 
 ## Final backend verification and synthetic scenarios
 
-The [backend verification report](../../APPlyVault/03%20Execution/Backend%20Verification%20Report.md) maps all 68 ERD entities and 103 diagram edges, records tests and corrections, and identifies the remaining security/clinical gaps. The current backend is synthetic-only; field names beginning with `encrypted_` do not yet establish encryption, and operation/read auditing remains incomplete.
+The [backend verification report](../../meta_clinic_vault/03%20Execution/Backend%20Verification%20Report.md) maps all 68 ERD entities and 103 diagram edges, records tests and corrections, and identifies the remaining security/clinical gaps. The current backend is synthetic-only; field names beginning with `encrypted_` do not yet establish encryption, and operation/read auditing remains incomplete.
 
 For richer local scenarios, explicitly opt in on your own development database:
 
@@ -115,7 +115,7 @@ Passwords are random and never printed. Use the existing interactive `members:re
 
 ## CSV-backed dev seed data
 
-From the repository root, `bin/dev reset-data --yes` explicitly replants `db/seed_data/bulk_v1`. No start, restart or refresh command resets data. The reset truncates the explicitly guarded application tables, preserves Rails metadata tables, refuses any database outside the selected loopback `apply*_development` boundary, and leaves services stopped so readiness can be established separately with `bin/dev start`. The lower-level `dev:refresh_seed` task remains internal compatibility behavior and is not part of the public lifecycle.
+From the repository root, `bin/dev reset-data --yes` explicitly replants `db/seed_data/bulk_v1`. No start, restart or refresh command resets data. The reset truncates the explicitly guarded application tables, preserves Rails metadata tables, refuses any database outside the selected loopback `meta_clinic*_development` boundary, and leaves services stopped so readiness can be established separately with `bin/dev start`. The lower-level `dev:refresh_seed` task remains internal compatibility behavior and is not part of the public lifecycle.
 
 Regenerate the checked-in CSV bundle with:
 
@@ -125,4 +125,4 @@ ruby script/generate_bulk_seed_csv.rb
 
 The bundle contains 100 patients, 220 visits, 220 invoices with five lines each (1,100 `clinic_invoice_lines`), 100 office items, 100 pharmacy products, 200 pharmacy batches and receipts, plus payments, coverage versions, credits, refunds, claims, role grants and inventory adjustments. Records are dated across the prior 90 days. Invoice balances exercise draft, void, paid, partial and open views; paid/partial/open are represented by posted invoices with their corresponding allocation balances.
 
-The user rows include `omni@test.com`, `admin@test.com`, `clinician1@test.com`, `clinician2@test.com`, `staff1@test.com`, `staff2@test.com`, `inventory1@test.com`, `inventory2@test.com`, `billing1@test.com`, `billing2@test.com`, `frontdesk@test.com`, `reader@test.com`, and an inactive `disabled@test.com`. The Omni account uses the existing local development account verifier; the other active role accounts use the deterministic local password form `ApplyDev-<user_key>-2026!`. These addresses are for the local dev database only. See [`db/seed_data/bulk_v1/README.md`](db/seed_data/bulk_v1/README.md) for the CSV map and integrity rules.
+The user rows include `omni@test.com`, `admin@test.com`, `clinician1@test.com`, `clinician2@test.com`, `staff1@test.com`, `staff2@test.com`, `inventory1@test.com`, `inventory2@test.com`, `billing1@test.com`, `billing2@test.com`, `frontdesk@test.com`, `reader@test.com`, and an inactive `disabled@test.com`. The Omni account uses the existing local development account verifier; the other active role accounts use the deterministic local password form `MetaClinicDev-<user_key>-2026!`. These addresses are for the local dev database only. See [`db/seed_data/bulk_v1/README.md`](db/seed_data/bulk_v1/README.md) for the CSV map and integrity rules.

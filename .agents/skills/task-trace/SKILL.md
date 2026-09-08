@@ -21,7 +21,7 @@ Use these categories: `agent`, `git`, `dependency`, `database`, `server`, `test`
 
 - Wrap a shell command with `bin/task-trace span TRACE CATEGORY "SAFE LABEL" -- COMMAND ...`. The trace stores only the supplied label, category, timing and exit status; it does not store the command, arguments, environment or output.
 - Around a non-shell tool or other observable interval, run `bin/task-trace begin TRACE CATEGORY "SAFE LABEL"`, retain its span ID, perform the work, then run `bin/task-trace end TRACE SPAN_ID ok`. End it as `failed` or `interrupted` when that is the observed outcome.
-- Prefer one meaningful span for a cohesive operation over a span for every trivial read. Use nested tool telemetry when a repository command, such as `bin/dev`, already emits spans into the path named by `APPLY_TASK_TRACE`.
+- Prefer one meaningful span for a cohesive operation over a span for every trivial read. Use nested tool telemetry when a repository command, such as `bin/dev`, already emits spans into the path named by `META_CLINIC_TASK_TRACE`.
 - Never place secrets, credentials, URLs with tokens, database values, user data, complete commands or raw tool output in a span label. Synthetic labels still remain generic.
 
 If trace bookkeeping itself fails, continue the authorized task, disclose the coverage gap and do not invent timing.

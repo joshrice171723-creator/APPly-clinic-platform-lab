@@ -7,7 +7,7 @@ Backlinks:
 - [ROADMAP.md](ROADMAP.md)
 - [CLINICIAN_LEARNING_AUDIT_PLAN.md](CLINICIAN_LEARNING_AUDIT_PLAN.md)
 - [Healthcare Capability Roadmap Index](../ROADMAP_INDEX.md)
-- Shortcut planning Story `sc-410`
+- current Codex task planning Story `sc-410`
 
 ## Objective
 
@@ -60,14 +60,14 @@ First supported entry points:
 Later entry points:
 
 - Scribe Assessment or Plan review after the independent evidence workflow is trusted;
-- laboratory results only after APPly has a reviewed lab-result source contract; and
+- laboratory results only after meta_clinic has a reviewed lab-result source contract; and
 - patient-context evidence reasoning only after its separate privacy, model, intended-use, and clinical-safety gate.
 
 The tracking-board row is not a valid first entry point because the current chart workflow requires patient/encounter confirmation before opening protected clinical context.
 
 ### Evidence sidecar
 
-The sidecar should follow APPly’s “Clinical Wayfinding Ledger” direction: quiet, dense but not cramped, explicit state, restrained color, MUI components, desktop/tablet first, and full keyboard/focus support.
+The sidecar should follow meta_clinic’s “Clinical Wayfinding Ledger” direction: quiet, dense but not cramped, explicit state, restrained color, MUI components, desktop/tablet first, and full keyboard/focus support.
 
 It contains:
 
@@ -84,7 +84,7 @@ Closing the sidecar does not create learning. Unsaved reflection drafts particip
 
 ### Save learning moment
 
-After meaningful engagement, APPly may surface a small suggestion. It must never show celebratory credit language. The review sheet contains:
+After meaningful engagement, meta_clinic may surface a small suggestion. It must never show celebratory credit language. The review sheet contains:
 
 - deidentified topic and learning objective;
 - exact evidence/source snapshot represented;
@@ -349,7 +349,7 @@ Immutable deidentified snapshot following the proven payroll-export pattern.
 
 ### `Clinic::Learning::ExternalSubmission`
 
-Record of a clinician’s external self-report; not proof that APPly awarded or verified credit.
+Record of a clinician’s external self-report; not proof that meta_clinic awarded or verified credit.
 
 | Attribute | Purpose |
 |---|---|
@@ -513,11 +513,11 @@ Every event is tenant-scoped, server-attributed, correlated, idempotent where ap
 | Audit persistence fails | Fail closed for protected release or state change. |
 | Feature disabled | Hide entry points, keep existing records readable/exportable under explicit policy, and stop new provider calls. |
 
-## Build sequence and Shortcut execution map
+## Build sequence and current Codex task execution map
 
-Each outcome remains in Shortcut Backlog until separately claimed and preflighted. Do not start all stories at once.
+Each outcome remains in current Codex task Backlog until separately claimed and preflighted. Do not start all stories at once.
 
-| Order | Shortcut | Outcome | Dependencies and freeze condition |
+| Order | current Codex task | Outcome | Dependencies and freeze condition |
 |---:|---|---|---|
 | 1 | `sc-412` | Define policy, claims language, privacy, clinician ownership, time, attestation, sources, correction, and governance. | No implementation begins until the product boundary is approved. |
 | 2 | `sc-413` | Build general-education evidence sessions, allowlisted retrieval, exact citations, immutable answer revisions, and engagement evidence. | Blocked by `sc-412`; freeze after complete backend/frontend/provider/error-state implementation. |
@@ -579,7 +579,7 @@ A phase is not complete because screens exist or unit tests pass. Completion req
 - audit, idempotency, conflicts, stale context, corrections, and rollback work;
 - desktop/tablet, keyboard, screen-reader, narrow-layout, and failure states are verified;
 - the [audit plan](CLINICIAN_LEARNING_AUDIT_PLAN.md) has current evidence; and
-- product copy never exceeds APPly’s actual accreditation authority.
+- product copy never exceeds meta_clinic’s actual accreditation authority.
 
 ## Planning sources
 

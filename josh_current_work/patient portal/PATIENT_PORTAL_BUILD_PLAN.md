@@ -5,7 +5,7 @@
 - [Capability roadmap](ROADMAP.md)
 - [Patient portal audit plan](PATIENT_PORTAL_AUDIT_PLAN.md)
 - [Shared roadmap index](../ROADMAP_INDEX.md)
-- Host implementation roadmap: `APPlyVault/03 Execution/Patient Portal Implementation Roadmap.md`
+- Host implementation roadmap: `meta_clinic_vault/03 Execution/Patient Portal Implementation Roadmap.md`
 
 Status: implementation planning artifact. The current repository contains a billing-only local development slice; this plan describes the remaining implementation and does not authorize production operation.
 
@@ -193,7 +193,7 @@ Test keyboard-only navigation, visible focus, screen-reader labels/status announ
 ## 8. Security, privacy, and operations
 
 - Enforce identity, practice, patient, capability, relationship, and current session state on every read/write; hidden UI is not authorization.
-- Use Rails encryption for protected fields, managed secrets for production keys, TLS, rotation/recovery evidence, and no raw PAN/CVC in APPly.
+- Use Rails encryption for protected fields, managed secrets for production keys, TLS, rotation/recovery evidence, and no raw PAN/CVC in meta_clinic.
 - Redact request bodies, diagnoses, results, note text, tokens, full contact values, processor metadata, and document content from logs, telemetry, URLs, titles, notifications, and error messages.
 - Apply rate limits to login, invitation/recovery, step-up, request submission, payment intent, downloads, and webhook endpoints. Use generic enumeration-safe responses.
 - Keep audit data append-only and separately access-controlled. Record invite, activate, step-up, recovery, revoke, read, download, submit, transition, release, payment, webhook, allocation, refund, denial, and failure outcomes.

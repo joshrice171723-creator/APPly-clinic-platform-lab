@@ -152,7 +152,7 @@ module Clinic
       private_class_method :provider
 
       def self.provider_name
-        ENV["APPLY_REMINDERS_PROVIDER"] == "twilio_test" ? "twilio_test" : "synthetic"
+        ENV["META_CLINIC_REMINDERS_PROVIDER"] == "twilio_test" ? "twilio_test" : "synthetic"
       end
       private_class_method :provider_name
 

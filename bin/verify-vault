@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate APPly vault notes, links, frontmatter and Home reachability."""
+"""Validate meta_clinic vault notes, links, frontmatter and Home reachability."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent.parent
-VAULT = ROOT / "APPlyVault"
+VAULT = ROOT / "meta_clinic_vault"
 WIKI_LINK = re.compile(r"!?\[\[([^\]]+)\]\]")
 MARKDOWN_LINK = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
 HEADING = re.compile(r"^#{1,6}\s+(.+?)\s*$")
@@ -175,7 +175,7 @@ def main() -> int:
         queue.extend(graph[current] - visited)
     for path in note_paths:
         if path not in visited:
-            errors.append(f"{path.relative_to(ROOT)}: note is not reachable from APPlyVault/00 Home.md")
+            errors.append(f"{path.relative_to(ROOT)}: note is not reachable from meta_clinic_vault/00 Home.md")
 
     if errors:
         print("Vault/instruction verification failed:", file=sys.stderr)

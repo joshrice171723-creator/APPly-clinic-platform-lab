@@ -57,7 +57,7 @@ export function Login({
         </p>
         {!developmentLogin && (
           <p className="page-fine-print">
-            APPly provides your account after payment. There is no public
+            meta_clinic provides your account after payment. There is no public
             signup. Need access help? <a href="/contact">Contact us.</a>
           </p>
         )}
@@ -96,7 +96,7 @@ export function Login({
             <p>
               {employeePortal
                 ? "Clinic employees use the account provided by their organization."
-                : "Customers use the account provided by APPly."}
+                : "Customers use the account provided by meta_clinic."}
             </p>
             <Form endpoint="/api/session" submit="Sign in" onSuccess={done}>
               <Field

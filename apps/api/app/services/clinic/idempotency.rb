@@ -14,7 +14,7 @@ module Clinic
     OPERATION_PATTERN = /\A[a-z][a-z0-9_.-]{0,119}\z/
     LEGACY_DIGEST_ALGORITHM = "sha256-v0"
     DIGEST_ALGORITHM = "hmac-sha256-v1"
-    DIGEST_KEY_PURPOSE = "apply/clinic-operation-receipts/payload-digest/#{DIGEST_ALGORITHM}"
+    DIGEST_KEY_PURPOSE = "meta_clinic/clinic-operation-receipts/payload-digest/#{DIGEST_ALGORITHM}"
     DIGEST_KEY_ITERATIONS = 1_000
     DIGEST_KEY_HASH = OpenSSL::Digest::SHA1
     DEFAULT_DIGEST_KEY_ID = "secret_key_base"

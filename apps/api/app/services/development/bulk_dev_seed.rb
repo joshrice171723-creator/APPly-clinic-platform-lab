@@ -22,10 +22,13 @@ module Development
           roles = seed_roles(rows.fetch("roles.csv"))
           organization = Organization.find_or_create_by!(name: ORGANIZATION_NAME)
           practice = Clinic::Practice.find_or_initialize_by(name: PRACTICE_NAME)
+          new_practice = practice.new_record?
           practice.organization = organization
           practice.timezone = TIME_ZONE
           practice.created_at ||= seed_timestamp(as_of, 0, hour: 7)
+          practice.initial_configuration_lifecycle_state = "finalized" if new_practice
           practice.save!
+          require_finalized_configuration!(practice)
 
           users = seed_users(practice, rows.fetch("users.csv"), rows.fetch("role_grants.csv"), roles, as_of)
           seed_staff_members(practice, rows.fetch("users.csv"), as_of)
@@ -40,6 +43,7 @@ module Development
       def ready?
         practice = Clinic::Practice.find_by(name: PRACTICE_NAME)
         practice.present? &&
+          practice.active_configuration_version&.finalized? &&
           practice.patients.count == 100 &&
           practice.patients.where("reference LIKE ?", "SYNTH_PAT_%").count == 100 &&
           practice.clinician_profiles.where("reference LIKE ?", "SYNTH_PROV_%").count == 2 &&
@@ -54,6 +58,12 @@ module Development
       end
 
       private
+
+      def require_finalized_configuration!(practice)
+        return if practice.active_configuration_version&.finalized?
+
+        raise "Bulk synthetic fixtures require a finalized configuration created with the fixture practice."
+      end
 
       def load_rows
         files = %w[
@@ -112,7 +122,7 @@ module Development
             user.password = if row["password_profile"] == "omni"
               TestAccounts.send(:password_for, "omni")
             else
-              "ApplyDev-#{row.fetch('user_key')}-2026!"
+              "MetaClinicDev-#{row.fetch('user_key')}-2026!"
             end
             user.created_at = seed_timestamp(as_of, 0, hour: 7)
           end
@@ -523,7 +533,7 @@ module Development
       end
 
       def uuid(value)
-        hex = Digest::MD5.hexdigest("apply:bulk-dev-seed:v1:#{value}")
+        hex = Digest::MD5.hexdigest("meta_clinic:bulk-dev-seed:v1:#{value}")
         [hex[0, 8], hex[8, 4], hex[12, 4], hex[16, 4], hex[20, 12]].join("-")
       end
     end

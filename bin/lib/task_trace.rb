@@ -6,7 +6,7 @@ require "json"
 require "securerandom"
 require "time"
 
-module Apply
+module MetaClinic
   module TaskTrace
     SCHEMA_VERSION = 1
     CATEGORIES = %w[

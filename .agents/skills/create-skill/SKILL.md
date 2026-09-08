@@ -1,6 +1,6 @@
 ---
 name: create-skill
-description: Create or revise a focused APPly repository Agent Skill. Use when the user asks to add, scaffold, improve, or adapt an APPly repository skill.
+description: Create or revise a focused meta_clinic repository Agent Skill. Use when the user asks to add, scaffold, improve, or adapt an meta_clinic repository skill.
 ---
 
 # Create a repository skill
@@ -10,7 +10,7 @@ Create a capability under `.agents/skills/<skill-name>/` without moving product 
 ## Workflow
 
 1. Define one concrete job, trigger phrases, exclusions and observable output. Search existing repository skills first; revise an existing skill instead of creating an overlapping duplicate.
-2. For a job that depends on changing third-party APIs, frameworks or documentation, inspect the MCP tools actually available on the current host and the provider's official integration documentation. Prefer a first-party or explicitly selected MCP server for current upstream context; use the local lockfile, installed source, repository contracts and tests as truth for what APPly currently runs.
+2. For a job that depends on changing third-party APIs, frameworks or documentation, inspect the MCP tools actually available on the current host and the provider's official integration documentation. Prefer a first-party or explicitly selected MCP server for current upstream context; use the local lockfile, installed source, repository contracts and tests as truth for what meta_clinic currently runs.
 3. Inspect the live server tool catalog before naming tools because published packages and setup pages can temporarily differ. Name the required MCP capability and a bounded fallback in the skill. Do not assume a server or tool exists, invent tool names, make a documentation server authoritative over local code, or install/configure an integration unless the current task explicitly authorizes it. OpenAI's current MCP configuration and example-server index is at `https://developers.openai.com/codex/mcp`; it is a discovery starting point, not an exhaustive allowlist.
 4. Keep `SKILL.md` concise. Its YAML frontmatter must contain a kebab-case `name` matching the folder and a discriminating `description`. Put conditional detail in `references/`, deterministic repeated logic in `scripts/` and output material in `assets/` only when each has a concrete use.
 5. Keep automatic discovery unless the user wants a command-like or explicit-only skill. For explicit-only behavior, add `agents/openai.yaml` with `policy.allow_implicit_invocation: false` and say so in the description.

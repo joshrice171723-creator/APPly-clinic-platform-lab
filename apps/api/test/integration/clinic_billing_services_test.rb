@@ -3,8 +3,8 @@ require "test_helper"
 class ClinicBillingServicesTest < ActionDispatch::IntegrationTest
   setup do
     organization = Organization.create!(name: "Billing catalog test organization")
-    @practice = Clinic::Practice.create!(name: "Billing catalog practice", organization: organization, timezone: "UTC")
-    @other_practice = Clinic::Practice.create!(name: "Other billing practice", organization: organization, timezone: "UTC")
+    @practice = create_operational_practice!(name: "Billing catalog practice", organization: organization, timezone: "UTC")
+    @other_practice = create_operational_practice!(name: "Other billing practice", organization: organization, timezone: "UTC")
     @password = SecureRandom.hex(18)
     @actor = User.create!(email_address: "billing-catalog@example.invalid", password: @password)
     @membership = @practice.memberships.create!(user: @actor)

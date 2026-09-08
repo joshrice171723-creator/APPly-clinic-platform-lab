@@ -8,7 +8,7 @@ The implementation companion is [PATIENT_PORTAL_BUILD_PLAN.md](PATIENT_PORTAL_BU
 
 ## Current state
 
-The APPly repository contains a local development billing-only slice: a patient-to-portal identity binding, a dedicated development patient login, a no-store patient context projection, and read-only cash ledger data. Omni can enter the same portal through the local development login and switch among any patients in the Omni-assigned practice within the current server session. Dormant appointment, intake, clinical, reminder, and request actions are blocked at the API boundary.
+The meta_clinic repository contains a local development billing-only slice: a patient-to-portal identity binding, a dedicated development patient login, a no-store patient context projection, and read-only cash ledger data. Omni can enter the same portal through the local development login and switch among any patients in the Omni-assigned practice within the current server session. Dormant appointment, intake, clinical, reminder, and request actions are blocked at the API boundary.
 
 The slice is not production-ready. The remaining work below is ordered by safety and dependency, not by the original calendar estimate.
 

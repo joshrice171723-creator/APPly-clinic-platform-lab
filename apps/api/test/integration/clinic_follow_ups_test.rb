@@ -7,7 +7,7 @@ class ClinicFollowUpsTest < ActionDispatch::IntegrationTest
     @password = SecureRandom.hex(18)
     organization = Organization.create!(name: "Follow-up Worklist Organization")
     @user = User.create!(email_address: "follow-up-owner@example.invalid", password: @password)
-    @practice = Clinic::Practice.create!(name: "Follow-up Worklist Practice", organization: organization)
+    @practice = create_operational_practice!(name: "Follow-up Worklist Practice", organization: organization)
     @membership = @practice.memberships.create!(user: @user)
     @coworker = create_membership(@practice, "follow-up-coworker@example.invalid")
     grant_permissions!(@membership, "staff_messaging.read")
@@ -47,7 +47,7 @@ class ClinicFollowUpsTest < ActionDispatch::IntegrationTest
     )
     private_request = create_request(conversation: private_conversation, assignee: hidden_member, due_at: 1.hour.from_now)
 
-    other_practice = Clinic::Practice.create!(
+    other_practice = create_operational_practice!(
       name: "Other Follow-up Practice",
       organization: @practice.organization
     )

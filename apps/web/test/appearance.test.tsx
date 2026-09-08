@@ -28,6 +28,7 @@ const user = {
   id: 7,
   email_address: "synthetic@example.invalid",
   admin: false,
+  can_access_implementation: false,
 };
 describe("account-owned appearance", () => {
   it.each(CLINIC_PALETTES)(
@@ -77,6 +78,9 @@ describe("account-owned appearance", () => {
       appearance: { ...DEFAULT_APPEARANCE, version: 2 },
     });
     expect(loginDestination("/clinic/settings")).toBe("/clinic/settings");
+    expect(loginDestination("/implementation/practices/41/locations")).toBe(
+      "/implementation/practices/41/locations",
+    );
     expect(loginDestination("//example.invalid")).toBe("/portal");
     expect(loginDestination("/clinic/settings?other=1")).toBe("/portal");
   });

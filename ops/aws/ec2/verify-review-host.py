@@ -17,12 +17,12 @@ from urllib.parse import urlsplit
 
 PROFILES = {
     "owner-review": {
-        "secret_id": "apply/staging/owner-review",
+        "secret_id": "meta_clinic/staging/owner-review",
         "username": "owner-review",
         "email": "owner-review@example.test",
     },
     "StagingDemoUser": {
-        "secret_id": "apply/staging/StagingDemoUser",
+        "secret_id": "meta_clinic/staging/StagingDemoUser",
         "username": "StagingDemoUser",
         "email": "staging-demo-user@example.test",
     },
@@ -41,7 +41,7 @@ def main():
     args = parser.parse_args()
     profile = PROFILES[args.profile]
     from pathlib import Path
-    origin = Path("/etc/apply/review-origin").read_text().strip()
+    origin = Path("/etc/meta_clinic/review-origin").read_text().strip()
     host = urlsplit(origin).hostname
     result = subprocess.run([
         "aws", "secretsmanager", "get-secret-value", "--region", "us-east-1",
@@ -110,7 +110,7 @@ def main():
             assert config["clinic_available"] is True
             status, context = request("GET", "/api/clinic/context")
             assert status == 200
-            assert context["practice"]["name"] == "APPly Staging Demo Clinic [Synthetic]"
+            assert context["practice"]["name"] == "meta_clinic Staging Demo Clinic [Synthetic]"
             assert all(context["capabilities"].values())
             for path, key, minimum in (
                 ("/api/clinic/patients", "patients", 4),
@@ -131,5 +131,6 @@ def main():
     print("PASS: public-name TLS, gateway denial, secure cookies, CSRF/foreign-origin denial, profile-scoped reviewer content, logout and replay rejection")
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
+    raise SystemExit('META_CLINIC_DISCONNECTED_ENTRYPOINT: cloud execution disabled')
     main()

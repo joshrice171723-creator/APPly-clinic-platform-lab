@@ -59,11 +59,11 @@ class MemberFlowsTest < ActionDispatch::IntegrationTest
 
   test "sign out revokes the database session and replay of the previous cookie" do
     sign_in
-    previous_cookie = cookies["_apply_session"]
+    previous_cookie = cookies["_meta_clinic_session"]
     delete "/api/session", headers: csrf_headers, as: :json
     assert_response :no_content
     assert_equal 0, MemberSession.count
-    cookies["_apply_session"] = previous_cookie
+    cookies["_meta_clinic_session"] = previous_cookie
     get "/api/materials"
     assert_response :unauthorized
   end

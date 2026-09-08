@@ -134,7 +134,7 @@ export function BillingPayments({
           <p className="billing-subtitle">
             Open a payment to review its invoices, refunds and printable
             receipts. Amounts after refunds do not subtract Stripe processing or
-            APPly application fees.
+            meta_clinic application fees.
           </p>
         </div>
         {canOpenPatient && (
@@ -547,7 +547,7 @@ export function BillingIncomeOutlook({ initial }: { initial: IncomeOutlook }) {
                 excluded. Existing subscription invoices are already in the
                 ledger and are not added again. Estimates are not profit or
                 guaranteed collections. Collected amounts are before Stripe
-                processing and APPly application fees.
+                processing and meta_clinic application fees.
               </Typography>
               <TableContainer>
                 <Table size="small" aria-label="Recorded baseline history">

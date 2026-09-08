@@ -2,7 +2,7 @@
 type: progress-record
 status: archived
 event_date: 2026-09-03
-source: APPlyVault/03 Execution/Progress Log.md
+source: meta_clinic_vault/03 Execution/Progress Log.md
 ---
 
 # 2026-09-03 — Startdev dirty-checkout continuation amended

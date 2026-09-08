@@ -1,8 +1,8 @@
 # Inventory M2 verification follow-up
 
 Date: 2026-09-05. Base: `bcb548d9ff8d8c1a7690908a1ef7e194e7b72b03`.
-Worktree: `C:/Users/joshr/Desktop/Work/APPly-inventory-program`.
-Branch: `codex/sc-253/inventory-program`. Claim and exact commit: [sc-264](https://app.shortcut.com/apply-1/story/264).
+Worktree: `C:/Users/joshr/Desktop/meta-clinic-inventory-program`.
+Branch: `codex/sc-253/inventory-program`. Claim and exact commit: [sc-264](https://unconfigured.invalid/meta_clinic/local-task/story/264).
 
 This follow-up supplements [M2b evidence](2026-09-05-inventory-program-m2b.md); it preserves the earlier failed checks as historical evidence. The [program audit](2026-09-05-inventory-program-audit.md) retains the source-based ranking and dependencies.
 

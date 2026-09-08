@@ -1,5 +1,5 @@
 AWSTemplateFormatVersion: '2010-09-09'
-Description: APPly delivery roles; trusted GitHub main and production environment only.
+Description: meta_clinic delivery roles; trusted GitHub main and production environment only.
 Parameters:
   EnableProduction:
     Type: String
@@ -33,7 +33,7 @@ Resources:
   ReleaseCommand:
     Type: AWS::SSM::Document
     Properties:
-      Name: apply-deploy-release
+      Name: meta_clinic-deploy-release
       DocumentType: Command
       Content:
         schemaVersion: '2.2'
@@ -58,11 +58,11 @@ Resources:
               timeoutSeconds: '600'
               runCommand:
                 - 'set -eu'
-                - 'exec /usr/local/sbin/apply-install-release "$SSM_image" "$SSM_webImage" "$SSM_generation"'
+                - 'exec /usr/local/sbin/meta_clinic-install-release "$SSM_image" "$SSM_webImage" "$SSM_generation"'
   StagingRole:
     Type: AWS::IAM::Role
     Properties:
-      RoleName: apply-github-staging
+      RoleName: meta_clinic-github-staging
       MaxSessionDuration: 3600
       AssumeRolePolicyDocument:
         Version: '2012-10-17'
@@ -95,12 +95,12 @@ Resources:
                 Resource: '*'
               - Effect: Allow
                 Action: ssm:PutParameter
-                Resource: !Sub 'arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/apply/releases/staging'
+                Resource: !Sub 'arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/meta_clinic/releases/staging'
   ProductionRole:
     Type: AWS::IAM::Role
     Condition: ProductionEnabled
     Properties:
-      RoleName: apply-github-production
+      RoleName: meta_clinic-github-production
       MaxSessionDuration: 3600
       AssumeRolePolicyDocument:
         Version: '2012-10-17'
@@ -136,10 +136,10 @@ Resources:
                 Resource: '*'
               - Effect: Allow
                 Action: ssm:GetParameter
-                Resource: !Sub 'arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/apply/releases/staging'
+                Resource: !Sub 'arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/meta_clinic/releases/staging'
               - Effect: Allow
                 Action: ssm:PutParameter
-                Resource: !Sub 'arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/apply/releases/production'
+                Resource: !Sub 'arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/meta_clinic/releases/production'
 Outputs:
   StagingRoleArn:
     Value: !GetAtt StagingRole.Arn

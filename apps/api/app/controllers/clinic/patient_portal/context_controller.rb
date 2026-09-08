@@ -36,7 +36,7 @@ module Clinic
         if payment_collection
           [
             "Online invoice payments use Stripe-hosted checkout in test mode.",
-            "Payment status may need reconciliation after returning to APPly. Contact the clinic for payment questions."
+            "Payment status may need reconciliation after returning to meta_clinic. Contact the clinic for payment questions."
           ]
         else
           [

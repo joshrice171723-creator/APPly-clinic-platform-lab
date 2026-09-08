@@ -154,7 +154,7 @@ module Clinic
         locked_practice = Clinic::Practice.lock("FOR SHARE").find(practice.id)
         locked_actor = User.lock("FOR SHARE").find(actor.id)
         Clinic::Authorization.authorize!(actor: locked_actor, practice: locked_practice, action: action)
-        ApplicationRecord.connection.execute("SELECT set_config('apply.inventory_action', #{ApplicationRecord.connection.quote(action)}, true)")
+        ApplicationRecord.connection.execute("SELECT set_config('meta_clinic.inventory_action', #{ApplicationRecord.connection.quote(action)}, true)")
         yield locked_practice, locked_actor
       rescue Clinic::Authorization::Denied => error
         raise ArgumentError, error.message

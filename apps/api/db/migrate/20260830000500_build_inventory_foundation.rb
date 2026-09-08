@@ -257,7 +257,7 @@ class BuildInventoryFoundation < ActiveRecord::Migration[8.1]
         IF (NEW.practice_id,NEW.stock_unit,NEW.quantity_scale,NEW.package_size,NEW.unit_reference) IS DISTINCT FROM (OLD.practice_id,OLD.stock_unit,OLD.quantity_scale,OLD.package_size,OLD.unit_reference) THEN RAISE EXCEPTION 'Create a verified package variant instead of changing historical units'; END IF;
         SELECT array_agg(n.key ORDER BY n.key) INTO fields FROM jsonb_each(to_jsonb(NEW)) n WHERE n.key<>'updated_at' AND n.value IS DISTINCT FROM to_jsonb(OLD)->n.key;
         IF fields IS NOT NULL THEN
-          actor := NULLIF(current_setting('apply.inventory_actor',true),'')::bigint;
+          actor := NULLIF(current_setting('meta_clinic.inventory_actor',true),'')::bigint;
           IF actor IS NULL THEN RAISE EXCEPTION 'Catalog changes require actor attribution'; END IF;
           INSERT INTO clinic_inventory_catalog_events (practice_id,product_id,actor_id,changed_fields,created_at,updated_at) VALUES (NEW.practice_id,NEW.id,actor,fields,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP);
         END IF;

@@ -4,8 +4,8 @@ class AbilityTest < ActiveSupport::TestCase
   setup do
     @user = User.create!(email_address: "ability-owner@example.invalid", password: SecureRandom.hex(20))
     @other_user = User.create!(email_address: "ability-other@example.invalid", password: SecureRandom.hex(20))
-    @practice = Clinic::Practice.create!(name: "Ability Clinic", timezone: "UTC")
-    @other_practice = Clinic::Practice.create!(name: "Other Ability Clinic", timezone: "UTC")
+    @practice = create_operational_practice!(name: "Ability Clinic", timezone: "UTC")
+    @other_practice = create_operational_practice!(name: "Other Ability Clinic", timezone: "UTC")
     @membership = Clinic::Membership.create!(practice: @practice, user: @user)
     @other_membership = Clinic::Membership.create!(practice: @other_practice, user: @other_user)
     @patient = Clinic::Care::Patient.create!(practice: @practice, display_name: "Synthetic Owner", reference: "ABILITY-001")

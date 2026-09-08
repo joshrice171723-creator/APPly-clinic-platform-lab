@@ -4,7 +4,7 @@
 
 ## Active delivery checkpoint — 2026-09-06
 
-Implementation is authorized, including routine design choices and forward migrations. This is a local implementation and verification pass, not deployment or payroll/legal acceptance. Base checkout: `C:/Users/joshr/Desktop/Work/APPly`, `main`, integration base `5d2025c`.
+Implementation is authorized, including routine design choices and forward migrations. This is a local implementation and verification pass, not deployment or payroll/legal acceptance. Base checkout: `C:/Users/joshr/Desktop/meta-clinic`, `main`, integration base `5d2025c`.
 
 ## Integrated ownership and entry points
 
@@ -13,7 +13,7 @@ Implementation is authorized, including routine design choices and forward migra
 - Clock/timecards (Sol high): scoped implementation and test corrections in progress; root owns runtime and database verification.
 - Coordinator: shared authorization/context, `/clinic/workforce` navigation, `/workforce/kiosk`, `/workforce/activate`, route contracts, payroll CSV versions/batches, schema integration and verification.
 
-Migrations `20260906001000`–`20260906001400` are applied to isolated `apply_workforce_01a075b2_test`. Migration 014 adds historical assignment exclusion constraints and required request timestamps. Workforce schema blocks are integrated without staging the preexisting unrelated `db/structure.sql` changes.
+Migrations `20260906001000`–`20260906001400` are applied to isolated `meta_clinic_workforce_01a075b2_test`. Migration 014 adds historical assignment exclusion constraints and required request timestamps. Workforce schema blocks are integrated without staging the preexisting unrelated `db/structure.sql` changes.
 
 ## Decisions
 
@@ -21,7 +21,7 @@ Migrations `20260906001000`–`20260906001400` are applied to isolated `apply_wo
 - USB keyboard-style barcode scanners and optional supported-browser camera scanning use Code 128. No new hardware service or library dependency.
 - All location features are explicitly configurable; false overrides remain false and null means inherit. Missing overtime/pay rules block approval/export rather than supply a statutory assumption.
 - Payroll support is custom CSV with configured headings and per-location employee IDs, immutable batch downloads, formula-safe cells, retry identity and explicit corrective exports. No live payroll provider or payments.
-- Existing APPly MUI composition is preserved. MUI MCP was unavailable; installed types and official documentation were used. General visual redesign is out of scope.
+- Existing meta_clinic MUI composition is preserved. MUI MCP was unavailable; installed types and official documentation were used. General visual redesign is out of scope.
 
 ## Verified so far
 
@@ -32,7 +32,7 @@ Migrations `20260906001000`–`20260906001400` are applied to isolated `apply_wo
 - Existing backend race verification passed (allocation, address, room/revision races, inventory, restricted history role).
 - PostgreSQL verification passed legacy upgrade, concurrent inventory/settings, backup restore and fresh migrations.
 
-## Unified employee administration — Shortcut sc-382
+## Unified employee administration — current Codex task sc-382
 
 - `/clinic/workforce/employees` is now the single admin surface for employee name, job title, clinic login linkage or invitation, workforce role, assigned sites and effective date.
 - The duplicate Employees navigation item is removed. `/clinic/staff` remains a backwards-compatible redirect to Workforce Employees.
@@ -40,7 +40,7 @@ Migrations `20260906001000`–`20260906001400` are applied to isolated `apply_wo
 - Existing-account linkage creates the staff directory record, employment, sites and workforce role in one transaction. Roles remain clinic-scoped authorization data on the linked membership rather than employment attributes.
 - Focused backend verification passes: 14 runs, 101 assertions, no failures. Focused navigation verification passes: 8 tests. Eager loading, targeted RuboCop, `git diff --check` and `ruby bin/verify-web` pass.
 - The full web suite passes 199 tests with two unrelated existing failures in Staff Messaging copy and Tracking Board CSS scoping. Typecheck remains blocked only by existing MUI API errors in Reminders and Staff Messaging; no employee-workforce type errors were reported.
-- Shortcut story: https://app.shortcut.com/apply-1/story/382
+- current Codex task story: #382
 
 ## Continuing checks / known gaps
 
@@ -49,7 +49,7 @@ Migrations `20260906001000`–`20260906001400` are applied to isolated `apply_wo
 - Full web build currently encounters preexisting MUI API incompatibilities in Reminders and StaffMessaging; workforce typography correction is applied. Do not claim a passing build.
 - Managed restart initially failed stopping a stale API PID. The repository HTTP/session/CSRF verification subsequently passed without resetting data.
 - Browser automation initialization timed out twice. No live screenshot, physical scanner, camera or responsive visual proof yet.
-- Shortcut OAuth was refreshed and story sc-382 is claimed. Final tracker status should remain In Review until human review.
+- current Codex task OAuth was refreshed and story sc-382 is claimed. Final tracker status should remain In Review until human review.
 - No deployment, external email, real employee/patient data or live provider activity occurred.
 
 Keep existing source/plan paths; update this checkpoint with final commits and evidence rather than create another queue.

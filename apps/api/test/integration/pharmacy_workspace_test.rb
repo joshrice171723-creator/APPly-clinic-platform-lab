@@ -13,6 +13,9 @@ class PharmacyWorkspaceTest < ActionDispatch::IntegrationTest
     @practice = @membership.practice
     @other_user = User.create!(email_address: "other-pharmacy@example.invalid", password: @password)
     @other = Development::TestClinic.create!(@other_user).practice
+    Clinic::Inventory::ManageLocation.call(
+      practice: @practice, actor: @user, attributes: { name: "Test shelf", kind: "storage" }
+    )
     @product = Clinic::Inventory::PharmacyProduct.create!(practice: @practice, name: "Example tablets", sku: "EXAMPLE-1", reorder_point: 5)
     post "/api/session", params: { email_address: @user.email_address, password: @password }, headers: csrf_headers, as: :json
   end
@@ -27,7 +30,7 @@ class PharmacyWorkspaceTest < ActionDispatch::IntegrationTest
   end
 
   def receipt
-    { batch: { lot_number: "TEST-LOT", location: "Test shelf", expires_on: (Date.current + 90).to_s, supplier: "Fictional supplier" }, amount: "10", reason: "Synthetic receipt", request_key: SecureRandom.uuid }
+    { batch: { lot_number: "TEST-LOT", location: "Test shelf", expires_on: (Date.current + 90).to_s, supplier: "Fictional supplier" }, amount: "10", input_unit: "package", reason: "Synthetic receipt", request_key: SecureRandom.uuid }
   end
 
   def receive(payload = receipt)
@@ -92,11 +95,13 @@ class PharmacyWorkspaceTest < ActionDispatch::IntegrationTest
     product = Clinic::Inventory::PharmacyProduct.order(:id).last
     assert_equal @practice.id, product.practice_id
     assert_equal "manual", product.source
-    assert_nil product.ndc
     get "/api/clinic/pharmacy/#{product.id}", headers: @headers
     assert_response :success
     assert_equal "<script>Fictional</script>", response.parsed_body.dig("product", "name")
     assert_equal 0, product.on_hand_quantity
+    assert_equal "9999-9999-99", product.ndc
+    assert_equal "manual", product.source
+    assert_nil product.imported_at
   end
 
   test "receiving is atomic and idempotent and rejects changed retry payloads" do

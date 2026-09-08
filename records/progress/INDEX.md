@@ -1,7 +1,7 @@
 # Progress archive index
 
 These monthly files preserve the full dated contents removed from the active
-[Progress Log](../../APPlyVault/03%20Execution/Progress%20Log.md). The active log
+[Progress Log](../../meta_clinic_vault/03%20Execution/Progress%20Log.md). The active log
 is now a current-window index with compatibility headings for older anchors.
 Historical entries remain event-dated and are not current status.
 

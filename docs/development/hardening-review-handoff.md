@@ -1,6 +1,6 @@
 # Hardening review handoff — 2026-09-07
 
-This is a local, fictional-development review handoff. It records implementation and verification evidence; it does **not** certify APPly as production-ready, HIPAA compliant, clinically accepted, or safe for real payments or patient data.
+This is a local, fictional-development review handoff. It records implementation and verification evidence; it does **not** certify meta_clinic as production-ready, HIPAA compliant, clinically accepted, or safe for real payments or patient data.
 
 ## Review focus
 
@@ -11,7 +11,7 @@ This is a local, fictional-development review handoff. It records implementation
 
 ## Verification actually completed
 
-- Existing full ClinicWorkspace integration: **28 runs, 306 assertions**, green against `apply_finalization_20260907_a`; log: `apps/api/tmp/finalization-clinic-workspace-full.log`.
+- Existing full ClinicWorkspace integration: **28 runs, 306 assertions**, green against `meta_clinic_finalization_20260907_a`; log: `apps/api/tmp/finalization-clinic-workspace-full.log`.
 - Earlier full frontend suite: **20 files, 206 tests**, green; log: `tmp/production-finalization/web-full-suite-final.log`.
 - Final combined `apps/web` `npm run typecheck` passed after `4d1afe2`. Focused frontend hardening tests were intentionally narrow; the checkpoint identifies their exact file/count and helper-level limit. Sol's final source inspection also confirmed the locked clinical-history forms retain enabled exact retry controls and unlock after success or deterministic rejection; it was not a mounted-dialog or live-write check.
 - Existing inventory retry verification reported **1 run, 20 assertions** with tenant and digest boundaries retained. Sol's final review found exact retry controls enabled and success/rejection unlocking unchanged, with no additional edit.

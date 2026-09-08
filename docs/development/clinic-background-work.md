@@ -24,7 +24,7 @@ Each item recovers the initiating user from the outbox creation audit version, t
 
 Staff-message processing is limited to existing in-app notification outbox events. Automated overdue-request escalation is excluded because it requires a separately selected accountable recipient.
 
-Reminder delivery accepts only the built-in non-network provider setting. With any other provider setting, the worker can safely recover an expired lease under the existing row lock but will not claim pending work or call the provider. Existing reminder delivery gates still apply. Enabling a network provider, production clinic access, real recipient data, or outbound delivery requires separate authorization and deployment work.
+Reminder delivery accepts only the built-in non-network provider setting. With any other provider setting, the worker can safely recover an expired lease under the existing row lock but will not claim pending work or call the provider. Existing reminder delivery gates still meta_clinic. Enabling a network provider, production clinic access, real recipient data, or outbound delivery requires separate authorization and deployment work.
 
 In Rails production mode, the existing clinic release gate still applies: only the guarded staging demonstration clinic can run. The worker does not make production clinic workflows available.
 
@@ -32,4 +32,4 @@ In Rails production mode, the existing clinic release gate still applies: only t
 
 Run the worker as a separate supervised process beside the API with the same application version, PostgreSQL connection, Rails encryption keys, deployment environment, and private network access. Configure restart policy, process health monitoring, aggregate-log collection, and alerts for blocked or failed counts. A running process is operational evidence only; backup/restore, high availability, independent audit storage, provider approval, and production release remain separate gates.
 
-The EC2 release installs `apply-clinic-worker.service`, which runs `bin/clinic-worker --interval 15` from the same immutable API image recorded in `/etc/apply/image`. Each release stops the worker before migration and starts it only after the API, frontend, database, and deployment-policy checks pass; worker startup failure stops the release services.
+The EC2 release installs `meta_clinic-clinic-worker.service`, which runs `bin/clinic-worker --interval 15` from the same immutable API image recorded in `/etc/meta_clinic/image`. Each release stops the worker before migration and starts it only after the API, frontend, database, and deployment-policy checks pass; worker startup failure stops the release services.

@@ -220,7 +220,7 @@ export function EmploymentAdminPage() {
             Share this activation token securely now.
           </Typography>
           <Typography variant="body2" sx={{ mb: 1 }}>
-            It is shown only in this response. APPly does not send it by email.
+            It is shown only in this response. meta_clinic does not send it by email.
           </Typography>
           <TextField
             fullWidth

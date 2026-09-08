@@ -6,13 +6,13 @@ Companion plans:
 
 - [CLINICIAN_LEARNING_BUILD_PLAN.md](CLINICIAN_LEARNING_BUILD_PLAN.md) defines the software architecture and build sequence.
 - [CLINICIAN_LEARNING_AUDIT_PLAN.md](CLINICIAN_LEARNING_AUDIT_PLAN.md) defines the evidence required before pilot or release.
-- [Healthcare Capability Roadmap Index](../ROADMAP_INDEX.md) coordinates shared APPly dependencies.
+- [Healthcare Capability Roadmap Index](../ROADMAP_INDEX.md) coordinates shared meta_clinic dependencies.
 
 ## Product decision
 
-APPly should create a **Professional Learning Record** that turns evidence review already happening during clinical work into a private, inspectable learning history. Learning should begin where the clinician is working—such as a SOAP note, diagnosis, medication, observation, or Scribe draft—not in a separate course catalog.
+meta_clinic should create a **Professional Learning Record** that turns evidence review already happening during clinical work into a private, inspectable learning history. Learning should begin where the clinician is working—such as a SOAP note, diagnosis, medication, observation, or Scribe draft—not in a separate course catalog.
 
-The first release is deliberately **not an accredited CME product**. It may help a clinician document non-accredited learning and prepare a record for self-reporting where an external organization allows it. APPly must not say that a clinician earned, completed, qualified for, or was awarded CME unless a future accredited provider prospectively controls the eligible activity and issues the credit.
+The first release is deliberately **not an accredited CME product**. It may help a clinician document non-accredited learning and prepare a record for self-reporting where an external organization allows it. meta_clinic must not say that a clinician earned, completed, qualified for, or was awarded CME unless a future accredited provider prospectively controls the eligible activity and issues the credit.
 
 Clinician-facing names:
 
@@ -25,7 +25,7 @@ Avoid calling the first release a “CME tracker.” That phrase suggests author
 
 ## Vision
 
-A physician notices an unfamiliar diagnosis, unexpected result, medication question, or documentation concept while reviewing an encounter. They select the relevant text or open an adjacent action and choose **Explore evidence**. APPly opens a sidecar without removing them from the chart.
+A physician notices an unfamiliar diagnosis, unexpected result, medication question, or documentation concept while reviewing an encounter. They select the relevant text or open an adjacent action and choose **Explore evidence**. meta_clinic opens a sidecar without removing them from the chart.
 
 The sidecar gives a concise, source-cited explanation:
 
@@ -36,7 +36,7 @@ The sidecar gives a concise, source-cited explanation:
 5. links to the underlying guideline, review, or paper; and
 6. suggested follow-up questions.
 
-The clinician may ask follow-ups and inspect sources. If the interaction becomes meaningful learning, APPly offers a quiet **Save learning moment** action. The physician confirms the topic, time, and a short reflection such as “confirmed my approach,” “changed my approach,” “needs follow-up,” or “not useful.” APPly then adds a deidentified entry to the physician’s private learning record.
+The clinician may ask follow-ups and inspect sources. If the interaction becomes meaningful learning, meta_clinic offers a quiet **Save learning moment** action. The physician confirms the topic, time, and a short reflection such as “confirmed my approach,” “changed my approach,” “needs follow-up,” or “not useful.” meta_clinic then adds a deidentified entry to the physician’s private learning record.
 
 The product should feel like a useful clinical evidence tool first and a learning recorder second. It must never interrupt care with a quiz, badge, course prompt, or forced reflection.
 
@@ -62,7 +62,7 @@ Contextual entry points may appear beside a clinical concept in:
 - a medication statement once the underlying host workflow is verified; or
 - a global quick action for a clinician who wants to ask a general question.
 
-The action is never the default clinical action and never implies that APPly recommends changing care.
+The action is never the default clinical action and never implies that meta_clinic recommends changing care.
 
 ### 2. Explore without leaving the chart
 
@@ -75,11 +75,11 @@ The MVP should launch with general education. Patient-context reasoning is a lat
 
 ### 3. Inspect, question, and verify
 
-Every answer must show citations close to the claims they support. The clinician can open a source, see publication and review dates, identify the publisher, and understand when evidence is limited or conflicting. APPly must not hide uncertainty behind a polished summary.
+Every answer must show citations close to the claims they support. The clinician can open a source, see publication and review dates, identify the publisher, and understand when evidence is limited or conflicting. meta_clinic must not hide uncertainty behind a polished summary.
 
 ### 4. Confirm a learning moment
 
-APPly may suggest saving only after inspectable engagement, such as reading an answer, opening a source, or asking a substantive follow-up. It does not create a learning record merely because a drawer was open.
+meta_clinic may suggest saving only after inspectable engagement, such as reading an answer, opening a source, or asking a substantive follow-up. It does not create a learning record merely because a drawer was open.
 
 The clinician controls the final record and must:
 
@@ -111,7 +111,7 @@ These are different facts and must never be collapsed into one progress number.
 4. **Patient context stays protected.** Exports contain no patient identifiers, raw notes, transcripts, or result values.
 5. **The clinician owns the reflection.** Practice managers do not receive routine access to personal questions, reflections, or source-reading history.
 6. **Active time is evidence, not a stopwatch claim.** Passive tab time, background time, and idle time are excluded; the clinician reviews the result.
-7. **External authorities remain authoritative.** APPly records a self-reported outcome but does not infer acceptance.
+7. **External authorities remain authoritative.** meta_clinic records a self-reported outcome but does not infer acceptance.
 8. **Accreditation is prospective.** A later partnership can define eligible activities going forward; old records are not retroactively relabeled as accredited.
 9. **Clinical decision support needs its own gate.** Patient-specific diagnosis or treatment recommendations are not smuggled into an “education” feature.
 10. **No productivity surveillance.** Learning activity is not used for performance rankings, compensation, or punitive monitoring.
@@ -126,7 +126,7 @@ Outcome: a signed product boundary before software implementation begins.
 - Decide the first supported jurisdiction and the exact non-accredited/self-report wording.
 - Define source quality, freshness, correction, retraction, and evidence-conflict policies.
 - Define active-time, reflection, attestation, retention, export, and amendment rules.
-- Decide whether any patient context may leave APPly and require appropriate contractual/privacy controls before it does.
+- Decide whether any patient context may leave meta_clinic and require appropriate contractual/privacy controls before it does.
 - Produce a prohibited-claims list for product copy, sales, support, and exports.
 
 Exit criteria:
@@ -173,7 +173,7 @@ Exit criteria:
 
 ### Phase 3 — portfolio, export, and self-report support
 
-Outcome: clinicians can use their documented learning outside APPly without overstating its status.
+Outcome: clinicians can use their documented learning outside meta_clinic without overstating its status.
 
 - Add filters, source history, amendment history, voiding, and totals by date/topic.
 - Generate deidentified PDF and CSV records with provenance and clinician attestation.
@@ -189,11 +189,11 @@ Exit criteria:
 
 ### Phase 4 — jurisdiction and organization guidance
 
-Outcome: APPly can explain how to use a learning record without pretending rules are universal.
+Outcome: meta_clinic can explain how to use a learning record without pretending rules are universal.
 
 - Add versioned guidance profiles for selected boards, employers, and organizations.
 - Show source, effective date, last-reviewed date, and “verify before submitting” language.
-- Map an APPly record to external fields without promising eligibility or acceptance.
+- Map an meta_clinic record to external fields without promising eligibility or acceptance.
 - Notify clinicians when a saved profile materially changes, without silently rewriting history.
 
 Exit criteria:
@@ -216,7 +216,7 @@ Exit criteria:
 
 - Provider approval, activity version, designation language, award authority, and reporting responsibility are documented.
 - A pilot proves issued, rejected, corrected, and revoked outcomes.
-- APPly’s record reconciles to provider records and never awards credit locally.
+- meta_clinic’s record reconciles to provider records and never awards credit locally.
 
 ## Dependencies
 
@@ -264,7 +264,7 @@ Directional planning bands for a small focused product team—not a vendor quote
 | Phase 4 external guidance | Medium and ongoing | Jurisdiction research, source/version ownership, periodic review, and change notification. |
 | Phase 5 accredited pilot | High and externally variable | Provider agreement, activity design, AI oversight, disclosures, evaluation, reporting, monitoring, certificates, and provider fees/process. |
 
-The largest recurring software costs are likely evidence-content licensing or APIs, AI usage, clinical quality review, source monitoring, and support/incident operations. The largest uncertainty is the accredited-provider relationship, not the learning-record database or screens. APPly should validate clinician usefulness before paying the organizational cost of accreditation.
+The largest recurring software costs are likely evidence-content licensing or APIs, AI usage, clinical quality review, source monitoring, and support/incident operations. The largest uncertainty is the accredited-provider relationship, not the learning-record database or screens. meta_clinic should validate clinician usefulness before paying the organizational cost of accreditation.
 
 ## Non-goals
 
@@ -283,7 +283,7 @@ The roadmap is complete only when:
 - the build plan has been implemented through the intended release phase;
 - the audit plan has current evidence for every applicable gate;
 - privacy, clinical-safety, tenant-isolation, accessibility, and failure-recovery findings meet release thresholds;
-- product language matches the authority APPly actually has;
+- product language matches the authority meta_clinic actually has;
 - the release can be disabled or rolled back without corrupting a learning record; and
 - any accredited-credit display is backed by a prospective accredited activity and provider-issued decision.
 
@@ -297,4 +297,4 @@ These are planning inputs and must be revalidated during implementation and befo
 - [ACCME: urgent alert on the use of AI in accredited education](https://accme.org/news/urgent-alert-on-the-use-of-ai-in-accredited-ce/)
 - [Heidi Evidence product guide](https://support.heidihealth.com/en/articles/13191359-get-started-with-heidi-evidence)
 
-The Heidi reference demonstrates an evidence experience pattern; it is not evidence that APPly, Heidi, or an AI interaction is itself accredited CME.
+The Heidi reference demonstrates an evidence experience pattern; it is not evidence that meta_clinic, Heidi, or an AI interaction is itself accredited CME.

@@ -8,7 +8,7 @@ class ScribeWorkspaceTest < ActionDispatch::IntegrationTest
     host! "localhost:3000"
     @headers = { "Origin" => "http://localhost:3000", "REMOTE_ADDR" => "127.0.0.1" }
     @user = User.create!(email_address: "scribe-#{SecureRandom.hex(5)}@example.invalid", password: PASSWORD)
-    @practice = Clinic::Practice.create!(name: "Scribe Workspace Clinic", timezone: "UTC")
+    @practice = create_operational_practice!(name: "Scribe Workspace Clinic", timezone: "UTC")
     @membership = @practice.memberships.create!(user: @user)
     grant_permissions!(@membership, "scribe.read", "scribe.write", "scribe.approve", "scribe.export", "scribe.delete",
       "patients.read", "observations.write", "notes.read", "notes.write", "notes.sign")
@@ -81,7 +81,7 @@ class ScribeWorkspaceTest < ActionDispatch::IntegrationTest
       params: { context: { content: "Stale overwrite", expected_version: encounter.fetch("version") } }, headers: csrf_headers, as: :json
     assert_response :conflict
 
-    foreign = Clinic::Practice.create!(name: "Foreign Scribe Clinic", timezone: "UTC")
+    foreign = create_operational_practice!(name: "Foreign Scribe Clinic", timezone: "UTC")
     foreign_patient = foreign.patients.create!(display_name: "Foreign Patient", reference: "FOREIGN-001")
     foreign_encounter = Clinic::Scribe::Encounter.create!(practice: foreign, patient: foreign_patient, created_by: @user,
       template_id: "soap", template_version: 1)

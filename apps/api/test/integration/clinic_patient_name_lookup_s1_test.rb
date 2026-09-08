@@ -7,12 +7,12 @@ class ClinicPatientNameLookupS1Test < ActionDispatch::IntegrationTest
     @headers = { "Origin" => "http://localhost:3000", "REMOTE_ADDR" => "127.0.0.1" }
     @password = SecureRandom.hex(18)
     organization = Organization.create!(name: "Patient lookup organization")
-    @practice = Clinic::Practice.create!(name: "Patient lookup practice", organization: organization)
+    @practice = create_operational_practice!(name: "Patient lookup practice", organization: organization)
     membership_user = User.create!(email_address: "patient-lookup@example.invalid", password: @password)
     membership = @practice.memberships.create!(user: membership_user)
     grant_permissions!(membership, "patients.identity.read", "patients.write")
     @patient = @practice.patients.create!(display_name: "Amélie Searchable", reference: "REF-S1-918")
-    other_practice = Clinic::Practice.create!(name: "Other lookup practice", organization: organization)
+    other_practice = create_operational_practice!(name: "Other lookup practice", organization: organization)
     @other_patient = other_practice.patients.create!(display_name: "Amelie Hidden", reference: "OTHER-S1-919")
     login(membership_user)
   end

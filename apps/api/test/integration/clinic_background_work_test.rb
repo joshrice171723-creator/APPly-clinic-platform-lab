@@ -4,7 +4,7 @@ class ClinicBackgroundWorkTest < ActionDispatch::IntegrationTest
   setup do
     @at = Time.utc(2026, 9, 7, 15)
     @organization = Organization.create!(name: "Background Work Test Organization")
-    @practice = Clinic::Practice.create!(name: "Background Work Test Practice", organization: @organization, timezone: "UTC")
+    @practice = create_operational_practice!(name: "Background Work Test Practice", organization: @organization, timezone: "UTC")
     @actor = User.create!(email_address: "background-work@example.invalid", password: SecureRandom.hex(20))
     @membership = @practice.memberships.create!(user: @actor)
     grant_permissions!(@membership, "reminders.write", "staff_messaging.create_conversation", "staff_messaging.send")
@@ -39,7 +39,7 @@ class ClinicBackgroundWorkTest < ActionDispatch::IntegrationTest
     Current.business_date = Date.new(2026, 1, 1)
     PaperTrail.request.whodunnit = "contaminated"
     PaperTrail.request.controller_info = { request_id: "contaminated" }
-    with_environment("APPLY_REMINDERS_PROVIDER" => "", "APPLY_REMINDERS_SYNTHETIC_DELIVERY" => "1") do
+    with_environment("META_CLINIC_REMINDERS_PROVIDER" => "", "META_CLINIC_REMINDERS_SYNTHETIC_DELIVERY" => "1") do
       result = Clinic::BackgroundWork.run_once(limit: 10, at: @at)
 
       assert_equal true, result.fetch(:lock_acquired)

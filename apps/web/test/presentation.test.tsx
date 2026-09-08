@@ -55,7 +55,7 @@ describe("frontend responsibility", () => {
       expect(storageReferences).toHaveLength(isTrackingBoard ? 2 : 0);
       if (isTrackingBoard)
         expect(source.content).toContain(
-          'const trackingBoardColumnsStorageKey = "apply.tracking-board.columns.v2"',
+          'const trackingBoardColumnsStorageKey = "meta_clinic.tracking-board.columns.v2"',
         );
       expect(source.content).not.toMatch(
         /sessionStorage|indexedDB|dangerouslySetInnerHTML|serviceWorker\.register|from ['"].*apps\/api/,

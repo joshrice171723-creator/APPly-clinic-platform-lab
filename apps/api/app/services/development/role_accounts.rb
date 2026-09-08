@@ -68,7 +68,7 @@ module Development
       ensure_local!
 
       ApplicationRecord.transaction do
-        ApplicationRecord.connection.execute("SELECT pg_advisory_xact_lock(hashtextextended('apply:role-accounts:v1', 0))")
+        ApplicationRecord.connection.execute("SELECT pg_advisory_xact_lock(hashtextextended('meta_clinic:role-accounts:v1', 0))")
         practice = workspace!
         accounts = ACCOUNTS.to_h do |role_code, definition|
           role = role_for!(role_code, definition.fetch(:permissions))

@@ -1,7 +1,7 @@
 # Patient Portal implementation handoff
 
 Date: 2026-09-04
-Repository: `C:\Users\joshr\Desktop\Work\APPly`
+Repository: `C:\Users\joshr\Desktop\meta-clinic`
 Scope: owner-approved billing-only portal slice with Omni development preview
 
 ## Delivered

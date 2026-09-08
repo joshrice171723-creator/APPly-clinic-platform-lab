@@ -2,9 +2,9 @@
 
 ## Purpose and boundaries
 
-Verify that APPly cash-pay billing is financially correct, tenant-safe, privacy-preserving, understandable, accessible, observable, and ready for a controlled release. This is an implementation-readiness audit, not legal, tax, accounting, HIPAA, PCI, or professional certification.
+Verify that meta_clinic cash-pay billing is financially correct, tenant-safe, privacy-preserving, understandable, accessible, observable, and ready for a controlled release. This is an implementation-readiness audit, not legal, tax, accounting, HIPAA, PCI, or professional certification.
 
-Use the [roadmap](ROADMAP.md), [build plan](CASH_PAY_BILLING_BUILD_PLAN.md), and live APPly [implementation package](../../APPlyVault/03%20Execution/Cash-Pay%20Billing%20Implementation%20Package.md) as the connected source set.
+Use the [roadmap](ROADMAP.md), [build plan](CASH_PAY_BILLING_BUILD_PLAN.md), and live meta_clinic [implementation package](../../meta_clinic_vault/03%20Execution/Cash-Pay%20Billing%20Implementation%20Package.md) as the connected source set.
 
 ## Evidence rules
 
@@ -19,7 +19,7 @@ Every result must be labeled one of:
 
 Never label a synthetic adapter, offline gate, or passing unit test as a live provider or production approval.
 
-## Current APPly evidence and retest queue — 2026-09-04
+## Current meta_clinic evidence and retest queue — 2026-09-04
 
 ### Billing-only patient portal closeout
 
@@ -45,7 +45,7 @@ Never label a synthetic adapter, offline gate, or passing unit test as a live pr
 1. Re-run the focused Rails workspace and permission tests after the concurrent migration state is resolved, without staging or resetting those portal changes.
 2. Add or verify explicit denials for cross-practice and cross-patient invoice IDs, currency mismatch, draft/void targets, over-allocation, read-only actors, and conflicting replay intent on the new remainder route.
 3. Capture synthetic desktop/tablet/narrow browser evidence for draft edit, post, partial/unapplied payment, later remainder allocation, and audit history once the API context is available.
-4. Record command, commit, environment, viewport, and limits in this plan and the APPly progress log.
+4. Record command, commit, environment, viewport, and limits in this plan and the meta_clinic progress log.
 
 ## Required audit evidence
 
@@ -134,7 +134,7 @@ Release requires zero open P0/P1 findings, passing role/isolation tests, evidenc
 2. If a coding defect is found, Luna performs the repair and retest. Terra is not used.
 3. If the run is blocked by authority or environment, record it as blocked; do not speculate or relabel it pass.
 4. Retest the failed path and its neighboring invariants after every repair.
-5. Update this plan, the roadmap, and the APPly progress log before closing the gate.
+5. Update this plan, the roadmap, and the meta_clinic progress log before closing the gate.
 
 ## Audit outputs
 

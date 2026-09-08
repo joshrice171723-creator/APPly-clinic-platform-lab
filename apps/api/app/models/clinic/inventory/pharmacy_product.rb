@@ -64,10 +64,10 @@ module Clinic
           with_lock do
             connection = self.class.connection
             connection.transaction(requires_new: true) do
-              previous_actor = connection.select_value("SELECT current_setting('apply.inventory_actor', true)")
-              connection.execute("SELECT set_config('apply.inventory_actor', #{connection.quote(actor.id.to_s)}, true)")
+              previous_actor = connection.select_value("SELECT current_setting('meta_clinic.inventory_actor', true)")
+              connection.execute("SELECT set_config('meta_clinic.inventory_actor', #{connection.quote(actor.id.to_s)}, true)")
               update!(attributes)
-              connection.execute("SELECT set_config('apply.inventory_actor', #{connection.quote(previous_actor.to_s)}, true)")
+              connection.execute("SELECT set_config('meta_clinic.inventory_actor', #{connection.quote(previous_actor.to_s)}, true)")
             end
           end
         end

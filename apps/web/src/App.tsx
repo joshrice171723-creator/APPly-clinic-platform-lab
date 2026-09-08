@@ -70,6 +70,10 @@ const Settings = lazyNamed(
   () => import("./features/identity/Settings"),
   (m) => m.Settings,
 );
+const ImplementationConsole = lazyNamed(
+  () => import("./features/implementation/ImplementationConsole"),
+  (m) => m.ImplementationConsole,
+);
 const Workspace = lazyNamed(
   () => import("./features/clinic/Workspace"),
   (m) => m.Workspace,
@@ -249,7 +253,7 @@ function LaunchLayout({
       </a>
       <header className="site-header wrap">
         <a className="wordmark" href="/">
-          APPly
+          meta_clinic
           <span className="brand-dot" />
         </a>
         <EnvironmentLabel environment={environment} />
@@ -268,7 +272,7 @@ function LaunchLayout({
       <footer className="wrap footer-wrap">
         <div className="site-footer">
           <a className="wordmark" href="/">
-            APPly
+            meta_clinic
             <span className="brand-dot" />
           </a>
           <span>Independent practices. A supported start.</span>
@@ -284,7 +288,7 @@ function LaunchLayout({
             Clinic-launch consulting. Not legal or clinical advice. No guarantee
             of approval or opening date.
           </p>
-          <span>© {new Date().getFullYear()} APPly</span>
+          <span>© {new Date().getFullYear()} meta_clinic</span>
         </div>
       </footer>
     </>
@@ -307,6 +311,9 @@ function MemberLayout({
         <a href="/portal">My launch</a>
         <a href="/paperwork">Paperwork</a>
         <a href="/training">Training</a>
+        {user.can_access_implementation === true && (
+          <a href="/implementation">Clinic implementation</a>
+        )}
         {user.admin && <a href="/inquiries">Inquiries</a>}
         {user.development_demo ? (
           <DevelopmentControls
@@ -699,6 +706,27 @@ export function App() {
       </SessionGuard>
     );
   }
+  if (path.startsWith("/implementation") && user)
+    return (
+      <SessionGuard key={user.id}>
+        <LaunchLayout
+          user={user}
+          clinicAvailable={configuration.clinic_available}
+          environment={configuration.environment}
+        >
+          <MemberLayout
+            key={user.id}
+            user={user}
+            developmentAccounts={configuration.development_accounts}
+            businessDate={configuration.business_date}
+          >
+            <RouteBoundary>
+              <ImplementationConsole user={user} />
+            </RouteBoundary>
+          </MemberLayout>
+        </LaunchLayout>
+      </SessionGuard>
+    );
   if (
     (path === "/patient-portal" || path === "/patient-portal/settings") &&
     user

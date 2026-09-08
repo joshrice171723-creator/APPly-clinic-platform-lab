@@ -12,7 +12,7 @@ require "timeout"
 require "uri"
 require_relative "task_trace"
 
-module Apply
+module MetaClinic
   class DevelopmentLifecycle
     class Failure < StandardError; end
 
@@ -40,15 +40,15 @@ module Apply
       @log_root = File.join(@runtime_root, "logs")
       @pid_root = File.join(@runtime_root, "pids")
       @trace_root = File.join(@root, "tmp/task-traces")
-      @container = @environment.fetch("APPLY_POSTGRES_CONTAINER", "apply-postgres-development")
-      @database = @environment.fetch("APPLY_DEVELOPMENT_DATABASE", "apply_development")
+      @container = @environment.fetch("META_CLINIC_POSTGRES_CONTAINER", "meta_clinic-postgres-development")
+      @database = @environment.fetch("META_CLINIC_DEVELOPMENT_DATABASE", "meta_clinic_development")
       @ports = {
-        web: parse_port("APPLY_WEB_PORT", 3000),
-        api: parse_port("APPLY_API_PORT", 3001)
+        web: parse_port("META_CLINIC_WEB_PORT", 3100),
+        api: parse_port("META_CLINIC_API_PORT", 3101)
       }
       @trace = nil
       @owns_trace = false
-      @trace_parent = @environment["APPLY_TASK_TRACE_PARENT"]
+      @trace_parent = @environment["META_CLINIC_TASK_TRACE_PARENT"]
     end
 
     def run(arguments)
@@ -140,11 +140,11 @@ module Apply
     end
 
     def start_trace(command)
-      provided_path = @environment["APPLY_TASK_TRACE"]
+      provided_path = @environment["META_CLINIC_TASK_TRACE"]
       if provided_path && !provided_path.empty?
         @trace = TaskTrace.open(provided_path)
       else
-        @trace = TaskTrace.start(name: "APPly dev #{command}", output_root: @trace_root, source: "bin/dev")
+        @trace = TaskTrace.start(name: "meta_clinic dev #{command}", output_root: @trace_root, source: "bin/dev")
         @owns_trace = true
       end
     end
@@ -253,7 +253,7 @@ module Apply
           fail_with("#{check.name} failed ownership verification: #{check.detail}") unless check.ok
         end
       end
-      @output.puts "APPly is ready: #{web_url}/login"
+      @output.puts "meta_clinic is ready: #{web_url}/login"
       @output.puts "API health: #{api_url}/up"
       @output.puts "Logs: #{@log_root}"
       open_browser unless options.fetch(:no_browser)
@@ -276,7 +276,7 @@ module Apply
 
         system!("docker", "stop", @container, out: File::NULL, err: File::NULL)
       end
-      @output.puts "APPly stopped. Persistent PostgreSQL storage was preserved."
+      @output.puts "meta_clinic stopped. Persistent PostgreSQL storage was preserved."
     end
 
     def synchronize_git!
@@ -346,9 +346,9 @@ module Apply
     def validate_local_boundary!
       fail_with("DATABASE_URL must be unset for local development") unless @environment.fetch("DATABASE_URL", "").empty?
       fail_with("RAILS_ENV must be unset or development") unless ["", "development"].include?(@environment.fetch("RAILS_ENV", ""))
-      fail_with("APPLY_WEB_PORT and APPLY_API_PORT must be different") if @ports.fetch(:web) == @ports.fetch(:api)
-      unless @database.match?(/\Aapply[a-z0-9_]*_development\z/)
-        fail_with("development database #{@database.inspect} is outside the apply*_development boundary")
+      fail_with("META_CLINIC_WEB_PORT and META_CLINIC_API_PORT must be different") if @ports.fetch(:web) == @ports.fetch(:api)
+      unless @database.match?(/\Ameta_clinic[a-z0-9_]*_development\z/)
+        fail_with("development database #{@database.inspect} is outside the meta_clinic*_development boundary")
       end
       validate_container_name!
       host = @environment.fetch("PGHOST", "127.0.0.1")
@@ -356,7 +356,7 @@ module Apply
     end
 
     def validate_container_name!
-      fail_with("Invalid APPly PostgreSQL container name") unless @container.match?(/\Aapply-[a-z0-9-]+\z/)
+      fail_with("Invalid meta_clinic PostgreSQL container name") unless @container.match?(/\Ameta_clinic-[a-z0-9-]+\z/)
     end
 
     def require_runtime_versions!
@@ -413,7 +413,7 @@ module Apply
 
     def web_lock_digest_matches?
       lockfile = File.join(@web_root, "package-lock.json")
-      marker = File.join(@web_root, "node_modules/.apply-lock-digest")
+      marker = File.join(@web_root, "node_modules/.meta_clinic-lock-digest")
       File.file?(lockfile) && File.file?(marker) &&
         File.read(marker).strip == Digest::SHA256.file(lockfile).hexdigest
     end
@@ -431,7 +431,7 @@ module Apply
       system!("npm", "ci", "--ignore-scripts", chdir: @web_root)
       fail_with("npm dependency validation fails after installation") unless web_dependency_tree_ready?
       digest = Digest::SHA256.file(File.join(@web_root, "package-lock.json")).hexdigest
-      File.write(File.join(@web_root, "node_modules/.apply-lock-digest"), "#{digest}\n")
+      File.write(File.join(@web_root, "node_modules/.meta_clinic-lock-digest"), "#{digest}\n")
     end
 
     def ensure_postgres!(auto_start_docker:)
@@ -457,7 +457,7 @@ module Apply
       sentinel = File.join(@api_root, "tmp", "dev-source-migrations-#{Process.pid}.sql")
       fail_with("schema sentinel unexpectedly exists: #{sentinel}") if File.exist?(sentinel)
       environment = database_environment.merge(
-        "APPLY_STARTDEV_SKIP_SCHEMA_DUMP" => "1",
+        "META_CLINIC_STARTDEV_SKIP_SCHEMA_DUMP" => "1",
         "SCHEMA" => sentinel,
         "SKIP_TEST_DATABASE" => "1"
       )
@@ -469,7 +469,7 @@ module Apply
 
     def database_environment
       {
-        "APPLY_DEVELOPMENT_DATABASE" => @database,
+        "META_CLINIC_DEVELOPMENT_DATABASE" => @database,
         "DATABASE_URL" => nil,
         "RAILS_ENV" => "development"
       }
@@ -554,7 +554,7 @@ module Apply
       checks.each { |check| print_check(check) }
       failures = checks.reject(&:ok)
       fail_with("strict status failed: #{failures.map(&:name).join(', ')}") unless failures.empty?
-      @output.puts "APPly development environment is ready."
+      @output.puts "meta_clinic development environment is ready."
     end
 
     def print_check(check)
@@ -700,9 +700,9 @@ module Apply
       recorded = false
       environment = {
         "APP_DEVELOPMENT_LOGIN" => "1",
-        "APPLY_API_PORT" => @ports.fetch(:api).to_s,
-        "APPLY_WEB_PORT" => @ports.fetch(:web).to_s,
-        "APPLY_DEVELOPMENT_DATABASE" => @database,
+        "META_CLINIC_API_PORT" => @ports.fetch(:api).to_s,
+        "META_CLINIC_WEB_PORT" => @ports.fetch(:web).to_s,
+        "META_CLINIC_DEVELOPMENT_DATABASE" => @database,
         "RAILS_ENV" => "development"
       }
       command, directory = case role

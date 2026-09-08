@@ -18,7 +18,7 @@ class StripeMembershipsTest < ActiveSupport::TestCase
       @invoices[invoice.fetch("id")] = invoice
       @subscription = {
         "id" => "sub_membership", "livemode" => false,
-        "metadata" => { "apply_collection_intent" => @reference },
+        "metadata" => { "meta_clinic_collection_intent" => @reference },
         "application_fee_percent" => fee_percent,
         "items" => { "data" => [{ "quantity" => 1, "price" => {
           "unit_amount" => @amount_cents, "currency" => "usd",
@@ -45,7 +45,7 @@ class StripeMembershipsTest < ActiveSupport::TestCase
       when [:get, "/v2/core/accounts/acct_membership"]
         {
           "id" => "acct_membership", "livemode" => false, "dashboard" => "full",
-          "metadata" => { "apply_connection" => "membership-connection" },
+          "metadata" => { "meta_clinic_connection" => "membership-connection" },
           "defaults" => { "responsibilities" => { "fees_collector" => "stripe", "losses_collector" => "stripe" } },
           "configuration" => { "merchant" => { "capabilities" => {
             "card_payments" => { "status" => @cards_active ? "active" : "inactive" },
@@ -54,12 +54,12 @@ class StripeMembershipsTest < ActiveSupport::TestCase
         }
       when [:post, "/v1/checkout/sessions"]
         fields = options.fetch(:fields)
-        @reference = fields.fetch("metadata[apply_collection_intent]")
+        @reference = fields.fetch("metadata[meta_clinic_collection_intent]")
         @session = {
           "id" => "cs_test_membership", "livemode" => false, "mode" => "subscription",
           "status" => "open", "payment_status" => "unpaid", "subscription" => nil,
           "amount_total" => @amount_cents, "currency" => "usd",
-          "metadata" => { "apply_collection_intent" => @reference },
+          "metadata" => { "meta_clinic_collection_intent" => @reference },
           "url" => "https://checkout.stripe.com/c/pay/test"
         }
       when [:get, "/v1/checkout/sessions/cs_test_membership"]
@@ -95,7 +95,7 @@ class StripeMembershipsTest < ActiveSupport::TestCase
     ENV["STRIPE_CONNECT_WEBHOOK_SECRET"] = "whsec_membership_fixture"
     ENV["STRIPE_RETURN_ORIGIN"] = "http://127.0.0.1:3200"
 
-    @practice = Clinic::Practice.create!(name: "Membership Test Clinic")
+    @practice = create_operational_practice!(name: "Membership Test Clinic")
     @staff = User.create!(email_address: "membership-staff@example.invalid", password: SecureRandom.hex(20))
     membership = @practice.memberships.create!(user: @staff)
     grant_permissions!(membership, "subscription_catalog.write", "subscription_catalog.publish", "billing.read", "billing.payment_record")

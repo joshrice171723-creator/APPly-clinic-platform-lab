@@ -3,8 +3,8 @@ require "test_helper"
 class ClinicLabResultHistoryTest < ActionDispatch::IntegrationTest
   setup do
     organization = Organization.create!(name: "Lab history test organization")
-    @practice = Clinic::Practice.create!(name: "Lab history practice", organization: organization, timezone: "UTC")
-    @other_practice = Clinic::Practice.create!(name: "Other lab history practice", organization: organization, timezone: "UTC")
+    @practice = create_operational_practice!(name: "Lab history practice", organization: organization, timezone: "UTC")
+    @other_practice = create_operational_practice!(name: "Other lab history practice", organization: organization, timezone: "UTC")
     @password = SecureRandom.hex(18)
     @actor = User.create!(email_address: "lab-history@example.invalid", password: @password)
     @membership = @practice.memberships.create!(user: @actor)

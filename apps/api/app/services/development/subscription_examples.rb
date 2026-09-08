@@ -2,6 +2,9 @@ module Development
   class SubscriptionExamples
     def self.seed!(practice:, actor:)
       return unless Rails.env.development?
+      unless practice.active_configuration_version&.finalized?
+        raise "Synthetic subscription examples require a finalized clinic configuration."
+      end
 
       women = family(practice, "Women's Wellness")
       men = family(practice, "Men's Wellness")

@@ -111,7 +111,7 @@ class ClinicErdModelsTest < ActiveSupport::TestCase
   end
 
   test "observation validation requires exactly one typed representation" do
-    practice = Clinic::Practice.new(id: 1)
+    practice = operational_practice(id: 1)
     patient = Clinic::Care::Patient.new(id: 2, practice_id: 1)
     observation = Clinic::Care::Observation.new(
       practice_id: 1,
@@ -143,7 +143,7 @@ class ClinicErdModelsTest < ActiveSupport::TestCase
   end
 
   test "auditable create writes a tenant-bound metadata-only version" do
-    practice = Clinic::Practice.create!(name: "Version Test Clinic", timezone: "UTC")
+    practice = create_operational_practice!(name: "Version Test Clinic", timezone: "UTC")
     site = Clinic::Site.create!(practice: practice, code: "MAIN")
 
     version = Clinic::ModelVersion.find_by!(item_type: "Clinic::Site", item_id: site.id)

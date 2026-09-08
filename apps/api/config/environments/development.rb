@@ -41,7 +41,9 @@ Rails.application.configure do
   config.action_mailer.perform_caching = false
 
   # Set localhost to be used by links generated in mailer templates.
-  config.action_mailer.default_url_options = { host: "localhost", port: 3000 }
+  config.action_mailer.default_url_options = { host: "localhost", port: 3100 }
+  config.action_mailer.delivery_method = :test
+  config.action_mailer.perform_deliveries = false
 
   # Print deprecation notices to the Rails logger.
   config.active_support.deprecation = :log
@@ -51,7 +53,7 @@ Rails.application.configure do
 
   # Managed local refreshes prepare the database but must not rewrite the tracked
   # schema dump. Ordinary development migrations retain Rails' default behavior.
-  config.active_record.dump_schema_after_migration = ENV["APPLY_STARTDEV_SKIP_SCHEMA_DUMP"] != "1"
+  config.active_record.dump_schema_after_migration = ENV["META_CLINIC_STARTDEV_SKIP_SCHEMA_DUMP"] != "1"
 
   # Highlight code that triggered database queries in logs.
   config.active_record.verbose_query_logs = true

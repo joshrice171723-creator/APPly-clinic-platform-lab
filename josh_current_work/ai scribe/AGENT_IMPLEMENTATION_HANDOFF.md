@@ -1,7 +1,7 @@
 # AI Scribe implementation handoff
 
 Date: 2026-09-03
-Repository: `C:\Users\joshr\Desktop\Work\APPly`
+Repository: `C:\Users\joshr\Desktop\meta-clinic`
 
 ## Implemented
 

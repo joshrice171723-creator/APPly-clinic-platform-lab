@@ -10,8 +10,8 @@ class TaskTraceTest < Minitest::Test
   ROOT = File.expand_path("../..", __dir__)
 
   def setup
-    @temporary_directory = Dir.mktmpdir("apply-task-trace-")
-    @recorder = Apply::TaskTrace.start(
+    @temporary_directory = Dir.mktmpdir("meta_clinic-task-trace-")
+    @recorder = MetaClinic::TaskTrace.start(
       name: "Synthetic trace",
       output_root: @temporary_directory,
       source: "test"

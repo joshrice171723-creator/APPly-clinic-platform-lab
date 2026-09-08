@@ -142,7 +142,7 @@ module Clinic
         connection = StripeConnection.find_by(account_id: payload["account"])
         return unless connection
         intent = PaymentCollectionIntent.find_by(practice: connection.practice, processor: "stripe", mode: "test",
-          reference: session.dig("metadata", "apply_collection_intent"))
+          reference: session.dig("metadata", "meta_clinic_collection_intent"))
         return unless intent
         checkout = InvoiceStripeCheckout.find_by(practice: connection.practice, collection_intent: intent,
           account_id: connection.account_id)
@@ -180,7 +180,7 @@ module Clinic
         raise StripeGateway::Invalid, "Invalid Stripe payment identity." unless payment_id.match?(/\Api_[a-zA-Z0-9]+\z/)
         provider_payment = gateway.request(:get, "/v1/payment_intents/#{payment_id}", account: connection.account_id)
         intent = PaymentCollectionIntent.find_by(practice: connection.practice, processor: "stripe", mode: "test",
-          reference: provider_payment.dig("metadata", "apply_collection_intent"))
+          reference: provider_payment.dig("metadata", "meta_clinic_collection_intent"))
         return unless intent
         checkout = InvoiceStripeCheckout.find_by(practice: connection.practice, account_id: connection.account_id,
           collection_intent: intent)
@@ -205,7 +205,7 @@ module Clinic
           provider_payment["livemode"] == false && provider_payment["status"] == "succeeded" &&
           provider_payment["amount"] == amount_cents && provider_payment["currency"] == intent.currency.downcase &&
           provider_payment["latest_charge"] == expected_charge_id &&
-          provider_payment.dig("metadata", "apply_collection_intent") == intent.reference
+          provider_payment.dig("metadata", "meta_clinic_collection_intent") == intent.reference
           raise StripeGateway::Invalid, "Stripe refund charge does not match the invoice."
         end
         return payment if charge["amount_refunded"].zero?
@@ -264,7 +264,7 @@ module Clinic
         unless payment["id"] == payment_id && payment["livemode"] == false && payment["status"] == "succeeded" &&
           payment["amount_received"] == amount_cents && payment["amount"] == amount_cents &&
           payment["currency"] == intent.currency.downcase && payment["application_fee_amount"].to_i == checkout.application_fee_cents &&
-          payment.dig("metadata", "apply_collection_intent") == intent.reference
+          payment.dig("metadata", "meta_clinic_collection_intent") == intent.reference
           raise StripeGateway::Invalid, "Stripe payment does not match the invoice or fee."
         end
         charge_id = payment["latest_charge"].to_s
@@ -355,13 +355,13 @@ module Clinic
         surface = actor_kind == :staff ? "/clinic/billing" : "/patient-portal"
         fields = {
           "mode" => "payment",
-          "integration_identifier" => "apply_invoices_#{Digest::SHA256.hexdigest(intent.reference).first(8).tr('0-9', 'a-j')}",
+          "integration_identifier" => "meta_clinic_invoices_#{Digest::SHA256.hexdigest(intent.reference).first(8).tr('0-9', 'a-j')}",
           "line_items[0][price_data][currency]" => intent.currency.downcase,
           "line_items[0][price_data][unit_amount]" => (intent.amount * 100).to_i.to_s,
           "line_items[0][price_data][product_data][name]" => "Clinic balance payment",
           "line_items[0][quantity]" => "1",
-          "metadata[apply_collection_intent]" => intent.reference,
-          "payment_intent_data[metadata][apply_collection_intent]" => intent.reference,
+          "metadata[meta_clinic_collection_intent]" => intent.reference,
+          "payment_intent_data[metadata][meta_clinic_collection_intent]" => intent.reference,
           "success_url" => StripeGateway.return_url("#{surface}?invoice_payment=return"),
           "cancel_url" => StripeGateway.return_url("#{surface}?invoice_payment=cancel")
         }
@@ -383,7 +383,7 @@ module Clinic
         intent = checkout.collection_intent
         unless session["id"] == checkout.session_id && session["livemode"] == false && session["mode"] == "payment" &&
           session["amount_total"] == (intent.amount * 100).to_i && session["currency"] == intent.currency.downcase &&
-          session.dig("metadata", "apply_collection_intent") == intent.reference &&
+          session.dig("metadata", "meta_clinic_collection_intent") == intent.reference &&
           %w[open complete expired].include?(session["status"])
           raise StripeGateway::Invalid, "Stripe checkout does not match the invoice."
         end

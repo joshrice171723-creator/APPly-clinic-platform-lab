@@ -17,7 +17,7 @@ Scope: first durable backend/domain checkpoint plus contained UI files. Syntheti
 ## Important boundaries
 
 - No real messages, credentials, PHI, payment data, or production claims were added.
-- `Clinic::Reminders::Providers::Synthetic` returns `gated` unless `APPLY_REMINDERS_SYNTHETIC_DELIVERY=1`; `APPLY_REMINDERS_SYNTHETIC_OUTAGE=1` exercises retryable outage behavior.
+- `Clinic::Reminders::Providers::Synthetic` returns `gated` unless `META_CLINIC_REMINDERS_SYNTHETIC_DELIVERY=1`; `META_CLINIC_REMINDERS_SYNTHETIC_OUTAGE=1` exercises retryable outage behavior.
 - Reminder previews are fixed approved minimum-content copy by category. No reminder body is logged or exposed in staff diagnostics.
 - Provider webhook signature/replay verification and an external queue worker remain unresolved; the current delivery result endpoint is a guarded synthetic staff fixture boundary.
 

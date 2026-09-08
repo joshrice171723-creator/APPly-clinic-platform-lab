@@ -171,7 +171,7 @@ export function ClinicFrame({
           hidden={collapsed}
         >
           <a className="wordmark" href="/clinic">
-            APPly
+            meta_clinic
             <span className="brand-dot" />
           </a>
           <div className="practice-label">
@@ -287,7 +287,7 @@ export function ClinicFrame({
             </a>
             <a href="/">
               <PublicIcon aria-hidden="true" fontSize="small" />
-              <span>APPly selling site</span>
+              <span>meta_clinic selling site</span>
             </a>
             {!developmentPreview && (
               <Form

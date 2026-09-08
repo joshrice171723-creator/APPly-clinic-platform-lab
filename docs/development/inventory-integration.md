@@ -3,23 +3,23 @@ type: execution-handoff
 status: active
 updated: 2026-09-02
 ---
-# APPly Inventory Integration Handoff
+# meta_clinic Inventory Integration Handoff
 
 ## Ownership
 
-APPly is the runtime and source of truth. The standalone prototype remains a visual and domain reference only:
+meta_clinic is the runtime and source of truth. The standalone prototype remains a visual and domain reference only:
 
 - Prototype reference: external local prototype, not part of this repository or an executable dependency
-- APPly implementation: repository root; source paths below are canonical
-- APPly frontend: `apps/web/src/features/inventory/`
-- APPly Rails API: `apps/api/app/controllers/clinic/inventory/management_controller.rb`
-- APPly wire contract: `apps/api/app/services/clinic/inventory/inventory_wire.rb`
+- meta_clinic implementation: repository root; source paths below are canonical
+- meta_clinic frontend: `apps/web/src/features/inventory/`
+- meta_clinic Rails API: `apps/api/app/controllers/clinic/inventory/management_controller.rb`
+- meta_clinic wire contract: `apps/api/app/services/clinic/inventory/inventory_wire.rb`
 
-The integration does not copy the prototype shell, actor switcher, SQLite database, or fixture fallback into APPly. Authentication, practice tenancy, authorization, persistence, CSRF, and audit identity remain APPly-owned.
+The integration does not copy the prototype shell, actor switcher, SQLite database, or fixture fallback into meta_clinic. Authentication, practice tenancy, authorization, persistence, CSRF, and audit identity remain meta_clinic-owned.
 
 ## User-facing routes
 
-| Screen | APPly route | API read endpoint |
+| Screen | meta_clinic route | API read endpoint |
 | --- | --- | --- |
 | Product catalog | `/clinic/inventory` | `/api/clinic/inventory/bootstrap` |
 | Replenishment | `/clinic/inventory/replenishment` | `/api/clinic/inventory/replenishment` |
@@ -34,13 +34,13 @@ The existing `/clinic/pharmacy*` and `/api/clinic/pharmacy*` compatibility route
 
 ## Domain mapping
 
-Existing APPly inventory models remain authoritative for products, suppliers, locations, lots/batches, balances, receipts, movements, holds, counts, profiles, and audit records. The additive workflow migration adds purchase orders and events, shipments, transfers, recalls and dispositions, and controlled reviews. Composite practice/actor keys and database checks preserve tenant boundaries.
+Existing meta_clinic inventory models remain authoritative for products, suppliers, locations, lots/batches, balances, receipts, movements, holds, counts, profiles, and audit records. The additive workflow migration adds purchase orders and events, shipments, transfers, recalls and dispositions, and controlled reviews. Composite practice/actor keys and database checks preserve tenant boundaries.
 
 All consequential commands use a request key, server-side capability checks, a PostgreSQL transaction, and append-only movement/event/audit records. Controlled certification requires a separate authorized reviewer after variance resolution.
 
 ## Local synthetic demo
 
-In an explicitly enabled local development session, the inventory page can load the canonical synthetic scenario. It uses APPly PostgreSQL IDs and creates no patient or clinical association:
+In an explicitly enabled local development session, the inventory page can load the canonical synthetic scenario. It uses meta_clinic PostgreSQL IDs and creates no patient or clinical association:
 
 - Acetaminophen: 600 available tablets at Main Pharmacy.
 - Dextroamphetamine: 300 tablets at Controlled Cabinet, with a synthetic 300 expected / 299 counted variance.
@@ -65,13 +65,13 @@ The reviewed browser runtime uses a disposable PostgreSQL database and is reacha
 
 The integration includes `origin/main` through `93e81bd`, including the completed billing dashboard and patient-balances surface, richer billing fixtures, inventory bootstrap timeout, patient-care-summary repair, inventory-transfer permissions and the latest billing/inventory review fixes. The mainline inventory migration and the earlier local patient-membership migration had independently used version `20260902000400`. Mainline retains that published inventory version. The unmerged patient-membership and provider-assignment migrations moved forward to `20260902000800`–`20260902001000`, and `20260902001100_reconcile_inventory_management_workflows` now handles the already-existing local collision without rewriting migration history. It returns when all inventory objects exist, creates the complete workflow only when none exist and refuses a partial state. An architecture test prevents duplicate migration versions.
 
-The persistent `apply_development` database was migrated forward without a reset. It now contains both the tracking-board membership/provider structures and the complete inventory-management workflow. The historical verification used the then-current `./dev_server_startup restart --seed --no-browser` compatibility command and passed readiness on ports 3000/3001; the current explicit equivalent is `bin/dev reset-data --yes` followed by `bin/dev start --no-browser`.
+The persistent `meta_clinic_development` database was migrated forward without a reset. It now contains both the tracking-board membership/provider structures and the complete inventory-management workflow. The historical verification used the then-current `./dev_server_startup restart --seed --no-browser` compatibility command and passed readiness on ports 3000/3001; the current explicit equivalent is `bin/dev reset-data --yes` followed by `bin/dev start --no-browser`.
 
 The local Omni account intentionally retains unrestricted clinic behavior while its selected profile changes presentation. Inventory database triggers also authorize writes from immutable role grants, so Omni role version 4 gives every Omni presentation profile the complete database-enforced inventory permission set. This aligns Rails capability responses with PostgreSQL enforcement without weakening ordinary account grants or production guards.
 
 The integrated UI preserves the shared clinic shell and local tracking/schedule navigation, synchronizes parent and inventory subroutes, supports browser Back, and keeps all eight inventory screens inside `/clinic/inventory*`. Redundant environment/provenance labels were removed from ordinary inventory screens; the persistent clinic header remains the single visible environment marker.
 
-APPly also has PostgreSQL 17 host clients while the local Docker server is PostgreSQL 18.6. Verification must continue through the repository-managed container commands; a host-client warning alone is not database compatibility or release evidence.
+meta_clinic also has PostgreSQL 17 host clients while the local Docker server is PostgreSQL 18.6. Verification must continue through the repository-managed container commands; a host-client warning alone is not database compatibility or release evidence.
 
 The inventory workflow migration intentionally refuses `db:migrate:down` to prevent destructive removal of immutable workflow evidence. Revert by restoring a reviewed database backup and applying a forward migration, not by deleting workflow tables.
 

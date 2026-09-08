@@ -9,7 +9,7 @@ class BackendVerificationTest < ActionDispatch::IntegrationTest
     @tenants = %w[A B].map do |label|
       organization = Organization.create!(name: "Synthetic Organization #{label}")
       user = User.create!(email_address: "verification-#{label}@example.invalid", password: @password)
-      practice = Clinic::Practice.create!(name: "Synthetic Practice #{label}", organization: organization)
+      practice = create_operational_practice!(name: "Synthetic Practice #{label}", organization: organization)
       membership = Clinic::Membership.create!(practice: practice, user: user)
       grant_permissions!(membership, *Development::TestClinic::DEFAULT_PERMISSIONS)
       patient = practice.patients.create!(display_name: "Synthetic Patient #{label}", reference: "VERIFY-#{label}")

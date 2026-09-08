@@ -193,7 +193,7 @@ class Clinic::Inventory::FoundationTest < ActiveSupport::TestCase
     reject_sql { @product.update_columns(package_size: 9) }
     reject_sql { @product.update_columns(active: false) }
     reject_sql { @product.update_catalog!({ package_size: 20 }, actor: @user) }
-    assert ApplicationRecord.connection.select_value("SELECT current_setting('apply.inventory_actor', true)").blank?
+    assert ApplicationRecord.connection.select_value("SELECT current_setting('meta_clinic.inventory_actor', true)").blank?
     reject_sql { @product.batches.create!(practice_id: @practice.id, lot_number: "RAW", location: "Shelf", expires_on: Date.current, on_hand: 1) }
   end
 
@@ -218,7 +218,7 @@ class Clinic::Inventory::FoundationTest < ActiveSupport::TestCase
       "kind" => "adjustment_out", "receipt_line_id" => nil, "quantity" => "1", "request_key" => SecureRandom.uuid
     )
     reject_sql do
-      ApplicationRecord.connection.execute("SELECT set_config('apply.inventory_action', 'inventory.catalog', true)")
+      ApplicationRecord.connection.execute("SELECT set_config('meta_clinic.inventory_action', 'inventory.catalog', true)")
       Clinic::Inventory::PharmacyMovement.insert_all!([ attributes ])
     end
   end

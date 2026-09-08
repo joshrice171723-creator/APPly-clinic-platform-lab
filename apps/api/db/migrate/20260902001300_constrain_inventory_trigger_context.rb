@@ -7,7 +7,7 @@ class ConstrainInventoryTriggerContext < ActiveRecord::Migration[8.1]
         PERFORM 1 FROM clinic_practices WHERE id = clinic FOR SHARE;
         SELECT m.id INTO member_id FROM clinic_memberships m JOIN users u ON u.id = m.user_id WHERE m.practice_id = clinic AND m.user_id = actor AND m.active AND u.active FOR SHARE OF m;
         IF NOT FOUND THEN RAISE foreign_key_violation USING MESSAGE = 'Actor has no active clinic membership'; END IF;
-        requested_action := NULLIF(current_setting('apply.inventory_action', true), '');
+        requested_action := NULLIF(current_setting('meta_clinic.inventory_action', true), '');
         IF NOT EXISTS (SELECT 1 FROM clinic_role_grants g JOIN role_version_permissions rvp ON rvp.role_version_id = g.role_version_id JOIN permissions p ON p.id = rvp.permission_id WHERE g.practice_id = clinic AND g.membership_id = member_id AND g.scope_kind = 'practice' AND g.effective_from <= CURRENT_TIMESTAMP AND (g.effective_until IS NULL OR g.effective_until > CURRENT_TIMESTAMP) AND g.revoked_at IS NULL AND (p.action_code = 'inventory.' || action OR (action = 'adjust' AND requested_action IN ('inventory.transfer', 'inventory.count', 'recall.dispose') AND p.action_code = requested_action) OR (action = 'hold' AND requested_action = 'recall.lock' AND p.action_code = requested_action))) THEN
           RAISE EXCEPTION 'Inventory action not permitted';
         END IF;

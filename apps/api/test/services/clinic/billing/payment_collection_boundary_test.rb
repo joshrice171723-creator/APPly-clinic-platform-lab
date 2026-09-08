@@ -3,7 +3,7 @@ require "test_helper"
 class PaymentCollectionBoundaryTest < ActiveSupport::TestCase
   setup do
     @organization = Organization.create!(name: "Synthetic Processor Organization")
-    @practice = Clinic::Practice.create!(name: "Synthetic Processor Practice", organization: @organization)
+    @practice = create_operational_practice!(name: "Synthetic Processor Practice", organization: @organization)
     @actor = User.create!(email_address: "processor-actor@example.invalid", password: SecureRandom.hex(20))
     @membership = @practice.memberships.create!(user: @actor)
     grant_permissions!(@membership, "billing.invoice_draft", "billing.invoice_post", "billing.payment_record")
@@ -26,7 +26,7 @@ class PaymentCollectionBoundaryTest < ActiveSupport::TestCase
       id: event_id, type: type, api_version: "2026-01-28.basil",
       data: { object: {
         id: object_id, amount: 12_500, currency: "usd", status: "succeeded",
-        metadata: intent_reference ? { apply_collection_intent: intent_reference } : {}
+        metadata: intent_reference ? { meta_clinic_collection_intent: intent_reference } : {}
       }, sensitive_card_data: "must-not-persist" },
       request: { id: "req_sensitive_fixture" }
     )

@@ -2,11 +2,11 @@
 
 ## Source, scope, and rules
 
-This plan turns the [cash-pay billing roadmap](ROADMAP.md) into implementation work. The live APPly package and test plan remain authoritative for actual route names, current status, and evidence:
+This plan turns the [cash-pay billing roadmap](ROADMAP.md) into implementation work. The live meta_clinic package and test plan remain authoritative for actual route names, current status, and evidence:
 
-- [Implementation package](../../APPlyVault/03%20Execution/Cash-Pay%20Billing%20Implementation%20Package.md)
-- [Test plan](../../APPlyVault/03%20Execution/Cash-Pay%20Billing%20Test%20Plan.md)
-- [Progress log](../../APPlyVault/03%20Execution/Progress%20Log.md)
+- [Implementation package](../../meta_clinic_vault/03%20Execution/Cash-Pay%20Billing%20Implementation%20Package.md)
+- [Test plan](../../meta_clinic_vault/03%20Execution/Cash-Pay%20Billing%20Test%20Plan.md)
+- [Progress log](../../meta_clinic_vault/03%20Execution/Progress%20Log.md)
 
 Use Rails for authority and persistence, PostgreSQL for constraints and locking, and MUI for new staff UI. Use exact-decimal strings across JSON. Every change is additive and forward-only. Keep provider, policy, clinical, and release gates explicit even where the owner has approved the product direction.
 
@@ -23,9 +23,9 @@ Use Rails for authority and persistence, PostgreSQL for constraints and locking,
 | Stripe | Synthetic boundary only; online-first direction approved | Approve account owner, contracts, test credentials, supported scope, and security review. |
 | Release | Offline source gates in CI | Provide authorized hosted environment, secrets/recovery ownership, and release sign-off. |
 
-## Immediate APPly completion handoff
+## Immediate meta_clinic completion handoff
 
-The implementation package's previously unblocked receivables work is shipped in APPly. The approved billing-facing portal behavior and Omni patient view are now implemented locally. Do not enable provider, document-delivery, clinical, or production behavior while their gates remain blocked.
+The implementation package's previously unblocked receivables work is shipped in meta_clinic. The approved billing-facing portal behavior and Omni patient view are now implemented locally. Do not enable provider, document-delivery, clinical, or production behavior while their gates remain blocked.
 
 | Step | Action | Exit evidence |
 |---|---|---|
@@ -33,9 +33,9 @@ The implementation package's previously unblocked receivables work is shipped in
 | 2 | Run focused Rails/web checks, typecheck/build/formatting, vault verification, and `git diff --check`. | Named commands, results, commit, and warning/limit recorded. |
 | 3 | Run one final combined audit for source, tests, runtime, browser behavior, and approvals. | Findings are fixed in one follow-up pass; no production claim is inferred. |
 
-The current checkout includes the owner-approved APPly work committed in this repository. Prior migration/transaction and browser-loading notes are historical until the combined final verification records current results.
+The current checkout includes the owner-approved meta_clinic work committed in this repository. Prior migration/transaction and browser-loading notes are historical until the combined final verification records current results.
 
-## Existing APPly implementation map
+## Existing meta_clinic implementation map
 
 ### Rails authority and data
 
@@ -114,10 +114,10 @@ Acceptance: professional/privacy review, immutability/reissue tests, authorizati
 ### WP-05 — Stripe card source (gated)
 
 1. Approve account owner, countries/currencies, card-present scope, refund/dispute policy, contracts, and test/live key separation.
-2. Keep secrets in the approved server secret manager; never store PAN/CVC or sensitive data in APPly.
+2. Keep secrets in the approved server secret manager; never store PAN/CVC or sensitive data in meta_clinic.
 3. Create/reuse one processor intent per collection intent with a server-owned idempotency key.
 4. Verify raw-body webhook signatures and timestamp/replay window; dedupe provider event IDs.
-5. Keep unmatched/out-of-order events in reconciliation states; apply to the APPly ledger only after verified terminal outcomes.
+5. Keep unmatched/out-of-order events in reconciliation states; apply to the meta_clinic ledger only after verified terminal outcomes.
 6. Add redaction, duplicate, invalid-signature, out-of-order, timeout, and unknown-outcome tests.
 
 Acceptance: provider test-mode evidence and security/privacy review. Live credentials and live transactions require separate authorization.
@@ -144,6 +144,6 @@ Acceptance: no open P0/P1 findings, reproducible evidence, and written go/no-go 
 1. Pull and inspect status before editing; preserve unrelated dirty files.
 2. Work one cohesive work package at a time and name its acceptance evidence.
 3. Have Luna implement and audit; do not use Terra.
-4. Update the roadmap, build plan, audit plan, and APPly progress evidence after each gate.
+4. Update the roadmap, build plan, audit plan, and meta_clinic progress evidence after each gate.
 5. Commit scoped changes, pull/merge safely, push, and verify `main...origin/main`.
 6. Report shipped, blocked, inconclusive, and unverified claims separately.

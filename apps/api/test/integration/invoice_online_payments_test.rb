@@ -6,7 +6,7 @@ class InvoiceOnlinePaymentsTest < ActionDispatch::IntegrationTest
     host! "localhost:3000"
     @headers = { "Origin" => "http://localhost:3000", "REMOTE_ADDR" => "127.0.0.1" }
     @password = SecureRandom.hex(18)
-    @practice = Clinic::Practice.create!(name: "Invoice Checkout Practice")
+    @practice = create_operational_practice!(name: "Invoice Checkout Practice")
     @staff = User.create!(email_address: "invoice-checkout-staff@example.invalid", password: @password)
     @membership = @practice.memberships.create!(user: @staff)
     grant_permissions!(@membership, "billing.read", "billing.invoice_draft", "billing.invoice_post", "billing.payment_record")
@@ -59,7 +59,7 @@ class InvoiceOnlinePaymentsTest < ActionDispatch::IntegrationTest
     post "/api/clinic/invoices/#{@invoice.id}/online_payment/reconcile", params: {}, headers: csrf_headers, as: :json
     assert_response :forbidden
 
-    other_practice = Clinic::Practice.create!(name: "Other Invoice Checkout Practice")
+    other_practice = create_operational_practice!(name: "Other Invoice Checkout Practice")
     other_staff = User.create!(email_address: "other-invoice-checkout@example.invalid", password: @password)
     other_membership = other_practice.memberships.create!(user: other_staff)
     grant_permissions!(other_membership, "billing.invoice_draft", "billing.invoice_post")

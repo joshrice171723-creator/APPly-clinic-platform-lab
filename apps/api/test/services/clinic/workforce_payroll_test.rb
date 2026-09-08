@@ -3,7 +3,7 @@ require "csv"
 
 class WorkforcePayrollTest < ActiveSupport::TestCase
   setup do
-    @practice = Clinic::Practice.create!(name: "Workforce Payroll Clinic", timezone: "UTC")
+    @practice = create_operational_practice!(name: "Workforce Payroll Clinic", timezone: "UTC")
     @actor = User.create!(email_address: "payroll-#{SecureRandom.hex(6)}@example.com", password: "Payroll-password-123!")
     @member = Clinic::Membership.create!(practice: @practice, user: @actor)
     grant_permissions!(@member, "workforce.payroll.export", "workforce.payroll.configure")

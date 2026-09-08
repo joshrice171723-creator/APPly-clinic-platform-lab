@@ -7,7 +7,7 @@ class ClinicAdministrativePermissionsTest < ActionDispatch::IntegrationTest
     @headers = { "Origin" => "http://localhost:3000", "REMOTE_ADDR" => "127.0.0.1" }
     @password = SecureRandom.hex(18)
     organization = Organization.create!(name: "Synthetic Administrative Organization")
-    @practice = Clinic::Practice.create!(name: "Synthetic Administrative Practice", organization: organization)
+    @practice = create_operational_practice!(name: "Synthetic Administrative Practice", organization: organization)
     @site = @practice.sites.create!(code: "MAIN")
     @patient = @practice.patients.create!(display_name: "SYN_Admin, Avery", reference: "SYN-ADMIN-001")
     @users = %w[front_desk scheduler billing_operator].to_h do |role|
@@ -302,7 +302,7 @@ class ClinicAdministrativePermissionsTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
 
     other_organization = Organization.create!(name: "Synthetic Other Organization")
-    other_practice = Clinic::Practice.create!(name: "Synthetic Other Practice", organization: other_organization)
+    other_practice = create_operational_practice!(name: "Synthetic Other Practice", organization: other_organization)
     other_site = other_practice.sites.create!(code: "OTHER")
     login(@users.fetch("billing_operator"))
     post "/api/clinic/cash_drawers", params: { drawer: { site_id: other_site.id, opening_float: "1.00" } }, headers: csrf_headers, as: :json

@@ -1,4 +1,4 @@
-# Inventory management is additive to the APPly inventory foundation.
+# Inventory management is additive to the meta_clinic inventory foundation.
 class AddInventoryManagementWorkflows < ActiveRecord::Migration[8.1]
   def up
     create_table :clinic_inventory_purchase_orders do |t|

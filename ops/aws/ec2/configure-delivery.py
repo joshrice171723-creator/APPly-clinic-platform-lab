@@ -8,7 +8,7 @@ import time
 import uuid
 
 ROOT = Path(__file__).resolve().parent
-REPO = 'Fibrodysplasia/APPly'
+REPO = 'joshrice171723-creator/APPly-clinic-platform-lab'
 
 
 def run(args, payload=None, missing_ok=False):
@@ -77,14 +77,14 @@ def main():
         run(['gh', 'api', '-H', 'X-GitHub-Api-Version: 2026-03-10', '--method', 'POST',
              f'repos/{REPO}/environments/production/deployment-branch-policies', '--input', '-'],
             {'name': 'main', 'type': 'branch'})
-    stack = aws('cloudformation', 'describe-stacks', '--stack-name', 'apply-delivery', missing_ok=True)
+    stack = aws('cloudformation', 'describe-stacks', '--stack-name', 'meta_clinic-delivery', missing_ok=True)
     parameters = [{'ParameterKey': 'GitHubSubjectPrefix', 'ParameterValue': subject},
                   {'ParameterKey': 'EnableProduction', 'ParameterValue': 'false' if args.staging_only else 'true'}]
     for env in ['staging', 'production']:
         parameters += [{'ParameterKey': env.title() + 'Instance', 'ParameterValue': config[env]['instance']},
                        {'ParameterKey': env.title() + 'Repository', 'ParameterValue': config[env]['repository']}]
     change = 'delivery-' + uuid.uuid4().hex
-    result = aws('cloudformation', 'create-change-set', '--stack-name', 'apply-delivery',
+    result = aws('cloudformation', 'create-change-set', '--stack-name', 'meta_clinic-delivery',
                  '--change-set-name', change, '--change-set-type', 'UPDATE' if stack else 'CREATE',
                  '--template-body', 'file://' + str(ROOT / 'delivery.yaml'),
                  '--capabilities', 'CAPABILITY_NAMED_IAM', '--parameters', json.dumps(parameters))
@@ -107,4 +107,5 @@ def main():
 
 
 if __name__ == '__main__':
+    raise SystemExit('META_CLINIC_DISCONNECTED_ENTRYPOINT: cloud execution disabled')
     main()

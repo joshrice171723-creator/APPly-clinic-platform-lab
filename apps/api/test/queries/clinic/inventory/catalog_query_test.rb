@@ -4,7 +4,7 @@ class Clinic::Inventory::CatalogQueryTest < ActiveSupport::TestCase
   setup do
     @user = User.create!(email_address: "query@example.invalid", password: SecureRandom.hex(20))
     @practice = Development::TestClinic.create!(@user).practice
-    @other = Clinic::Practice.create!(name: "Other synthetic clinic")
+    @other = create_operational_practice!(name: "Other synthetic clinic")
     @product = Clinic::Inventory::PharmacyProduct.create!(practice: @practice, name: "Literal %_ example", sku: "QUERY", reorder_point: 2)
     @batch = @product.batches.create!(practice: @practice, lot_number: "QUERY", location: "Shelf", expires_on: Date.current + 10)
     @batch.move!(kind: "receipt", amount: 4, reason: "Synthetic query fixture", actor: @user, request_key: SecureRandom.uuid)

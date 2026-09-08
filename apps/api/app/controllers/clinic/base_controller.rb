@@ -6,7 +6,14 @@ module Clinic
     before_action :require_prototype
     before_action :require_member
     before_action :require_clinic
+    before_action :require_finalized_clinic_for_mutation
     around_action :attribute_clinic_mutations
+
+    class_attribute :draft_setup_actions, instance_accessor: false, default: [].freeze
+
+    def self.allow_draft_setup_actions(*actions)
+      self.draft_setup_actions = actions.map(&:to_s).freeze
+    end
 
     rescue_from Clinic::Authorization::Denied, CanCan::AccessDenied do
       render_error("Your account does not have permission for this clinic action.", :forbidden)
@@ -75,6 +82,22 @@ module Clinic
 
     def require_clinic
       render_error("No active clinic assignment. Contact your clinic administrator.", :forbidden) unless clinic_membership
+    end
+
+    def require_finalized_clinic_for_mutation
+      return if request.get? || request.head?
+      return if self.class.draft_setup_actions.include?(action_name)
+      return if current_practice.operationally_ready?
+
+      Clinic::AuditRecorder.record!(practice: current_practice, actor: current_user,
+        action_code: "platform.configuration.operational_write", outcome: :denied)
+      setup_pending = !current_practice.active_configuration_version&.finalized?
+      render json: {
+        error: setup_pending ?
+          "Clinic setup must be finalized before operational writes are allowed." :
+          "Clinic implementation readiness is still pending.",
+        code: setup_pending ? "clinic_setup_required" : "clinic_not_operationally_ready"
+      }, status: :forbidden
     end
 
     def require_capability(capability, any_site: false)

@@ -7,7 +7,7 @@ class ClinicSiteScopedProviderTest < ActionDispatch::IntegrationTest
     @password = SecureRandom.hex(18)
     organization = Organization.create!(name: "Synthetic Site Provider Organization")
     @user = User.create!(email_address: "site-provider@example.invalid", password: @password)
-    @practice = Clinic::Practice.create!(name: "Synthetic Site Provider Practice", organization: organization)
+    @practice = create_operational_practice!(name: "Synthetic Site Provider Practice", organization: organization)
     @membership = @practice.memberships.create!(user: @user)
     @allowed_site = @practice.sites.create!(code: "ALLOWED")
     @other_site = @practice.sites.create!(code: "OTHER")

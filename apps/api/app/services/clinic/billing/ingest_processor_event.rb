@@ -63,7 +63,7 @@ module Clinic
         event_type = payload.fetch("type")
         outcome = TERMINAL_OUTCOMES.fetch(event_type, "unknown")
         metadata = object["metadata"].is_a?(Hash) ? object["metadata"] : {}
-        correlation = metadata["apply_collection_intent"].to_s
+        correlation = metadata["meta_clinic_collection_intent"].to_s
         correlation = nil unless correlation.match?(/\Aci_[a-f0-9]{32}\z/)
         object_id = object["id"].to_s
         raise InvalidPayload, "Webhook payment object is missing its identity." if object_id.blank?

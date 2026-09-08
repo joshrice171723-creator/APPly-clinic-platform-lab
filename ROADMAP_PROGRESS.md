@@ -37,7 +37,7 @@ This is a lightweight top-level progress view for the living capability roadmaps
 
 ## Cross-capability blockers
 
-- Reconcile shared `Ability`, route, context, contract, seed, and migration changes in the owning APPly checkout.
+- Reconcile shared `Ability`, route, context, contract, seed, and migration changes in the owning meta_clinic checkout.
 - Run focused authorization, tenant-isolation, idempotency, retry, concurrency, and recovery tests in task-owned databases.
 - Capture live desktop, narrow-layout, keyboard, accessibility, and runtime evidence for implemented flows.
 - Keep professional, privacy/security, financial, clinical, release, support, and rollback decisions explicit.
@@ -48,7 +48,7 @@ This is a lightweight top-level progress view for the living capability roadmaps
 - Re-discover the current contents of `josh_current_work` on every review; capabilities and files may be added, removed, renamed, or superseded.
 - Keep detailed plans and evidence in `josh_current_work`; keep this file as the concise top-level view.
 - Update the estimate when a meaningful evidence event changes the status, not after every file edit.
-- Update the APPly vault task register and progress log when a roadmap status, decision, risk, or verified outcome materially changes.
+- Update the meta_clinic vault task register and progress log when a roadmap status, decision, risk, or verified outcome materially changes.
 - Run no more than three independent implementation slices in parallel. Do not parallelize shared-file, shared-migration, shared-database, or shared-runtime work.
 - Preserve unrelated worktree changes and use the owning repository's `AGENTS.md`, workflows, skills, checks, and commit rules.
 
@@ -56,5 +56,5 @@ This is a lightweight top-level progress view for the living capability roadmaps
 
 - [`josh_current_work/ROADMAP_INDEX.md`](josh_current_work/ROADMAP_INDEX.md)
 - Each capability's `ROADMAP.md`, `*_BUILD_PLAN.md`, `*_AUDIT_PLAN.md`, `AGENT_AUDIT_EVIDENCE.md`, and `AGENT_IMPLEMENTATION_HANDOFF.md`
-- APPly's canonical task status: [`APPlyVault/03 Execution/Roadmap and Tasks.md`](APPlyVault/03%20Execution/Roadmap%20and%20Tasks.md)
-- APPly's dated outcomes: [`APPlyVault/03 Execution/Progress Log.md`](APPlyVault/03%20Execution/Progress%20Log.md)
+- meta_clinic's canonical task status: [`meta_clinic_vault/03 Execution/Roadmap and Tasks.md`](meta_clinic_vault/03%20Execution/Roadmap%20and%20Tasks.md)
+- meta_clinic's dated outcomes: [`meta_clinic_vault/03 Execution/Progress Log.md`](meta_clinic_vault/03%20Execution/Progress%20Log.md)

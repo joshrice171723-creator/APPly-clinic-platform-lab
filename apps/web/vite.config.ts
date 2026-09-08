@@ -1,7 +1,9 @@
 import { defineConfig } from "vite";
 
-const apiPort = process.env.APPLY_API_PORT || "3001";
-const webPort = process.env.APPLY_WEB_PORT || "3000";
+const apiPort = process.env.META_CLINIC_API_PORT || "3101";
+const webPort = process.env.META_CLINIC_WEB_PORT || "3100";
+if (apiPort !== "3101" || webPort !== "3100")
+  throw new Error("meta_clinic is isolated to frontend 3100 and API 3101.");
 if (
   !/^\d{4,5}$/.test(apiPort) ||
   Number(apiPort) < 1024 ||

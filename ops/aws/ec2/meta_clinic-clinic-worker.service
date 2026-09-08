@@ -1,0 +1,23 @@
+[Unit]
+Description=meta_clinic clinic background worker (guarded outbox recovery)
+Requires=docker.service meta_clinic-postgres.service meta_clinic-api.service
+BindsTo=meta_clinic-api.service
+After=docker.service meta_clinic-postgres.service meta_clinic-api.service network-online.target
+Wants=network-online.target
+RequiresMountsFor=/srv/meta_clinic
+StartLimitIntervalSec=180
+StartLimitBurst=3
+
+[Service]
+Type=simple
+RuntimeDirectory=meta_clinic
+RuntimeDirectoryMode=0700
+ExecStartPre=-/usr/bin/docker rm -f meta_clinic-clinic-worker
+ExecStart=/usr/local/sbin/meta_clinic-run worker
+ExecStop=/usr/bin/docker stop --time 30 meta_clinic-clinic-worker
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=60
+
+[Install]
+WantedBy=multi-user.target

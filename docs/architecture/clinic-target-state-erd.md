@@ -5,7 +5,7 @@ updated: 2026-08-31
 ---
 # Target-State Clinic ERD
 
-Home: [00 Home](<../../APPlyVault/00%20Home.md>) · Index: [01 Table of Contents](<../../APPlyVault/01%20Table%20of%20Contents.md>) · Rationale: [Multi-Clinic ERD Adversarial Review](<../../records/design-reviews/2026-08-31-multi-clinic-erd-review.md#Engineering%20resolutions%20%E2%80%94%20revision%202>) · Agent handoff: [ERD Implementation Prompt](<../../records/prompts/2026-08-31-erd-implementation-prompt-revision-5.md>) · Broader proposal: [Data Modeling](<../../records/proposals/2026-08-30-data-modeling.md>)
+Home: [00 Home](<../../meta_clinic_vault/00%20Home.md>) · Index: [01 Table of Contents](<../../meta_clinic_vault/01%20Table%20of%20Contents.md>) · Rationale: [Multi-Clinic ERD Adversarial Review](<../../records/design-reviews/2026-08-31-multi-clinic-erd-review.md#Engineering%20resolutions%20%E2%80%94%20revision%202>) · Agent handoff: [ERD Implementation Prompt](<../../records/prompts/2026-08-31-erd-implementation-prompt-revision-5.md>) · Broader proposal: [Data Modeling](<../../records/proposals/2026-08-30-data-modeling.md>)
 
 ## Scope and reading key
 
@@ -53,7 +53,7 @@ erDiagram
     clinic_patients ||..o{ clinic_documents : owns
 ```
 
-Detailed panels separate facilities from stock bins, directory identity from authorization, booked clinicians from actual participants, and draft history from signed revisions. Patient billing is a separate target domain, not the basis for APPly software fees.
+Detailed panels separate facilities from stock bins, directory identity from authorization, booked clinicians from actual participants, and draft history from signed revisions. Patient billing is a separate target domain, not the basis for meta_clinic software fees.
 
 ## 2. Accounts, facilities and clinician identity
 
@@ -550,9 +550,9 @@ Role/permission definitions are controlled global catalogs, **not global clinica
 
 ### Audit event, released-resource manifest and delivery receipt
 
-**D-043/D-044 update — 2026-08-31:** PaperTrail is selected for application model-change auditing; see [Software Architecture](<../../APPlyVault/03%20Execution/Software%20Architecture.md#PaperTrail%20audit%20contract>). The gem and exception-on-version-error configuration are installed, but no version table or model opt-in exists yet. The panel below is the complementary operation/read/security evidence model, not PaperTrail's generated schema. The replacement's complete schema contract must add custom tenant-bound PaperTrail version storage and model coverage, then update the diagrams from actual implementation. These omitted version tables are a known diagram gap, not a deferred audit feature. Do not substitute a stock global `versions` table for operation events or claim the gem captures reads/denials. Note revisions/signatures and inventory history remain distinct authoritative evidence.
+**D-043/D-044 update — 2026-08-31:** PaperTrail is selected for application model-change auditing; see [Software Architecture](<../../meta_clinic_vault/03%20Execution/Software%20Architecture.md#PaperTrail%20audit%20contract>). The gem and exception-on-version-error configuration are installed, but no version table or model opt-in exists yet. The panel below is the complementary operation/read/security evidence model, not PaperTrail's generated schema. The replacement's complete schema contract must add custom tenant-bound PaperTrail version storage and model coverage, then update the diagrams from actual implementation. These omitted version tables are a known diagram gap, not a deferred audit feature. Do not substitute a stock global `versions` table for operation events or claim the gem captures reads/denials. Note revisions/signatures and inventory history remain distinct authoritative evidence.
 
-**Coverage clarification:** every implemented auditable patient-document or other domain mutation must have evidence, including child/related records written by callbacks and jobs; versioning a parent alone is insufficient. [Software Architecture](<../../APPlyVault/03%20Execution/Software%20Architecture.md#Callback-driven%20mutation%20coverage>) defines the required path matrix, create/update/destroy/touch handling, callback bypasses, transaction/after-commit boundaries and adverse-path tests. Document CRUD here means permitted mutations plus separately audited reads; it does not introduce permission to delete immutable objects or chart history. No diagram relationship grants authorization or implies that this wiring already exists.
+**Coverage clarification:** every implemented auditable patient-document or other domain mutation must have evidence, including child/related records written by callbacks and jobs; versioning a parent alone is insufficient. [Software Architecture](<../../meta_clinic_vault/03%20Execution/Software%20Architecture.md#Callback-driven%20mutation%20coverage>) defines the required path matrix, create/update/destroy/touch handling, callback bypasses, transaction/after-commit boundaries and adverse-path tests. Document CRUD here means permitted mutations plus separately audited reads; it does not introduce permission to delete immutable objects or chart history. No diagram relationship grants authorization or implies that this wiring already exists.
 
 ```mermaid
 erDiagram
@@ -709,7 +709,7 @@ erDiagram
 
 Each document row represents immutable object-version metadata; a future logical-document/version grouping must be explicit, not an object overwrite. Independent patient FK remains mandatory when encounter is null; encounter and category references are clinic-consistent. Attachment links additionally match the message's patient. Quarantined/pending/rejected files cannot download; each actual object/version requires reauthorization. Record immutable recipient/purpose evidence, atomically commit intent/outbox, and reconcile uncertain dispatch before retry; do not claim exactly-once external delivery. No public file URLs, upload/send service, inbound-message workflow or live credentials are selected.
 
-## 7. Later patient billing — separate from APPly fees
+## 7. Later patient billing — separate from meta_clinic fees
 
 ```mermaid
 erDiagram
@@ -790,7 +790,7 @@ erDiagram
     clinic_coverage_versions ||..o{ clinic_insurance_claims : supports
 ```
 
-These structures are in the D-044 replacement baseline pending final amendments; their synthetic behavioral contract still needs the unresolved billing details, not invented defaults. Posted lines and financial events are immutable; corrections/reversals append. Posted invoices require lines. Source links are typed, same-practice/same-patient links, not `item_type/item_id`; no source catalog is invented here. Transactional allocation/refund/credit rules must prevent over-application, double-credit and currency mixing. External identifiers require provider-scoped deduplication and reconciliation. Exact bounded decimals and approved posting-rounding policy are mandatory design constraints; precision, eligibility, rates, tax, payer/remittance workflow and claim submission remain unselected. Unagreed dependent operations remain unavailable; do not defer the whole target module by quoting the superseded first-run scope. No card/bank credentials. APPly's ordered-inventory-value software fee and T-14 mechanics are outside this patient-billing diagram; D-029/T-37 supplier deferral remains.
+These structures are in the D-044 replacement baseline pending final amendments; their synthetic behavioral contract still needs the unresolved billing details, not invented defaults. Posted lines and financial events are immutable; corrections/reversals append. Posted invoices require lines. Source links are typed, same-practice/same-patient links, not `item_type/item_id`; no source catalog is invented here. Transactional allocation/refund/credit rules must prevent over-application, double-credit and currency mixing. External identifiers require provider-scoped deduplication and reconciliation. Exact bounded decimals and approved posting-rounding policy are mandatory design constraints; precision, eligibility, rates, tax, payer/remittance workflow and claim submission remain unselected. Unagreed dependent operations remain unavailable; do not defer the whole target module by quoting the superseded first-run scope. No card/bank credentials. meta_clinic's ordered-inventory-value software fee and T-14 mechanics are outside this patient-billing diagram; D-029/T-37 supplier deferral remains.
 
 ## Relational constraints that connectors cannot express
 
@@ -815,4 +815,4 @@ History uses RESTRICT/NO ACTION semantics rather than cascading chart/audit dele
 
 Source: local revision-2 review/prompt and selected canonical schema definitions inspected on 2026-08-31, on `feature/erd-adversarial-review`. Existing source hash: `9bac2cbf1a5597bef60dbfa29908063d2e7b642a5f67f2011b00c5028bb9c9ef`. The source image's instructions are not agent authority. No patient records, MD/SharePoint/governance originals, live databases, service configurations or hosting were accessed to make these diagrams.
 
-Excluded rather than invented: full demographic/intake dictionaries, emergency contacts and directives, clinical transition/signature/terminology policies, scheduling overrides, patient-record transfer/merge, prescribing/labs/dispensing, inventory extensions, external integrations, approved audit/storage services and retention/offboarding durations. See the [Shortcut Roadmap](https://app.shortcut.com/apply-1/roadmap) and [Texas Diligence](<../../APPlyVault/02%20Research/Texas%20Diligence.md>) for current work and existing professional gates. Appearance preferences and clinic production-mode denial are unchanged. No Story or professional gate is completed by this visualization.
+Excluded rather than invented: full demographic/intake dictionaries, emergency contacts and directives, clinical transition/signature/terminology policies, scheduling overrides, patient-record transfer/merge, prescribing/labs/dispensing, inventory extensions, external integrations, approved audit/storage services and retention/offboarding durations. See the [local task plan](#) and [Texas Diligence](<../../meta_clinic_vault/02%20Research/Texas%20Diligence.md>) for current work and existing professional gates. Appearance preferences and clinic production-mode denial are unchanged. No Story or professional gate is completed by this visualization.

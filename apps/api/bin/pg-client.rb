@@ -47,7 +47,7 @@ elsif client == "pg_restore" && arguments.last && File.file?(arguments.last)
   spawn_options[:in] = File.expand_path(arguments.pop, Dir.pwd)
 end
 
-environment = { "APPLY_POSTGRES_CLIENT_WRAPPER" => "1" }
+environment = { "META_CLINIC_POSTGRES_CLIENT_WRAPPER" => "1" }
 pid = Process.spawn(environment, RbConfig.ruby, postgres_helper, "exec", client, *arguments, **spawn_options)
 _, status = Process.wait2(pid)
 exit(status.exitstatus || 1)

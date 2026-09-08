@@ -1,5 +1,6 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
+abort "meta_clinic is disconnected; external provider listeners are disabled."
 
 # Local delivery only. This command never generates events or creates charges.
 require "json"
@@ -13,8 +14,8 @@ begin
   settings = JSON.parse(File.read(path).sub(/\A\uFEFF/, ""))
   key = ENV["STRIPE_SANDBOX_KEY"] || settings.fetch("STRIPE_SANDBOX_KEY")
   abort "Save a new sandbox server key in the private setup file first." unless key.to_s.match?(/\A(?:rk|sk)_test_[a-zA-Z0-9]+\z/)
-  port = Integer(ENV.fetch("APPLY_API_PORT", "3001"))
-  abort "APPLY_API_PORT must be a valid local port." unless port.between?(1024, 65535)
+  port = Integer(ENV.fetch("META_CLINIC_API_PORT", "3001"))
+  abort "META_CLINIC_API_PORT must be a valid local port." unless port.between?(1024, 65535)
   bundled = File.join(root, "apps/api/tmp/stripe-cli/stripe.exe")
   executable = File.file?(bundled) ? bundled : "stripe"
   events = %w[checkout.session.completed checkout.session.async_payment_succeeded checkout.session.async_payment_failed
@@ -30,7 +31,7 @@ begin
         current = JSON.parse(File.read(path).sub(/\A\uFEFF/, ""))
         current["STRIPE_CONNECT_WEBHOOK_SECRET"] = secret
         File.write(path, JSON.pretty_generate(current) + "\n")
-        puts "Listener ready. Signing secret saved privately. Refresh Stripe setup in APPly."
+        puts "Listener ready. Signing secret saved privately. Refresh Stripe setup in meta_clinic."
       elsif (delivery = line.match(/\[([1-5][0-9]{2})\]\s+POST/))
         puts "Webhook delivery HTTP #{delivery[1]}."
       elsif line.match?(/error|failed|unauthorized|permission/i)

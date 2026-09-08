@@ -3,7 +3,7 @@ require "test_helper"
 class Clinic::Inventory::ReceivingTest < ActiveSupport::TestCase
   setup do
     @actor = User.create!(email_address: "receiving@example.invalid", password: SecureRandom.hex(20))
-    @practice = Clinic::Practice.create!(name: "Receiving fixture clinic")
+    @practice = create_operational_practice!(name: "Receiving fixture clinic")
     membership = @practice.memberships.create!(user: @actor)
     grant_permissions!(membership, "inventory.receive")
     @product = @practice.pharmacy_products.create!(name: "Fixture liquid", sku: "RECEIVE", stock_unit: "mL", quantity_scale: 3, package_size: "10.5", unit_reference: "Fixture catalog package")
@@ -63,7 +63,7 @@ class Clinic::Inventory::ReceivingTest < ActiveSupport::TestCase
   end
 
   test "foreign order is rejected before posting" do
-    other_practice = Clinic::Practice.create!(name: "Other fixture clinic")
+    other_practice = create_operational_practice!(name: "Other fixture clinic")
     other_actor = User.create!(email_address: "other-receiving@example.invalid", password: SecureRandom.hex(20))
     other_practice.memberships.create!(user: other_actor)
     assert_no_difference "Clinic::Inventory::Receipt.count" do
@@ -240,7 +240,7 @@ class Clinic::Inventory::ReceivingTest < ActiveSupport::TestCase
 
   test "delivery intake pages open orders and selects exact tenant scoped records outside the page" do
     Clinic::Inventory::ReceivingQuery::PAGE_SIZE.times { order_for(@practice) }
-    other_practice = Clinic::Practice.create!(name: "Other intake clinic")
+    other_practice = create_operational_practice!(name: "Other intake clinic")
     other_actor = User.create!(email_address: "other-intake@example.invalid", password: SecureRandom.hex(20))
     other_practice.memberships.create!(user: other_actor)
     other_order = order_for(other_practice, actor: other_actor)

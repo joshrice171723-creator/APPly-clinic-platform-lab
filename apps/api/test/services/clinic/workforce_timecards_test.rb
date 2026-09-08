@@ -2,7 +2,7 @@ require "test_helper"
 
 class WorkforceTimecardsTest < ActiveSupport::TestCase
   setup do
-    @practice = Clinic::Practice.create!(name: "Timecard Test Clinic", timezone: "America/Chicago")
+    @practice = create_operational_practice!(name: "Timecard Test Clinic", timezone: "America/Chicago")
     @manager = User.create!(email_address: "time-manager-#{SecureRandom.hex(5)}@example.invalid", password: "Manager-password-123!")
     @manager_membership = Clinic::Membership.create!(practice: @practice, user: @manager)
     reviewer = User.create!(email_address: "time-reviewer-#{SecureRandom.hex(5)}@example.invalid", password: "Reviewer-password-123!")

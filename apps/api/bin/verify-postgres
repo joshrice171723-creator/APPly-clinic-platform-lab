@@ -13,7 +13,7 @@ import tempfile
 import uuid
 
 root = pathlib.Path(__file__).resolve().parents[1]
-prefix = "apply_verify_" + uuid.uuid4().hex[:12]
+prefix = "meta_clinic_verify_" + uuid.uuid4().hex[:12]
 databases = [prefix + suffix for suffix in ("_upgrade", "_restore", "_fresh")]
 environment = os.environ.copy()
 environment.update(PGHOST=os.environ.get("PGHOST", "127.0.0.1"), PGPORT=os.environ.get("PGPORT", "54329"), PGUSER=os.environ.get("PGUSER", "postgres"), RAILS_ENV="development")
@@ -90,14 +90,14 @@ def assert_patient_membership_schema():
     if trigger != "1":
         raise RuntimeError("Patient membership immutability trigger is missing or misbound")
 
-with tempfile.TemporaryDirectory(prefix="apply-pg-verify-") as temporary:
+with tempfile.TemporaryDirectory(prefix="meta_clinic-pg-verify-") as temporary:
     environment["SCHEMA"] = str(pathlib.Path(temporary) / "structure.sql")
     created = []
     try:
         for name in databases:
             run(["createdb", "--template=template0", name])
             created.append(name)
-        environment.update(PGDATABASE=databases[0], APPLY_DEVELOPMENT_DATABASE=databases[0])
+        environment.update(PGDATABASE=databases[0], META_CLINIC_DEVELOPMENT_DATABASE=databases[0])
         run(["bin/rails", "db:migrate", "VERSION=20260830000400"])
         source = pathlib.Path(temporary) / "legacy.sqlite3"
         db = sqlite3.connect(source)
@@ -204,12 +204,12 @@ with tempfile.TemporaryDirectory(prefix="apply-pg-verify-") as temporary:
         dump = str(pathlib.Path(temporary) / "backup.dump")
         run(["pg_dump", "--format=custom", "--no-owner", "--no-acl", "--file", dump, databases[0]])
         run(["pg_restore", "--exit-on-error", "--single-transaction", "--no-owner", "--no-acl", "--dbname", databases[1], dump])
-        environment.update(PGDATABASE=databases[1], APPLY_DEVELOPMENT_DATABASE=databases[1])
+        environment.update(PGDATABASE=databases[1], META_CLINIC_DEVELOPMENT_DATABASE=databases[1])
         assert_receipt_digest_schema()
         assert_patient_membership_schema()
         run(["bin/rails", "runner", checks])
         print("PASS: PostgreSQL backup restores into a separate database with history and constraints", flush=True)
-        environment.update(PGDATABASE=databases[2], APPLY_DEVELOPMENT_DATABASE=databases[2])
+        environment.update(PGDATABASE=databases[2], META_CLINIC_DEVELOPMENT_DATABASE=databases[2])
         run(["bin/rails", "db:migrate"])
         assert_receipt_digest_schema()
         assert_patient_membership_schema()

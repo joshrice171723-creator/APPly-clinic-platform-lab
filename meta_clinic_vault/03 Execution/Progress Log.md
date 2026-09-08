@@ -1,0 +1,586 @@
+---
+type: progress-log
+status: active
+updated: 2026-09-03
+lifecycle: active
+canonical_for: recent-progress-and-history-index
+---
+# Progress Log
+
+Home: [[00 Home]] · Decisions: [[Decisions]] · Risks: [[Risks and Assumptions]]
+
+Records in `records/progress/2026/09/` are the dated evidence index for current-window outcomes. Active task status belongs in the current Codex task; this log is not a competing register.
+
+## 2026-09-03 — Billing package consolidated to Luna-only execution
+
+**Audit:** reconciled the package and test plan with the current source and recent commits `d0e9923`, `b6c03b6`, and `e490f4b`. The check/OCR slice is accurately limited to a metadata-only, fail-closed adapter boundary; provider execution, image custody and payment handoff remain blocked. The card slice is accurately recorded as a synthetic provider-neutral intent/signature/event boundary only; its focused Rails test passed 8 runs / 41 assertions, but no Stripe account, credentials, webhook route, or meta_clinic ledger application is enabled. Cash receipt HTML remains locally implemented, while the approved production receipt/PDF/version/reissue/delivery contract remains blocked.
+
+**Process correction:** removed stale secondary-agent escalation instructions from the billing package/test plan and aligned them to the current Luna-only rule: Luna owns bounded implementation, repair, audit and acceptance; unresolved failures stop for user direction. No portal, inventory or application source was changed.
+
+## 2026-09-03 — Offline release-readiness gate added
+
+**Implementation:** added `ops/aws/ec2/release_readiness.py`, a credential-free source gate that checks manual main-only staging/production workflows, pinned deployment actions, exact API/web promotion digests, non-root image boundaries, API/web readiness endpoints, PostgreSQL pre-release backup and isolated restore contracts, failed-release stop behavior, and high-confidence secret/key markers. It also verifies that operational command failures carry sanitized-output contracts and that host scripts keep strict mode, restrictive umask and no shell tracing. The CI delivery-contract job now runs this gate and includes only the required Docker/runtime/configuration files in its sparse checkout. No hosted credentials, external services or production state were accessed.
+
+**Verification:** `python3 -B ops/aws/ec2/release_readiness.py` passed; its four regression tests passed directly (`python3 -B -m unittest ops.aws.ec2.test_release_readiness`). The broader offline discovery run is not claimed as green on this Windows host because existing launcher tests require symlink privilege and the review-access test imports Unix-only `grp`; those environment failures are outside this slice. No application, migration, portal, inventory or billing source was changed; a sanitized error path was tightened in `verify-review-edge.py` so captured nginx probe output cannot surface raw diagnostics.
+
+**Limits / next gate:** this is offline source-contract evidence only. It does not inspect AWS/GitHub settings, hosted logs, secret-manager values, image scan findings, backups, restore media, alert delivery, browser behavior, clinical/privacy/security acceptance or production authorization. Run the gate again on the exact release commit, then complete separately authorized staging/production and recovery evidence.
+
+## 2026-09-03 — Check intake/OCR boundary prepared without provider authority
+
+**Implementation:** because no scanner/OCR provider or check-image policy is approved, added only the provider-agnostic `Clinic::Billing::CheckIntake` validation/redaction boundary and fail-closed `Clinic::Billing::CheckOcrAdapter`. It accepts synthetic exact-decimal metadata and bounded opaque references, rejects image/blob/object and unknown fields, and returns only redacted status/field-presence evidence. It adds no route, model, migration, upload, external call, payment event, or stored check image.
+
+**Verification:** dependency-light Ruby/Minitest gate passed 4 tests / 16 assertions; both Ruby syntax checks passed; targeted RuboCop passed 2 files / 0 offenses. The initial Rails test-helper attempt was blocked by the existing local PostgreSQL test connection at `127.0.0.1:54329` with no password, so no Rails integration or browser result is claimed. No real check, bank data, provider credential, or external service was used.
+
+**Limits / next authority:** this is a safe implementation seam, not OCR execution or check-payment acceptance. A future increment needs explicit provider ownership/environment, required fields, image transport/custody, retention/deletion, access/audit, unknown-outcome handling, and payment-ledger handoff decisions. Package/test-plan rows remain blocked for those policy-dependent portions.
+
+## 2026-09-03 — Patient portal request workflow added locally
+
+**Implementation:** added a synthetic-only patient portal request record with Rails-encrypted content, SHA-256 idempotency compatibility, practice/patient/identity foreign keys, pending/in-review/resolved/declined states, and a same-origin `GET/POST /api/patient_portal/requests` contract. The portal now lets the assigned synthetic patient submit a general question or refill request and see request status without exposing message bodies or claiming clinical approval. The shared form helper supports nested idempotency keys for retry-safe patient writes.
+
+**Verification:** the additive migration was applied to the local PostgreSQL development and test databases; `db/structure.sql` includes the table, constraints, indexes, and foreign keys. Ruby syntax, TypeScript typecheck, and Zeitwerk eager loading passed. The focused Rails integration run remains inconclusive under the shared local test database's long-lived transaction/CSRF test-process contention; no endpoint assertion result is claimed. Frontend production build and full Vitest completion remain pending this closeout. No real patient, message, refill, provider, or production data was used.
+
+**Limits / next gates:** this is a request intake queue, not chat delivery, prescribing, or refill approval. Staff triage/outbox integration, attachment policy, response SLA ownership, e-prescribing authority, invitation/step-up/recovery/revocation, Stripe/webhook reconciliation, intake signatures, authoritative booking/inventory holds, clinician release/PDF/superbill workflows, lab authority, browser acceptance, and production privacy/security/accessibility/operations approval remain open.
+
+Home: [[00 Home]] · Roadmap: [current Codex task](#) · Decisions: [[Decisions]]
+
+Newest entry first. Record actual changes and results, not projected achievements.
+
+## 2026-09-03 — Manager cash-drawer discrepancy reconciliation
+
+**Implementation:** added the additive `20260903000800_add_cash_drawer_reconciliation` migration and Rails-authoritative `POST /api/clinic/cash_drawers/:id/reconcile` operation. Staff may close a short/over drawer; an authorized manager can later record a required resolution note and request key. The server locks the closed session, preserves expected/count/discrepancy exactly, records reconciled status, reviewer identity, and server time, rejects open/tenant/capability/conflicting-replay requests, and returns the same result for an identical replay. The MUI cash workspace retains closed drawers after refresh and presents the manager reconciliation form only with `billing_cash_reconcile`.
+
+**Commits:** `d3ece10` implemented the migration/model/serializer/controller/route/UI and focused administrative integration; `52653b2` allowed reconciliation-only managers to read drawer state without collection authority; `22ed77e` completed the frontend capability contract. Each was pulled safely and pushed to `origin/main`. No portal files were staged.
+
+**Verification:** `npm test -- billing-dashboard.test.ts` passed (1 file / 6 tests); `npm run typecheck` and production build passed with the existing large-bundle warning; `bin\verify-vault` and `git diff --check` passed. The first focused Rails run exposed one real authorization defect: the new capability was not registered in `Ability::PERMISSION_RULES`; Luna fixed it in `3b27ed5` and Ruby syntax passed. A bounded rerun produced no completion output and was stopped safely, so Rails manager assertions remain inconclusive rather than claimed green. No unrelated migration was applied. Live browser acceptance remains blocked by the previously recorded Loading/API-context issue. No external coding-agent testing or real data was used.
+
+## 2026-09-03 — Phase 1.5 final Luna web gate
+
+**Verification:** the existing Phase 1.5 draft-edit and unapplied-allocation UI was rechecked after the shared checkout exposed the complete `8855fa8` surface. `npm test -- billing-dashboard.test.ts` passed 1 file / 6 tests; `npm run typecheck` passed; `npm run build` passed with the existing large-bundle warning. No cash behavior or portal files were staged.
+
+**API limit:** the focused Rails rerun could not start because the shared test database has pending concurrent patient-portal migrations. This is recorded as an environment blocker, not a billing assertion result. The scoped API implementation and synthetic test commits remain `e9149b7` and `ea2ddfc`; unrelated portal edits were preserved.
+
+## 2026-09-03 — Patient portal critic fixes closed
+
+**Repairs:** converted `datetime-local` appointment inputs to offset-bearing ISO timestamps at submission, added structured JSON rescues for patient-portal parameter/record/uniqueness/context failures, split read capabilities from the appointment-request write capability, removed internal message request keys and dispatch state from the patient projection, restricted result projection to completed encounters, added the page main landmark, responsive narrow layouts, and exact string-preserving currency display.
+
+**Verification:** the fresh Impeccable adversarial review found the issues above; all were addressed. Full web tests passed 13 files / 155 tests, typecheck and production build passed, Ruby syntax and Zeitwerk eager loading passed, and Git whitespace checks passed. Rails integration execution remains inconclusive under local concurrent transaction/lock contention.
+
+## 2026-09-03 — Patient appointment-request fallback added
+
+**Implementation:** added a patient-scoped `appointment_requests` record and API under the synthetic portal. Requests carry an idempotency key, preferred time window, optional site/service, pending review state, composite practice/patient/identity foreign keys, overlap protection against scheduled/confirmed appointments, and an audit event. The portal now offers a preferred-window form and shows the latest request without claiming that a booking occurred.
+
+**Limits:** this is the roadmap's staff-confirmation fallback, not real-time booking. Provider calendars, inventory holds, cancellation/reschedule policy, intake signatures, and appointment authority are still required before changing a request into a booked appointment.
+
+## 2026-09-03 — Synthetic patient portal vertical slice implemented
+
+**Implementation:** added the local/test-only patient portal identity binding and a dedicated synthetic patient login. Rails resolves one practice/patient identity from the signed session and returns a narrow projection of upcoming appointments, exact-decimal billing ledger, intake status, released SOAP summaries, encrypted observation results, active medications, and message metadata. The React/MUI portal renders bounded states; payment collection remains disabled pending a processor boundary.
+
+**Limits / blockers:** this is synthetic development evidence only. Invitation/recovery/revocation lifecycle, payment collection, intake signatures, clinician release workflow, outbound messaging/refills/results, real data, and release remain gated.
+
+## 2026-09-03 — Vault control, developer and evidence planes separated
+
+**Implementation:** on `codex/vault-architecture-cleanup`, three Luna Medium subagents split current developer mechanics into `docs/`, detailed dated evidence into `records/`, and compact current product context into the vault. D-058/T-51 add machine-readable routing, nested docs/records policies, a repeatable knowledge-maintenance workflow and a vault hygiene audit. Stable vault titles/headings remain as compatibility pointers; all task and source IDs were preserved.
+
+**Evidence and limits:** the active Markdown vault fell from 1,375,517 to 722,828 bytes (47%), while full moved material remains versioned under `docs/` or `records/`. Vault, harness, ops-contract and whitespace validation pass; the [cleanup manifest](../../records/vault-cleanup-2026-09-03.md) records exact results and the intentionally retained roadmap size candidate. No application behavior, deployment, production data or release authority changed. The unrelated concurrent `.obsidian/workspace.json` UI-state edit was excluded.
+
+## 2026-09-03 — Startdev synchronization streamlined
+
+**Request and implementation:** the founder clarified that `$startdev` exists to synchronize the current development branch with `main`/its configured upstream and start a clean local development environment. D-057 now automatically merges an upstream divergence on a clean checkout, preserving local development commits; only a merge conflict stops reconciliation. The generated `db/structure.sql` was refreshed from the merged migrations, and Bundler's self-checksum normalization remains accepted as metadata rather than a dependency-resolution change.
+
+**Limits and evidence:** no upstream commit was pushed. Dirty working changes and external dependency downloads still require their existing explicit confirmations; detached/no-upstream/fetch/fast-forward/merge-conflict guards remain. Harness/vault/whitespace and bundle checks were run. The broad Rails suite exposed unrelated cash-billing architecture-contract drift after test-database preparation; it was preserved as a failure, not repaired or treated as `startdev` acceptance.
+
+## 2026-09-03 — Startdev locked-dependency recovery added
+
+**Request and implementation:** D-057 now makes `$startdev` pause on a Bundler missing-locked-gem failure, identify the exact dependency/version, configured registry/checksum provenance and application use, then offer a frozen install before resuming the managed refresh. The direct helper remains non-installing. The first observed trigger was `csv 3.3.6`, declared from `https://rubygems.org/` with its lockfile SHA-256 and used because Ruby 3.4 no longer provides CSV as a loadable default gem; meta_clinic uses it for its synthetic bulk-seed CSV loader/generator.
+
+**Limits and evidence:** a registry/checksum match is lockfile provenance, not independent security acceptance. The recovery uses `BUNDLE_FROZEN=true bundle install`, which may download other missing locked gems and requires explicit user confirmation. The observed `csv` install normalized only Bundler's own `4.0.15` checksum entry; `bundle check` passed and `csv 3.3.6` loaded, so D-057 now treats that exact metadata-only diff as expected. Any dependency-resolution change remains a stop condition. The failed refresh did not replant the local development database or start Rails/Vite.
+
+## 2026-09-03 — Cash-pay local boundary hardening completed
+
+**Implementation:** added a practice-scoped `request_key` to cash tenders with a unique index and nonblank/length constraint. Rails now rejects replay attempts that change drawer, tender, change, patient, invoice, or allocation intent. The MUI cash workspace now requires an explicit physical-site drawer selection when multiple open drawers exist; it no longer silently chooses the first drawer.
+
+**Evidence:** focused Rails gate passed 5 tests / 51 assertions / 0 failures for replay mismatch, atomic rollback of payment/allocation/tender/receipt writes, invalid financial input, over-refund and non-cash rejection, one-open-per-site plus separate-site behavior, closed-drawer rejection, and read-only/cross-practice denial. `npm test` passed 13 files / 155 tests; `npm run typecheck` and `npm run build` passed; build retained only the existing large-bundle warning. `bin/verify-vault` and `git diff --check` passed. Commits `40f8549`, `59d10b2`, `3332962`, and `2fec7e6` were pulled safely, committed, and pushed. Adjacent receivables commits `02c06f8`, `869bc4c`, `5bcce08`, `d637a99`, and `04a8515` are now upstream but outside this cash scope. The current checkout still has unrelated patient-portal edits, so the worktree is not claimed globally clean.
+
+**Limits:** the normal Rails schema-dump task still reports the known local `pg_dump` PATH issue; the schema snapshot was regenerated through the running synthetic PostgreSQL container and committed. Live browser acceptance remains blocked by the previously recorded Loading/API-context issue. No escalation was needed because Luna's implementation and audit passed. Check/OCR, production invoice/receipt document rules, superbill, Stripe, portal, real data, and release remain blocked.
+
+## 2026-09-03 — Cash-pay implementation package reconciled
+
+**Documentation:** reconciled the implementation package and its test plan against the actual local cash routes, migrations, models, services, UI controls, and focused evidence. The package now distinguishes shipped local cash behavior from future generalized payment-source, check/OCR, receipt/PDF, processor, portal, and release contracts. It records the local drawer state (`open → closed` with retained count/discrepancy), concrete route map, current schema additions, browser blocker, and the remaining authority gates.
+
+**Workflow rule:** Luna is the sole coding, audit, and testing agent. A bounded coding defect gets up to three Luna repair/test attempts; if it remains unresolved, the slice stops for user direction. No secondary coding agent is used.
+
+**Verification:** vault documents were checked with `bin/verify-vault`, whitespace was checked with `git diff --check`, and only the three cash-pay vault documents are included in this documentation commit. Unrelated patient-portal/receivables work and its local draft-invoice commit were preserved and not staged. The package remains active because later phases require authority that has not been approved; the local cash increment is complete within its stated boundary.
+
+## 2026-09-03 — Luna defect repair and adjacent billing audit
+
+**Defects and repairs:** Luna audited the adjacent billing commits and found two real defects: aging filters did not align with the displayed floored 31/61/91-day buckets, and the cash-tender replay-key migration could fail forward deployment when existing rows were present. Luna repaired both in `bdab67d` (boundary predicates plus legacy-key backfill) and `f4ceb34` (boundary assertion), then pushed them.
+
+**Verification:** the repaired age-boundary test passed 1 test / 9 assertions; web billing tests passed 6 tests; `npm run typecheck` passed. Luna also audited invoice audit history in `e715970`; no coding defect was found. A broader Rails workspace run was inconclusive only because local PostgreSQL setup encountered an unrelated lock timeout before assertions; no escalation was warranted. No patient-portal files were touched or staged.
+
+## 2026-09-03 — Patient portal implementation roadmap prepared
+
+**Request and outcome:** translated the requested concierge/cash-pay patient portal into a preserved proposal record and local task plan Stories. The plan sequences portal identity/lifecycle, ledger/Stripe and unapplied credit, intake/booking/inventory holds, clinician-released visit summaries and financial documents, then bounded messages/refills/results. It gives each slice explicit scope, likely blockers, failure cases, fallback, and exit evidence rather than assuming a 12-week build or a final compliance-polish phase.
+
+**Evidence and limits:** the roadmap is grounded in the current synthetic staff-side clinic, cash-pay ledger, scheduling, inventory, and encounter-draft baseline, plus the existing access, operations, and workflow gates. It adds R-14 for the risk of treating patient portal work as ordinary frontend work. It does not select an identity vendor, processor, scribe/lab/e-prescribing integration, production environment, clinical content policy, payment/tax policy, or accepting reviewer; it neither implements features nor authorizes patient data, charges, clinical content, HIPAA/security acceptance, or release.
+
+**Next action:** obtain the Milestone 0 lifecycle/identity and support-policy inputs, then implement only the synthetic authorization-model slice with its tenant, recovery, revocation, audit, and browser evidence.
+
+## 2026-09-03 — Cash-pay billing test gate and Luna review completed
+
+**Verification:** ran the package-specific [[Cash-Pay Billing Test Plan]] against the local synthetic checkout. The focused Rails administrative/billing integration passed 10 tests / 92 assertions. A prior test-only repair commit `f7584af` addressed two CRLF-sensitive, non-billing web assertions; Luna audited the patch and independently reran the full web suite (13 files / 155 tests), typecheck, diff check, and the cash Rails test (1 test / 19 assertions); all passed and Luna found no defect or scope creep. Production build, high-severity npm audit, `bin/verify-web`, `bin/verify-vault`, `git diff --check`, and the Impeccable detector passed.
+
+**Failures and limits:** the first web suite run failed only in two source-text tests because Windows CRLF did not match LF-only expectations; the test-only repair is now closed by Luna's audit. The repository-wide formatter check still reports pre-existing drift in 58 web files, so no mass-format change was made. The backend race/restore helper produced no output for approximately four minutes and was stopped after no active scratch database remained; it is recorded Inconclusive, not Pass or a coding issue. The local browser stayed at Loading without API context, so UI acceptance is still blocked. Unapproved production document, check/OCR, superbill, Stripe, portal, real-data and release gates remain unchanged.
+
+## 2026-09-03 — Cash-pay billing test plan added
+
+**Request and implementation:** added [[Cash-Pay Billing Test Plan]] as the verification companion to [[Cash-Pay Billing Implementation Package]]. It maps the implemented ledger, cash tender/change, idempotency, refund, drawer close, receipt, authorization, UI and regression surfaces to positive, negative, tenant, replay, transaction, browser and operational checks. It defines Pass, Fail, Blocked and Inconclusive evidence states, a Luna-only bounded repair/review loop for reproducible failures, and explicit local-synthetic exit criteria.
+
+**Limits:** this entry records the plan, not test completion. The plan preserves the known boundary that check scanning/OCR, approved invoice/receipt document rules, superbill, Stripe, portal, real data and release remain blocked. The first gate run will update the matrix with actual commands and results.
+
+## 2026-09-03 — Cash-pay drawer, receipt, and staff workflow implemented
+
+**Implementation:** completed the locally-authorized cash portion of [[Cash-Pay Billing Implementation Package]]. Additive Rails records now preserve per-site cash-drawer sessions, immutable cash tender/change evidence, and immutable cash-payment/cash-refund receipt records beside the established invoice/payment-event/allocation ledger. The internal Billing workspace can open one drawer per site, record cash against a posted invoice, calculate change server-side, open a scoped printable receipt, close with a recorded short/over variance, and show the server-derived expected cash. The patient financial ledger identifies only locally evidenced cash payments and receipt availability, enabling a cash-only refund control without exposing external processor references or assigning a source to historical payment events.
+
+**Evidence:** focused synthetic integration coverage exercised drawer open, cash payment/change, same-request replay, cash refund, printable receipt with `Cache-Control: no-store`, expected cash, and non-blocking discrepant close. The patient-ledger regression passed with its new cash/receipt indicators; TypeScript typecheck, production Vite build, changed-file Prettier, Git whitespace, and Impeccable detector passed. The focused cash test previously passed; a later repeat did not finish inside the local command window despite PostgreSQL showing no lingering `meta_clinic_test` activity, so it is not double-counted as new evidence. The local browser page remained at Loading because its API context was unavailable, so no visible browser acceptance is claimed.
+
+**Limits and next authority:** this is synthetic local cash evidence, not permission to operate a real drawer. Receipt HTML is not the approved production receipt/PDF/reprint/delivery design. Check scanning/OCR/image custody, invoice numbering/service-date policy, receipt content/version/delivery, correction/reopen governance, superbill, Stripe, portal, real data, and release remain blocked until accepted separately. The package's whole-milestone table is updated as the source of truth.
+
+## 2026-09-03 — Phase 1 patient financial ledger implemented
+
+**Implementation:** delivered the first bounded cash-pay billing slice from [[Cash-Pay Billing Implementation Package]]. Rails now exposes `GET /api/clinic/patients/:id/billing_ledger`, a `clinic-patient-ledger-v1` projection scoped through the current practice and existing `billing.read`/legacy `patients.read` capability boundary. It reads the current invoice, invoice-line, allocation, credit-note, payment-event, and refund-event records with exact-decimal strings; derives a posted invoice balance from posted lines minus allocations and credits; and does not expose the stored processor reference. The React Patient balances surface now uses that projection for identity-only lookup, selected-patient balance summaries, an invoice ledger/detail, payment allocation history, payment-level refund history, and explicit empty/loading/error states. No financial write path was added.
+
+**Evidence and limits:** TypeScript typecheck and production Vite build pass; changed frontend files pass Prettier; Impeccable mechanical detection returned no findings; local synthetic desktop and 768 px narrow browser checks confirmed selection, loading, empty-ledger, and bounded layout behavior. A focused Rails integration regression was added for permission-scoped projection, exact totals, credits/refunds, and omission of `external_event_reference`; final focused Rails execution/commit/push evidence is pending at the time of this entry. The project-wide Prettier command still reports pre-existing formatting drift outside the changed files. No migration, cash drawer, tender/payment collection, receipt/superbill, Stripe/processor integration, real payment, real/confidential data, deployment, or release approval occurred.
+
+## 2026-09-03 — Cash-pay package reconciled with current local ledger
+
+**Request and outcome:** performed a read-only inspection of the active synthetic `meta_clinic_development` PostgreSQL billing tables and current allocation operation before revising [[Cash-Pay Billing Implementation Package]]. The package now records the confirmed bigint/practice/patient/exact-decimal ledger shape, unique `(practice_id, external_event_reference)` payment idempotency, existing locked allocation behavior, separate credit/refund history, and the actual absent records needed for payment sources, drawers/tenders, processor events/intents, receipts, invoice numbering, and service dates.
+
+**Limits:** the database contains synthetic records only; no row content, payment credentials, real data, migrations, application code, payment, receipt, processor configuration, or hosted environment was changed. The selected source-table design deliberately leaves existing payment events source-free rather than inventing historical payment methods; a processor event remains unapplied until verified and reconciled.
+
+## 2026-09-03 — Cash-pay billing implementation package prepared
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-03%20%E2%80%94%20Cash-pay%20billing%20implementation%20package%20prepared>) · IDs: none recorded in heading/body excerpt.
+
+## 2026-09-03 — Startdev dirty-checkout continuation amended
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-03%20%E2%80%94%20Startdev%20dirty-checkout%20continuation%20amended>) · IDs: D-057.
+
+## 2026-09-03 — Startdev refresh skill added
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-03%20%E2%80%94%20Startdev%20refresh%20skill%20added>) · IDs: D-057.
+
+## 2026-09-03 — Material UI-first harness and host correction
+
+## 2026-09-03 — MUI MCP and Vault authority reconciliation
+
+The project-scoped configuration selects the official Material UI MCP as an upstream documentation/example source. Local source, installed types, architecture, tests and executable behavior remain implementation truth; current Codex task remains the roadmap and coordination plane. Read-only verification resolved `@mui/mcp` 0.1.4 with `fetchDocs` and `generateReactCode`; the documented `useMuiDocs` tool was unavailable. Code generation credentials were not configured or requested. Detailed evidence: [record](../../records/progress/2026/09/2026-09-03-mui-mcp-and-vault-authority-reconciliation.md).
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-03%20%E2%80%94%20Material%20UI-first%20harness%20and%20host%20correction>) · IDs: D-054, D-056.
+
+## 2026-09-03 — Agent harness separated from software knowledge base
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-03%20%E2%80%94%20Agent%20harness%20separated%20from%20software%20knowledge%20base>) · IDs: D-054.
+
+## 2026-09-02 — Integrated clinic evidence and schema hardening completed
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-02%20%E2%80%94%20Integrated%20clinic%20evidence%20and%20schema%20hardening%20completed>) · IDs: none recorded in heading/body excerpt.
+
+## 2026-09-02 — Latest mainline inventory and billing work integrated with the clinic foundation
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-02%20%E2%80%94%20Latest%20mainline%20inventory%20and%20billing%20work%20integrated%20with%20the%20clinic%20foundation>) · IDs: none recorded in heading/body excerpt.
+
+## 2026-09-02 — Tracking-board data and resize hardening implemented
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-02%20%E2%80%94%20Tracking-board%20data%20and%20resize%20hardening%20implemented>) · IDs: T-48.
+
+## 2026-09-02 — Administrative staff foundation implemented
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-02%20%E2%80%94%20Administrative%20staff%20foundation%20implemented>) · IDs: none recorded in heading/body excerpt.
+
+## Archived entry compatibility headings
+
+Older dated entries remain available in monthly archives. These headings preserve existing Obsidian anchors; use the archive link for full evidence.
+
+## 2026-09-02 — Continuous Ledger clinic foundation implemented
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-02%20%E2%80%94%20Continuous%20Ledger%20clinic%20foundation%20implemented>) · IDs: none recorded in heading/body excerpt.
+
+## 2026-09-02 — Schedule-aware provider queue implemented
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-02%20%E2%80%94%20Schedule-aware%20provider%20queue%20implemented>) · IDs: D-050.
+
+## 2026-09-02 — Independent-product and clinic design foundation confirmed
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-02%20%E2%80%94%20Independent-product%20and%20clinic%20design%20foundation%20confirmed>) · IDs: D-052, T-47.
+
+## 2026-09-02 — Clinic navigation made component-scoped
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-02%20%E2%80%94%20Clinic%20navigation%20made%20component-scoped>) · IDs: none recorded in heading/body excerpt.
+
+## 2026-09-02 — Provider-flow review findings integrated
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-02%20%E2%80%94%20Provider-flow%20review%20findings%20integrated>) · IDs: none recorded in heading/body excerpt.
+
+## 2026-09-02 — Operation receipt digest versioning hardened
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-02%20%E2%80%94%20Operation%20receipt%20digest%20versioning%20hardened>) · IDs: none recorded in heading/body excerpt.
+
+## 2026-09-02 — Observation seed idempotency defect corrected
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-02%20%E2%80%94%20Observation%20seed%20idempotency%20defect%20corrected>) · IDs: none recorded in heading/body excerpt.
+
+## 2026-09-02 — Audit and idempotency prerequisite slice implemented
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-02%20%E2%80%94%20Audit%20and%20idempotency%20prerequisite%20slice%20implemented>) · IDs: none recorded in heading/body excerpt.
+
+## 2026-09-02 — Observation protected-value transition implemented
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-02%20%E2%80%94%20Observation%20protected-value%20transition%20implemented>) · IDs: none recorded in heading/body excerpt.
+
+## 2026-09-02 — Proposed full synthetic encounter workflow contract
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-02%20%E2%80%94%20Proposed%20full%20synthetic%20encounter%20workflow%20contract>) · IDs: T-13.2, T-13.3.
+
+## 2026-09-02 — Repeatable varied tracking-board fixtures
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-02%20%E2%80%94%20Repeatable%20varied%20tracking-board%20fixtures>) · IDs: T-13, T-44.
+
+## 2026-09-02 — T-13.1 synthetic intake/handoff walkthrough drafted
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-02%20%E2%80%94%20T-13.1%20synthetic%20intake%2Fhandoff%20walkthrough%20drafted>) · IDs: T-13.1, T-13.2, T-13.3.
+
+## 2026-09-02 — Provider-flow UX and synthetic-fixture correction
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-02%20%E2%80%94%20Provider-flow%20UX%20and%20synthetic-fixture%20correction>) · IDs: T-13, T-44.
+
+## 2026-09-02 — Provider-flow projection and identity safeguards integrated
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-02%20%E2%80%94%20Provider-flow%20projection%20and%20identity%20safeguards%20integrated>) · IDs: D-041, T-13, T-44.
+
+## 2026-09-02 — Care column made exception-only; example concerns added
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-02%20%E2%80%94%20Care%20column%20made%20exception-only%3B%20example%20concerns%20added>) · IDs: none recorded in heading/body excerpt.
+
+## 2026-09-02 — Care summary moved to SOAP-chart hover
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-02%20%E2%80%94%20Care%20summary%20moved%20to%20SOAP-chart%20hover>) · IDs: none recorded in heading/body excerpt.
+
+## 2026-09-02 — Tracking-board Care indicators implemented
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-02%20%E2%80%94%20Tracking-board%20Care%20indicators%20implemented>) · IDs: T-13.
+
+## 2026-09-02 — Patient care-summary backend implemented
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-02%20%E2%80%94%20Patient%20care-summary%20backend%20implemented>) · IDs: none recorded in heading/body excerpt.
+
+## 2026-09-01 — Tracking-board SOAP navigation connected
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-01%20%E2%80%94%20Tracking-board%20SOAP%20navigation%20connected>) · IDs: T-13.
+
+## 2026-09-01 — Tracking board density and controls corrected
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-01%20%E2%80%94%20Tracking%20board%20density%20and%20controls%20corrected>) · IDs: none recorded in heading/body excerpt.
+
+## 2026-09-01 — Omni clinic connected to rich local workflow fixtures
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-01%20%E2%80%94%20Omni%20clinic%20connected%20to%20rich%20local%20workflow%20fixtures>) · IDs: none recorded in heading/body excerpt.
+
+## 2026-09-01 — Staging delivery changed to manual-only
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-01%20%E2%80%94%20Staging%20delivery%20changed%20to%20manual-only>) · IDs: D-048.
+
+## 2026-09-01 — Repository-local development startup fixed
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-01%20%E2%80%94%20Repository-local%20development%20startup%20fixed>) · IDs: none recorded in heading/body excerpt.
+
+## 2026-09-01 — First demo-clinic candidate stayed private; role seeding corrected
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-01%20%E2%80%94%20First%20demo-clinic%20candidate%20stayed%20private%3B%20role%20seeding%20corrected>) · IDs: D-047.
+
+## 2026-09-01 — Staging demo clinic source and release boundary verified
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-01%20%E2%80%94%20Staging%20demo%20clinic%20source%20and%20release%20boundary%20verified>) · IDs: D-047.
+
+## 2026-09-01 — Protected synthetic staging review activated
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-01%20%E2%80%94%20Protected%20synthetic%20staging%20review%20activated>) · IDs: T-20.1, T-20.3.
+
+## 2026-09-01 — StagingDemoUser prepared; current candidate keeps HTTPS closed
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-01%20%E2%80%94%20StagingDemoUser%20prepared%3B%20current%20candidate%20keeps%20HTTPS%20closed>) · IDs: T-20.1.
+
+## 2026-09-01 — Rich synthetic clinic workflow seeds implemented
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-01%20%E2%80%94%20Rich%20synthetic%20clinic%20workflow%20seeds%20implemented>) · IDs: none recorded in heading/body excerpt.
+
+## 2026-09-01 — Basic SOAP-note draft scaffold implemented
+
+Archived: [full dated entry](<../../records/progress/2026-09.md#2026-09-01%20%E2%80%94%20Basic%20SOAP-note%20draft%20scaffold%20implemented>) · IDs: none recorded in heading/body excerpt.
+
+## 2026-08-31 — Action icons made larger and tooltip-driven
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20Action%20icons%20made%20larger%20and%20tooltip-driven>) · IDs: none recorded in heading/body excerpt.
+
+## 2026-08-31 — MUI contextual icons added to the tracking board
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20MUI%20contextual%20icons%20added%20to%20the%20tracking%20board>) · IDs: none recorded in heading/body excerpt.
+
+## 2026-08-31 — Concise appointment context and SOAP affordance
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20Concise%20appointment%20context%20and%20SOAP%20affordance>) · IDs: none recorded in heading/body excerpt.
+
+## 2026-08-31 — Wait actions reduced to concise destinations
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20Wait%20actions%20reduced%20to%20concise%20destinations>) · IDs: none recorded in heading/body excerpt.
+
+## 2026-08-31 — Stacked vitals and reference-range indicators
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20Stacked%20vitals%20and%20reference-range%20indicators>) · IDs: none recorded in heading/body excerpt.
+
+## 2026-08-31 — Board location and vitals columns simplified
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20Board%20location%20and%20vitals%20columns%20simplified>) · IDs: none recorded in heading/body excerpt.
+
+## 2026-08-31 — Wait column condensed into a patient-flow timeline
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20Wait%20column%20condensed%20into%20a%20patient-flow%20timeline>) · IDs: none recorded in heading/body excerpt.
+
+## 2026-08-31 — Board action and wait ordering refined
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20Board%20action%20and%20wait%20ordering%20refined>) · IDs: none recorded in heading/body excerpt.
+
+## 2026-08-31 — Tracking table density and identity labels refined
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20Tracking%20table%20density%20and%20identity%20labels%20refined>) · IDs: none recorded in heading/body excerpt.
+
+## 2026-08-31 — Tracking table sorting and column arrangement
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20Tracking%20table%20sorting%20and%20column%20arrangement>) · IDs: T-22.2.
+
+## 2026-08-31 — Overview tracking board converted to a Material UI table
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20Overview%20tracking%20board%20converted%20to%20a%20Material%20UI%20table>) · IDs: T-22.2.
+
+## 2026-08-31 — Material UI review and local environment restart
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20Material%20UI%20review%20and%20local%20environment%20restart>) · IDs: none recorded in heading/body excerpt.
+
+## 2026-08-31 — Patient registration surfaced in the local clinic UI
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20Patient%20registration%20surfaced%20in%20the%20local%20clinic%20UI>) · IDs: none recorded in heading/body excerpt.
+
+## 2026-08-31 — Layered agent workflow instructions implemented
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20Layered%20agent%20workflow%20instructions%20implemented>) · IDs: D-045, D-046, T-46.
+
+## 2026-08-31 — Omni development identity and view switching
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20Omni%20development%20identity%20and%20view%20switching>) · IDs: none recorded in heading/body excerpt.
+
+## 2026-08-31 — Minimum frontend/backend mapping slice implemented
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20Minimum%20frontend%2Fbackend%20mapping%20slice%20implemented>) · IDs: none recorded in heading/body excerpt.
+
+## 2026-08-31 — Frontend/backend flow map reconciled before design
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20Frontend%2Fbackend%20flow%20map%20reconciled%20before%20design>) · IDs: none recorded in heading/body excerpt.
+
+## 2026-08-31 — Final backend verification and synthetic seeds
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20Final%20backend%20verification%20and%20synthetic%20seeds>) · IDs: D-044, T-13, T-34.5, T-45.
+
+## 2026-08-31 — ERD-to-frontend mapping planned
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20ERD-to-frontend%20mapping%20planned>) · IDs: none recorded in heading/body excerpt.
+
+## 2026-08-31 — Full backend-replacement prompt prepared
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20Full%20backend-replacement%20prompt%20prepared>) · IDs: D-044.
+
+## 2026-08-31 — PaperTrail callback coverage clarified
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20PaperTrail%20callback%20coverage%20clarified>) · IDs: D-043, T-34.5.
+
+## 2026-08-31 — PaperTrail selected and dependency added
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20PaperTrail%20selected%20and%20dependency%20added>) · IDs: D-043, T-34.5.
+
+## 2026-08-31 — Corrected target-state ERD visualized
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20Corrected%20target-state%20ERD%20visualized>) · IDs: L-05.
+
+## 2026-08-31 — ERD concerns addressed in corrected-model prompt
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20ERD%20concerns%20addressed%20in%20corrected-model%20prompt>) · IDs: none recorded in heading/body excerpt.
+
+## 2026-08-31 — Comprehensive ERD adversarial review and agent prompt
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20Comprehensive%20ERD%20adversarial%20review%20and%20agent%20prompt>) · IDs: T-13, T-34.
+
+## 2026-08-31 — IP-based staging owner review prepared behind closed HTTPS ingress
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20IP-based%20staging%20owner%20review%20prepared%20behind%20closed%20HTTPS%20ingress>) · IDs: D-042, T-20.1, T-20.3.
+
+## 2026-08-31 — Local test login restored after API stopped
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20Local%20test%20login%20restored%20after%20API%20stopped>) · IDs: none recorded in heading/body excerpt.
+
+## 2026-08-31 — Clinic and test-account integration verification
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20Clinic%20and%20test-account%20integration%20verification>) · IDs: D-039, D-041, T-23, T-43, T-44.
+
+## 2026-08-31 — Tracking board, Operations and chart-tab navigation
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20Tracking%20board%2C%20Operations%20and%20chart-tab%20navigation>) · IDs: D-041, T-13, T-22.2, T-43, T-44.
+
+## 2026-08-31 — Client test-access adversarial review and merge candidate
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20Client%20test-access%20adversarial%20review%20and%20merge%20candidate>) · IDs: D-038, D-040, T-23, T-23.1, T-23.4.
+
+## 2026-08-31 — Twelve-hour sessions and reusable local test accounts
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20Twelve-hour%20sessions%20and%20reusable%20local%20test%20accounts>) · IDs: D-038, D-040, T-23, T-23.1, T-23.2, T-23.3, T-23.4.
+
+## 2026-08-31 — User settings and responsive container corrections
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20User%20settings%20and%20responsive%20container%20corrections>) · IDs: D-039, T-22.2, T-43.
+
+## 2026-08-31 — Founder assigned initial payment and access approval
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20Founder%20assigned%20initial%20payment%20and%20access%20approval>) · IDs: D-038, T-23, T-23.1.
+
+## 2026-08-31 — Client access workflow draft started
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20Client%20access%20workflow%20draft%20started>) · IDs: D-021, D-022, R-17, T-23, T-23.1, T-23.2, T-23.4.
+
+## 2026-08-31 — Failure-first planning and five-step breakdown added
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20Failure-first%20planning%20and%20five-step%20breakdown%20added>) · IDs: D-037, L-05, R-17, R-19, T-24, T-42.
+
+## 2026-08-31 — Staging delivery activated and PostgreSQL cutover verified
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20Staging%20delivery%20activated%20and%20PostgreSQL%20cutover%20verified>) · IDs: L-05, T-38.
+
+## 2026-08-31 — Selectable clinic themes implemented
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20Selectable%20clinic%20themes%20implemented>) · IDs: D-036, T-13, T-22, T-41.
+
+## 2026-08-31 — Staff-first clinic design explored
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20Staff-first%20clinic%20design%20explored>) · IDs: T-13, T-22.
+
+## 2026-08-31 — Developer handoff, vault index and scoped review aligned
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20Developer%20handoff%2C%20vault%20index%20and%20scoped%20review%20aligned>) · IDs: D-034, D-035, T-20, T-22, T-38.
+
+## 2026-08-31 — CI/CD documentation aligned and launcher regression fixed
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20CI%2FCD%20documentation%20aligned%20and%20launcher%20regression%20fixed>) · IDs: D-033, T-22, T-38.
+
+## 2026-08-31 — Frontend and API separation completed; test database recreated
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-31%20%E2%80%94%20Frontend%20and%20API%20separation%20completed%3B%20test%20database%20recreated>) · IDs: D-033, T-38, T-40.
+
+## 2026-08-30 — Frontend API split paused after verification cleanup issue
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-30%20%E2%80%94%20Frontend%20API%20split%20paused%20after%20verification%20cleanup%20issue>) · IDs: D-033, T-40.
+
+## 2026-08-30 — Full software-structure refactor completed
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-30%20%E2%80%94%20Full%20software-structure%20refactor%20completed>) · IDs: D-032, L-05, T-38, T-39.
+
+## 2026-08-30 — First software-structure refactor verified
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-30%20%E2%80%94%20First%20software-structure%20refactor%20verified>) · IDs: D-032, T-38, T-39.
+
+## 2026-08-30 — PostgreSQL and shared inventory foundation verified locally
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-30%20%E2%80%94%20PostgreSQL%20and%20shared%20inventory%20foundation%20verified%20locally>) · IDs: D-029, D-030, D-031, L-05, T-34, T-37, T-38.
+
+## 2026-08-30 — Separate production and staging installed; delivery activation pending
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-30%20%E2%80%94%20Separate%20production%20and%20staging%20installed%3B%20delivery%20activation%20pending>) · IDs: D-030, L-05, R-15, T-20, T-22.
+
+## 2026-08-30 — Supplier pricing integrations researched and deferred
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-30%20%E2%80%94%20Supplier%20pricing%20integrations%20researched%20and%20deferred>) · IDs: D-029, T-13, T-14, T-34, T-37.
+
+## 2026-08-30 — CI workflow repaired and developer guide added
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-30%20%E2%80%94%20CI%20workflow%20repaired%20and%20developer%20guide%20added>) · IDs: T-22.
+
+## 2026-08-30 — Pharmacy provider and counsel discussion guide
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-30%20%E2%80%94%20Pharmacy%20provider%20and%20counsel%20discussion%20guide>) · IDs: D-028, L-01, L-08, T-05, T-35, T-36.
+
+## 2026-08-30 — Smaller EC2 server launched and recovery verified
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-30%20%E2%80%94%20Smaller%20EC2%20server%20launched%20and%20recovery%20verified>) · IDs: D-027, L-05, T-20.
+
+## 2026-08-30 — Pharmacy mapped into the existing EHR layout
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-30%20%E2%80%94%20Pharmacy%20mapped%20into%20the%20existing%20EHR%20layout>) · IDs: L-05, T-22.
+
+## 2026-08-30 — Broad pharmacy configurability adopted
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-30%20%E2%80%94%20Broad%20pharmacy%20configurability%20adopted>) · IDs: D-027, D-028, R-13, T-13, T-20, T-33, T-34.
+
+## 2026-08-30 — EC2 staging package prepared and locally verified
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-30%20%E2%80%94%20EC2%20staging%20package%20prepared%20and%20locally%20verified>) · IDs: D-027, L-05, T-20.
+
+## 2026-08-30 — Pharmacy background integrated into Rails EHR
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-30%20%E2%80%94%20Pharmacy%20background%20integrated%20into%20Rails%20EHR>) · IDs: L-05, T-20, T-22, T-32.
+
+## 2026-08-30 — Pharmacy inventory data-collection diligence
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-30%20%E2%80%94%20Pharmacy%20inventory%20data-collection%20diligence>) · IDs: L-02, L-05, L-06, T-13, T-14, T-31.
+
+## 2026-08-30 — Inventory price-comparison source shortlist
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-30%20%E2%80%94%20Inventory%20price-comparison%20source%20shortlist>) · IDs: T-13, T-14.
+
+## 2026-08-30 — Assigned Test Clinic and explicit login navigation
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-30%20%E2%80%94%20Assigned%20Test%20Clinic%20and%20explicit%20login%20navigation>) · IDs: D-026, T-30.
+
+## 2026-08-30 — Rails migration and two front-facing workspaces
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-30%20%E2%80%94%20Rails%20migration%20and%20two%20front-facing%20workspaces>) · IDs: D-024, D-025, T-20, T-22, T-28, T-29.
+
+## 2026-08-30 — Site moved into the main Git repository
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-30%20%E2%80%94%20Site%20moved%20into%20the%20main%20Git%20repository>) · IDs: D-023.
+
+## 2026-08-30 — Current-state review and development milestones
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-30%20%E2%80%94%20Current-state%20review%20and%20development%20milestones>) · IDs: D-019, T-22, T-27.
+
+## 2026-08-30 — Local development login enabled
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-30%20%E2%80%94%20Local%20development%20login%20enabled>) · IDs: T-19, T-20.
+
+## 2026-08-30 — Rails client portal and website revisions implemented
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-30%20%E2%80%94%20Rails%20client%20portal%20and%20website%20revisions%20implemented>) · IDs: D-021, D-022, T-20, T-21.
+
+## 2026-08-30 — Multi-clinic data modeling proposal documented
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-30%20%E2%80%94%20Multi-clinic%20data%20modeling%20proposal%20documented>) · IDs: L-05, T-13, T-18.
+
+## 2026-08-30 — Consultancy website bootstrapped
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-30%20%E2%80%94%20Consultancy%20website%20bootstrapped>) · IDs: D-019, D-020, T-17.
+
+## 2026-08-30 — Execution ownership and commercial model clarified
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-30%20%E2%80%94%20Execution%20ownership%20and%20commercial%20model%20clarified>) · IDs: T-14, T-15.
+
+## 2026-08-30 — Offer and entity boundary clarified
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-30%20%E2%80%94%20Offer%20and%20entity%20boundary%20clarified>) · IDs: none recorded in heading/body excerpt.
+
+## 2026-08-30 — Vault initialized
+
+Archived: [full dated entry](<../../records/progress/2026-08.md#2026-08-30%20%E2%80%94%20Vault%20initialized>) · IDs: none recorded in heading/body excerpt.

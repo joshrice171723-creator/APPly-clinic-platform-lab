@@ -5,7 +5,7 @@ period: 2026-09
 ---
 # Progress records — September 2026
 
-One file per material outcome. The active [Progress Log](../../../../APPlyVault/03%20Execution/Progress%20Log.md) is the current navigation index; the preserved monthly snapshot is [2026-09](../../2026-09.md).
+One file per material outcome. The active [Progress Log](../../../../meta_clinic_vault/03%20Execution/Progress%20Log.md) is the current navigation index; the preserved monthly snapshot is [2026-09](../../2026-09.md).
 
 | Date | Record |
 | --- | --- |
@@ -30,7 +30,6 @@ One file per material outcome. The active [Progress Log](../../../../APPlyVault/
 | 2026-09-03 | [Patient portal implementation roadmap prepared](2026-09-03-patient-portal-implementation-roadmap-prepared.md) |
 | 2026-09-03 | [Phase 1.5 final Luna web gate](2026-09-03-phase-1-5-final-luna-web-gate.md) |
 | 2026-09-03 | [Phase 1 patient financial ledger implemented](2026-09-03-phase-1-patient-financial-ledger-implemented.md) |
-| 2026-09-03 | [Shortcut MCP OAuth connection established](2026-09-03-shortcut-mcp-oauth-connection-established.md) |
 | 2026-09-03 | [MUI MCP and Vault authority reconciliation](2026-09-03-mui-mcp-and-vault-authority-reconciliation.md) |
 | 2026-09-03 | [Startdev dirty-checkout continuation amended](2026-09-03-startdev-dirty-checkout-continuation-amended.md) |
 | 2026-09-03 | [Startdev locked-dependency recovery added](2026-09-03-startdev-locked-dependency-recovery-added.md) |

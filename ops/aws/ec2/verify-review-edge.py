@@ -26,7 +26,7 @@ def command(*args):
 
 
 def verify(phase):
-    name = "apply-edge-test-" + uuid.uuid4().hex[:12]
+    name = "meta_clinic-edge-test-" + uuid.uuid4().hex[:12]
     with tempfile.TemporaryDirectory(prefix=name) as scratch:
         directory = Path(scratch)
         command("openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1",
@@ -38,15 +38,15 @@ def verify(phase):
         challenge.mkdir(parents=True)
         (challenge / "fixture").write_text("synthetic-challenge")
         config = render("8.8.8.8", phase)
-        config = config.replace("include /etc/apply/upstreams/api.conf;", "server 127.0.0.1:19001;")
-        config = config.replace("include /etc/apply/upstreams/web.conf;", "server 127.0.0.1:19002;")
+        config = config.replace("include /etc/meta_clinic/upstreams/api.conf;", "server 127.0.0.1:19001;")
+        config = config.replace("include /etc/meta_clinic/upstreams/web.conf;", "server 127.0.0.1:19002;")
         for source, destination in (
-            ("/etc/apply/tls/localhost.crt", "/fixture/cert.pem"),
-            ("/etc/apply/tls/localhost.key", "/fixture/key.pem"),
-            ("/etc/letsencrypt/live/apply-staging-review/fullchain.pem", "/fixture/cert.pem"),
-            ("/etc/letsencrypt/live/apply-staging-review/privkey.pem", "/fixture/key.pem"),
-            ("/etc/nginx/apply-review.htpasswd", "/fixture/auth"),
-            ("/var/lib/apply-acme", "/fixture"),
+            ("/etc/meta_clinic/tls/localhost.crt", "/fixture/cert.pem"),
+            ("/etc/meta_clinic/tls/localhost.key", "/fixture/key.pem"),
+            ("/etc/letsencrypt/live/meta_clinic-staging-review/fullchain.pem", "/fixture/cert.pem"),
+            ("/etc/letsencrypt/live/meta_clinic-staging-review/privkey.pem", "/fixture/key.pem"),
+            ("/etc/nginx/meta_clinic-review.htpasswd", "/fixture/auth"),
+            ("/var/lib/meta_clinic-acme", "/fixture"),
         ):
             config = config.replace(source, destination)
         upstreams = ""
@@ -125,6 +125,7 @@ def verify(phase):
             subprocess.run(["docker", "rm", "--force", name], capture_output=True, check=False)
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
+    raise SystemExit('META_CLINIC_DISCONNECTED_ENTRYPOINT: cloud execution disabled')
     verify("bootstrap")
     verify("active")

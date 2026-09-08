@@ -1,14 +1,14 @@
 -- Run as the database owner after EVERY migration/restore. Role passwords are
 -- provisioned separately from managed secrets, never in this source file.
-REVOKE ALL ON DATABASE apply FROM PUBLIC;
-GRANT CONNECT ON DATABASE apply TO apply_runtime;
+REVOKE ALL ON DATABASE meta_clinic FROM PUBLIC;
+GRANT CONNECT ON DATABASE meta_clinic TO meta_clinic_runtime;
 REVOKE ALL ON SCHEMA public FROM PUBLIC;
-GRANT USAGE ON SCHEMA public TO apply_runtime;
-REVOKE ALL ON ALL TABLES IN SCHEMA public FROM apply_runtime;
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO apply_runtime;
-GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO apply_runtime;
+GRANT USAGE ON SCHEMA public TO meta_clinic_runtime;
+REVOKE ALL ON ALL TABLES IN SCHEMA public FROM meta_clinic_runtime;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO meta_clinic_runtime;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO meta_clinic_runtime;
 REVOKE ALL ON ALL FUNCTIONS IN SCHEMA public FROM PUBLIC;
-GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO apply_runtime;
+GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO meta_clinic_runtime;
 DO $$
 DECLARE relation text;
 BEGIN
@@ -19,9 +19,9 @@ BEGIN
     'clinic_observation_sources','clinic_payment_events','clinic_payment_allocations','clinic_credit_notes','clinic_refund_events','clinic_coverage_versions',
     'clinic_subscription_versions','clinic_subscription_agreements','clinic_subscription_events','clinic_stripe_membership_cycles',
     'clinic_message_intents','clinic_message_attachments','clinic_message_delivery_events','clinic_invoice_lines','clinic_insurance_claims'] LOOP
-    EXECUTE format('REVOKE UPDATE, DELETE ON %I FROM apply_runtime',relation);
+    EXECUTE format('REVOKE UPDATE, DELETE ON %I FROM meta_clinic_runtime',relation);
   END LOOP;
   FOREACH relation IN ARRAY ARRAY['clinic_pharmacy_movements','clinic_stock_movements','schema_migrations','ar_internal_metadata','role_versions','permissions','role_version_permissions'] LOOP
-    EXECUTE format('REVOKE INSERT, UPDATE, DELETE ON %I FROM apply_runtime',relation);
+    EXECUTE format('REVOKE INSERT, UPDATE, DELETE ON %I FROM meta_clinic_runtime',relation);
   END LOOP;
 END $$;

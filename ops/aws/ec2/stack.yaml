@@ -1,5 +1,5 @@
 AWSTemplateFormatVersion: '2010-09-09'
-Description: APPly isolated environment; no inbound ports, one Rails host and retained PostgreSQL storage.
+Description: meta_clinic isolated environment; no inbound ports, one Rails host and retained PostgreSQL storage.
 
 Parameters:
   DeploymentEnvironment:
@@ -21,7 +21,7 @@ Resources:
       CidrBlock: 10.84.0.0/24
       EnableDnsSupport: true
       EnableDnsHostnames: true
-      Tags: [{Key: Project, Value: APPly}]
+      Tags: [{Key: Project, Value: meta_clinic}]
   Gateway:
     Type: AWS::EC2::InternetGateway
   GatewayAttachment:
@@ -68,55 +68,55 @@ Resources:
       ImageTagMutability: IMMUTABLE
       ImageScanningConfiguration: {ScanOnPush: true}
       EncryptionConfiguration: {EncryptionType: AES256}
-      Tags: [{Key: Project, Value: APPly}]
+      Tags: [{Key: Project, Value: meta_clinic}]
   SessionKey:
     Type: AWS::SecretsManager::Secret
     DeletionPolicy: Retain
     UpdateReplacePolicy: Retain
     Properties:
-      Description: !Sub APPly ${DeploymentEnvironment} session key
+      Description: !Sub meta_clinic ${DeploymentEnvironment} session key
       GenerateSecretString: {PasswordLength: 64, ExcludePunctuation: true}
-      Tags: [{Key: Project, Value: APPly}]
+      Tags: [{Key: Project, Value: meta_clinic}]
   EncryptionKey:
     Type: AWS::SecretsManager::Secret
     DeletionPolicy: Retain
     UpdateReplacePolicy: Retain
     Properties:
-      Description: !Sub APPly ${DeploymentEnvironment} data encryption key; preserve with backups
+      Description: !Sub meta_clinic ${DeploymentEnvironment} data encryption key; preserve with backups
       GenerateSecretString: {PasswordLength: 64, ExcludePunctuation: true}
-      Tags: [{Key: Project, Value: APPly}]
+      Tags: [{Key: Project, Value: meta_clinic}]
   DeterministicKey:
     Type: AWS::SecretsManager::Secret
     DeletionPolicy: Retain
     UpdateReplacePolicy: Retain
     Properties:
-      Description: !Sub APPly ${DeploymentEnvironment} deterministic encryption key; preserve with backups
+      Description: !Sub meta_clinic ${DeploymentEnvironment} deterministic encryption key; preserve with backups
       GenerateSecretString: {PasswordLength: 64, ExcludePunctuation: true}
-      Tags: [{Key: Project, Value: APPly}]
+      Tags: [{Key: Project, Value: meta_clinic}]
   DerivationSalt:
     Type: AWS::SecretsManager::Secret
     DeletionPolicy: Retain
     UpdateReplacePolicy: Retain
     Properties:
-      Description: !Sub APPly ${DeploymentEnvironment} encryption salt; preserve with backups
+      Description: !Sub meta_clinic ${DeploymentEnvironment} encryption salt; preserve with backups
       GenerateSecretString: {PasswordLength: 64, ExcludePunctuation: true}
-      Tags: [{Key: Project, Value: APPly}]
+      Tags: [{Key: Project, Value: meta_clinic}]
   DatabaseOwnerKey:
     Type: AWS::SecretsManager::Secret
     DeletionPolicy: Retain
     UpdateReplacePolicy: Retain
     Properties:
-      Description: !Sub APPly ${DeploymentEnvironment} PostgreSQL maintenance credential
+      Description: !Sub meta_clinic ${DeploymentEnvironment} PostgreSQL maintenance credential
       GenerateSecretString: {PasswordLength: 64, ExcludePunctuation: true}
-      Tags: [{Key: Project, Value: APPly}]
+      Tags: [{Key: Project, Value: meta_clinic}]
   DatabaseRuntimeKey:
     Type: AWS::SecretsManager::Secret
     DeletionPolicy: Retain
     UpdateReplacePolicy: Retain
     Properties:
-      Description: !Sub APPly ${DeploymentEnvironment} PostgreSQL application credential
+      Description: !Sub meta_clinic ${DeploymentEnvironment} PostgreSQL application credential
       GenerateSecretString: {PasswordLength: 64, ExcludePunctuation: true}
-      Tags: [{Key: Project, Value: APPly}]
+      Tags: [{Key: Project, Value: meta_clinic}]
   HostRole:
     Type: AWS::IAM::Role
     Properties:
@@ -155,7 +155,7 @@ Resources:
       Size: 2
       VolumeType: gp3
       Encrypted: true
-      Tags: [{Key: Project, Value: APPly}, {Key: Environment, Value: !Ref DeploymentEnvironment}]
+      Tags: [{Key: Project, Value: meta_clinic}, {Key: Environment, Value: !Ref DeploymentEnvironment}]
   Host:
     Type: AWS::EC2::Instance
     DependsOn: [InternetRoute, RouteAssociation]
@@ -177,7 +177,7 @@ Resources:
       BlockDeviceMappings:
         - DeviceName: /dev/xvda
           Ebs: {VolumeSize: 8, VolumeType: gp3, Encrypted: true, DeleteOnTermination: true}
-      Tags: [{Key: Project, Value: APPly}, {Key: Environment, Value: !Ref DeploymentEnvironment}]
+      Tags: [{Key: Project, Value: meta_clinic}, {Key: Environment, Value: !Ref DeploymentEnvironment}]
       UserData:
         Fn::Base64:
           Fn::Sub: |
@@ -188,23 +188,23 @@ Resources:
             dnf install -y docker nginx python3 openssl
             systemctl enable --now docker amazon-ssm-agent
             systemctl disable --now nginx
-            install -d -m 700 /etc/apply
-            cat > /etc/apply/config <<'CONFIG'
+            install -d -m 700 /etc/meta_clinic
+            cat > /etc/meta_clinic/config <<'CONFIG'
             export AWS_REGION='${AWS::Region}'
             export AWS_DEFAULT_REGION='${AWS::Region}'
             export AWS_PAGER=''
-            export APPLY_ENVIRONMENT='${DeploymentEnvironment}'
-            export APPLY_REPOSITORY='${Images.RepositoryUri}'
-            export APPLY_DATA_VOLUME='${DataVolume}'
-            export APPLY_SESSION_SECRET='${SessionKey}'
-            export APPLY_ENCRYPTION_SECRET='${EncryptionKey}'
-            export APPLY_DETERMINISTIC_SECRET='${DeterministicKey}'
-            export APPLY_SALT_SECRET='${DerivationSalt}'
-            export APPLY_DATABASE_OWNER_SECRET='${DatabaseOwnerKey}'
-            export APPLY_DATABASE_RUNTIME_SECRET='${DatabaseRuntimeKey}'
+            export META_CLINIC_ENVIRONMENT='${DeploymentEnvironment}'
+            export META_CLINIC_REPOSITORY='${Images.RepositoryUri}'
+            export META_CLINIC_DATA_VOLUME='${DataVolume}'
+            export META_CLINIC_SESSION_SECRET='${SessionKey}'
+            export META_CLINIC_ENCRYPTION_SECRET='${EncryptionKey}'
+            export META_CLINIC_DETERMINISTIC_SECRET='${DeterministicKey}'
+            export META_CLINIC_SALT_SECRET='${DerivationSalt}'
+            export META_CLINIC_DATABASE_OWNER_SECRET='${DatabaseOwnerKey}'
+            export META_CLINIC_DATABASE_RUNTIME_SECRET='${DatabaseRuntimeKey}'
             CONFIG
-            source /etc/apply/config
-            serial=$(printf '%s' "$APPLY_DATA_VOLUME" | tr -d -)
+            source /etc/meta_clinic/config
+            serial=$(printf '%s' "$META_CLINIC_DATA_VOLUME" | tr -d -)
             device=''
             for attempt in $(seq 1 120); do
               device=$(lsblk -dn -o PATH,SERIAL | awk -v serial="$serial" '$2 == serial {print $1}')
@@ -215,17 +215,17 @@ Resources:
             filesystem=$(blkid -s TYPE -o value "$device" || true)
             if [ -z "$filesystem" ]; then
               [ -z "$(wipefs --no-act --noheadings "$device")" ] || exit 1
-              mkfs.ext4 -L apply-data "$device"
+              mkfs.ext4 -L meta_clinic-data "$device"
             else
               [ "$filesystem" = ext4 ] || exit 1
             fi
             uuid=$(blkid -s UUID -o value "$device")
-            mkdir -p /srv/apply
-            printf 'UUID=%s /srv/apply ext4 defaults,nodev,nosuid 0 2\n' "$uuid" >> /etc/fstab
-            mount /srv/apply
-            install -d -o 1000 -g 1000 -m 700 /srv/apply/storage
-            install -d -m 700 /srv/apply/backups
-            touch /etc/apply/bootstrap-ready
+            mkdir -p /srv/meta_clinic
+            printf 'UUID=%s /srv/meta_clinic ext4 defaults,nodev,nosuid 0 2\n' "$uuid" >> /etc/fstab
+            mount /srv/meta_clinic
+            install -d -o 1000 -g 1000 -m 700 /srv/meta_clinic/storage
+            install -d -m 700 /srv/meta_clinic/backups
+            touch /etc/meta_clinic/bootstrap-ready
   DataAttachment:
     Type: AWS::EC2::VolumeAttachment
     Properties:

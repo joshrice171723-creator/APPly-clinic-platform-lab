@@ -11,10 +11,10 @@ env = os.environ.copy()
 if env.get("PGHOST", "127.0.0.1") not in ("127.0.0.1", "localhost", "::1"):
     raise SystemExit("Loopback PostgreSQL required")
 env.pop("DATABASE_URL", None)
-prefix = "apply_subscription_verify_" + uuid.uuid4().hex[:12]
+prefix = "meta_clinic_subscription_verify_" + uuid.uuid4().hex[:12]
 databases = [prefix, prefix + "_restore"]
-env.update(RAILS_ENV="test", APPLY_TEST_DATABASE=prefix,
-           APPLY_DEVELOPMENT_DATABASE=prefix + "_unused", SKIP_TEST_DATABASE="1")
+env.update(RAILS_ENV="test", META_CLINIC_TEST_DATABASE=prefix,
+           META_CLINIC_DEVELOPMENT_DATABASE=prefix + "_unused", SKIP_TEST_DATABASE="1")
 clients = {"createdb", "dropdb", "pg_dump", "pg_restore", "psql"}
 
 
@@ -39,7 +39,7 @@ def run(args, data=None):
 
 
 created = []
-with tempfile.TemporaryDirectory(prefix="apply-subscription-verify-") as temporary:
+with tempfile.TemporaryDirectory(prefix="meta_clinic-subscription-verify-") as temporary:
     env["SCHEMA"] = str(pathlib.Path(temporary) / "structure.sql")
     try:
         for name in databases:
@@ -53,8 +53,8 @@ with tempfile.TemporaryDirectory(prefix="apply-subscription-verify-") as tempora
         dump = str(pathlib.Path(temporary) / "subscriptions.dump")
         run(["pg_dump", "--format=custom", "--no-owner", "--no-acl", "--file", dump, prefix])
         run(["pg_restore", "--exit-on-error", "--single-transaction", "--no-owner", "--no-acl", "--dbname", databases[1], dump])
-        env["APPLY_TEST_DATABASE"] = databases[1]
-        env["APPLY_SUBSCRIPTION_RESTORE_CHECK"] = "1"
+        env["META_CLINIC_TEST_DATABASE"] = databases[1]
+        env["META_CLINIC_SUBSCRIPTION_RESTORE_CHECK"] = "1"
         print(run(["bin/rails", "runner", "test/verification/subscription_races.rb"]), end="", flush=True)
     finally:
         for name in reversed(created):

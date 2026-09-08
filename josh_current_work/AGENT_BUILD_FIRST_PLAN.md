@@ -1,14 +1,14 @@
-# APPly forgotten-work delivery plan
+# meta_clinic forgotten-work delivery plan
 
-[Roadmap index](ROADMAP_INDEX.md) · [Planning story sc-340](https://app.shortcut.com/apply-1/story/340)
+[Roadmap index](ROADMAP_INDEX.md) · [Planning story sc-340](#340)
 
 ## Objective and authority
 
-Finish the missing parts of the previously identified APPly work without rebuilding existing functionality. The founder authorized execution and autonomous scoped decisions after the planning handoff. The local build-first implementation is now integrated; its finish label is **implemented pending verification**, not production acceptance. Provider-authenticated reminder ingress remains an explicit blocked remainder.
+Finish the missing parts of the previously identified meta_clinic work without rebuilding existing functionality. The founder authorized execution and autonomous scoped decisions after the planning handoff. The local build-first implementation is now integrated; its finish label is **implemented pending verification**, not production acceptance. Provider-authenticated reminder ingress remains an explicit blocked remainder.
 
-Source reconciliation: 2026-09-06, canonical checkout `C:\Users\joshr\Desktop\Work\APPly`, `main` at `f26a627daa15`. Reconcile the base and current claims again before dispatch. The pre-existing change in `apps/api/db/structure.sql` belongs to other work and is excluded; tracked migrations and HEAD's schema, not that dirty file, support the findings below.
+Source reconciliation: 2026-09-06, canonical checkout `C:\Users\joshr\Desktop\meta-clinic`, `main` at `f26a627daa15`. Reconcile the base and current claims again before dispatch. The pre-existing change in `apps/api/db/structure.sql` belongs to other work and is excluded; tracked migrations and HEAD's schema, not that dirty file, support the findings below.
 
-Shortcut owns task scope, acceptance, claims and mutable status. This file owns the technical file map and dependency order; it is not a second status register. Each independently finishable outcome has its own story. The dated execution handoff below records integrated source and deferrals; consult Shortcut for subsequent mutable status. Existing inventory, billing and portal review gates remain separate.
+current Codex task owns task scope, acceptance, claims and mutable status. This file owns the technical file map and dependency order; it is not a second status register. Each independently finishable outcome has its own story. The dated execution handoff below records integrated source and deferrals; consult current Codex task for subsequent mutable status. Existing inventory, billing and portal review gates remain separate.
 
 This revision replaces the earlier broad build queue in this file. The September 4 [execution matrix](EXECUTION_MATRIX.md) and capability handoffs retain historical evidence; their old route/branch/runtime claims are not current instructions. Do not execute their broader proposed feature lists blindly. Existing capability build plans remain design references; some contain proposed TypeScript backend paths that do not match this Rails checkout. Use the verified Rails map below.
 
@@ -39,13 +39,13 @@ Next authorized pass: verify the changed end-to-end journeys and concurrency/aut
 
 | Area | Source observation before this implementation | Original remaining work / disposition |
 | --- | --- | --- |
-| Inventory procurement | `purchase_cart_checkout.rb` already scopes/locks checkout, snapshots offers and splits draft POs by supplier. `receiving.rb` already transacts receipts, lines, stock and received quantities. Commit `d4a8a6b` delivered packing-slip receiving and supplier reconciliation. | No replacement cart, receiving or reconciliation story. Reuse [sc-334](https://app.shortcut.com/apply-1/story/334) for its remaining operator/runtime acceptance. Supplier transmission was explicitly skipped and stays excluded. |
+| Inventory procurement | `purchase_cart_checkout.rb` already scopes/locks checkout, snapshots offers and splits draft POs by supplier. `receiving.rb` already transacts receipts, lines, stock and received quantities. Commit `d4a8a6b` delivered packing-slip receiving and supplier reconciliation. | No replacement cart, receiving or reconciliation story. Reuse [sc-334](#334) for its remaining operator/runtime acceptance. Supplier transmission was explicitly skipped and stays excluded. |
 | Inventory transaction backlog | Recall-quarantined receiving creates its recalled hold within the receipt transaction. Recall lot/hold/containment triggers exist in tracked migration `20260905010400_add_recall_case_closures.rb` and HEAD schema. Disposition binds the same recall lot/batch; transfers compare retry source/destination/quantity/reason/actor. | These old implementation leads are already present in source. No duplicate hardening rewrite. Existing review/failed-race evidence still requires later reconciliation; source does not prove concurrency behavior. |
 | Staff messaging | `/clinic/messages` is already routed; Rails endpoints, abilities and context exist. `StaffMessagingWorkspace.tsx` defaults to local fixture state and has optional action callbacks. | Connect the existing workspace to real data/actions. Do not rebuild the route or domain. Automatic outbox/overdue processing remains a separate outcome. |
 | AI scribe | Existing Rails workflow includes consent, source provenance, revisions, approval/export gates and retention; reviewer component exists but is not routed from `App.tsx`. | Add reachable server-backed composition. Preserve the bounded source-import/provider/export behavior; no cloud model, audio capture or official-record expansion. |
 | Reminders | Policy, outbox, attempts, dispatch and staff-recorded delivery outcomes exist. Dispatch directly uses the local gated provider and assigns a lease; authenticated callback/event receipt and durable expired-lease recovery are not evident. | Extend the existing state machine: recovery, callback boundary, and redacted staff handoff are separate outcomes. Do not recreate reminder tables or the scheduling feature. |
 | Cash-pay billing | Invoice/ledger/receipt/cash/reconciliation UI and services exist. Allocation already has external-event identity and transaction/locking guards. Draft creates new invoices without a durable request key; posting lacks request-replay identity. Financial reads still mix dedicated billing grants and legacy patient-read grants. | Add draft/post replay protection and reconcile financial-read grants as two sequential stories. Reuse allocation deduplication; do not replace the billing product. |
-| Patient portal | `/patient-portal` and its billing context already exist. Current handoff deliberately limits it to billing; dormant clinical/request/reminder actions deny access. | Reuse [sc-120](https://app.shortcut.com/apply-1/story/120) for remaining lifecycle/access evidence. Do not reopen booking, clinical content or patient messaging. Reconcile its older request-journey criterion with the later billing-only boundary before acceptance. |
+| Patient portal | `/patient-portal` and its billing context already exist. Current handoff deliberately limits it to billing; dormant clinical/request/reminder actions deny access. | Reuse [sc-120](#120) for remaining lifecycle/access evidence. Do not reopen booking, clinical content or patient messaging. Reconcile its older request-journey criterion with the later billing-only boundary before acceptance. |
 
 Inventory source paths above are under `apps/api/app/services/clinic/inventory/`, except disposition at `apps/api/app/models/clinic/inventory/recall_disposition.rb` and migrations under `apps/api/db/migrate/`. Financial services are under `apps/api/app/services/clinic/billing/`.
 
@@ -57,14 +57,14 @@ Model assignments are starting recommendations, not fixed cost promises. Astra-h
 
 | Story | Bounded outcome | Start | Dependency / ownership |
 | --- | --- | --- | --- |
-| [sc-344](https://app.shortcut.com/apply-1/story/344) | Live staff messaging adapter | Terra medium | Existing sc-99 frontend; coordinate sc-95 shared seams. |
-| [sc-346](https://app.shortcut.com/apply-1/story/346) | Durable invoice draft/post replay | Sol medium | Own billing controller/services; coordinator allocates receipt/schema changes. |
-| [sc-348](https://app.shortcut.com/apply-1/story/348) | Reminder lease/retry recovery | Sol medium | Existing dispatch/outbox; no live provider required for bounded local implementation. |
-| [sc-345](https://app.shortcut.com/apply-1/story/345) | Reachable server-backed scribe review | Terra medium; Sol if workflow complexity warrants | Serialize App/navigation/contracts edits with sc-344, not all feature-local work. |
-| [sc-347](https://app.shortcut.com/apply-1/story/347) | Consistent financial-read authority | Sol medium | After sc-346 for shared invoice-controller ownership; resolve deliberate legacy policy before changing grants. |
-| [sc-350](https://app.shortcut.com/apply-1/story/350) | Redacted reminder-to-staff requests | Sol medium | sc-344 and sc-348 state/event contracts. Does not need a live callback provider to process local actionable failures. |
-| [sc-351](https://app.shortcut.com/apply-1/story/351) | Staff overdue/outbox recovery | Sol medium | sc-344; agree messaging event contract with sc-350 and serialize overlapping service edits. |
-| [sc-349](https://app.shortcut.com/apply-1/story/349) | Authenticated reminder callback/event replay boundary | Sol medium | sc-348 contract; provider-specific signature protocol and secret custody must be selected before ingress enablement. Continue independent work if blocked. |
+| [sc-344](#344) | Live staff messaging adapter | Terra medium | Existing sc-99 frontend; coordinate sc-95 shared seams. |
+| [sc-346](#346) | Durable invoice draft/post replay | Sol medium | Own billing controller/services; coordinator allocates receipt/schema changes. |
+| [sc-348](#348) | Reminder lease/retry recovery | Sol medium | Existing dispatch/outbox; no live provider required for bounded local implementation. |
+| [sc-345](#345) | Reachable server-backed scribe review | Terra medium; Sol if workflow complexity warrants | Serialize App/navigation/contracts edits with sc-344, not all feature-local work. |
+| [sc-347](#347) | Consistent financial-read authority | Sol medium | After sc-346 for shared invoice-controller ownership; resolve deliberate legacy policy before changing grants. |
+| [sc-350](#350) | Redacted reminder-to-staff requests | Sol medium | sc-344 and sc-348 state/event contracts. Does not need a live callback provider to process local actionable failures. |
+| [sc-351](#351) | Staff overdue/outbox recovery | Sol medium | sc-344; agree messaging event contract with sc-350 and serialize overlapping service edits. |
+| [sc-349](#349) | Authenticated reminder callback/event replay boundary | Sol medium | sc-348 contract; provider-specific signature protocol and secret custody must be selected before ingress enablement. Continue independent work if blocked. |
 
 First wave after implementation authorization: sc-344, sc-346 and sc-348, only if current claims and file ownership allow them. Up to three workers; use fewer if startup/review overhead or shared contracts dominate. Rotate into ready work, not a rigid three-agent assignment. Luna-low can perform a worthwhile independent link/path inventory; tiny mechanical edits stay local when delegation costs more.
 
@@ -119,7 +119,7 @@ Existing paths are listed below. Feature-local adapters and workers described as
 
 ## Shared integration and no-waste rules
 
-- Current shared-contract Story [sc-95](https://app.shortcut.com/apply-1/story/95) still has historical active reservations. Reconcile exact implementation ownership before writing those seams; this planning task does not take them over.
+- Current shared-contract Story [sc-95](#95) still has historical active reservations. Reconcile exact implementation ownership before writing those seams; this planning task does not take them over.
 - Coordinator controls `apps/api/config/routes.rb`, `apps/api/app/models/ability.rb`, clinic context, `apps/web/src/App.tsx`, `apps/web/src/features/clinic/Workspace.tsx`, `apps/web/src/api/contracts.ts`, migration allocation and generated schema. It may delegate one explicitly bounded shared-file edit exclusively; other agents must exclude that file.
 - Use isolated worktrees or genuinely disjoint enforced file ownership. Different branches in one checkout are not isolation. Do not share mutable database/browser sessions.
 - Every task capsule includes story, current base/checkout, exact allowlist/exclusions, actor/entry/persisted outcome, failure behavior and verification boundary. Search symbols/consumers once; reuse the source map until a concrete change invalidates it.
@@ -138,12 +138,12 @@ Later, separately authorized proof is tracked by outcome:
 
 | Capability | Existing or new evidence story | Audit/design reference |
 | --- | --- | --- |
-| Inventory | [sc-334](https://app.shortcut.com/apply-1/story/334), with the related preserved inventory review records | Existing inventory evidence under `records/audits/2026-09-06-all-work-sync.md`; reconcile later fixes before replaying earlier failures. |
-| Cash-pay billing | [sc-96](https://app.shortcut.com/apply-1/story/96) | [Billing audit plan](cash%20pay%20billing/CASH_PAY_BILLING_AUDIT_PLAN.md) |
-| Billing-only portal | [sc-120](https://app.shortcut.com/apply-1/story/120) | [Portal audit plan](patient%20portal/PATIENT_PORTAL_AUDIT_PLAN.md) and [later scope handoff](patient%20portal/AGENT_IMPLEMENTATION_HANDOFF.md) |
-| Integrated staff messaging | [sc-352](https://app.shortcut.com/apply-1/story/352); prior component evidence sc-99 stays separate | [Staff audit plan](staff%20messaging/STAFF_MESSAGING_AUDIT_PLAN.md) |
-| Integrated scribe | [sc-353](https://app.shortcut.com/apply-1/story/353); prior safety evidence sc-102 stays separate | [Scribe audit plan](ai%20scribe/AI_SCRIBE_AUDIT_PLAN.md) |
-| Reminder delivery/recovery/handoff | [sc-354](https://app.shortcut.com/apply-1/story/354); prior security evidence sc-97 stays separate | [Reminder audit plan](patient%20reminders/PATIENT_REMINDERS_AUDIT_PLAN.md) |
+| Inventory | [sc-334](#334), with the related preserved inventory review records | Existing inventory evidence under `records/audits/2026-09-06-all-work-sync.md`; reconcile later fixes before replaying earlier failures. |
+| Cash-pay billing | [sc-96](#96) | [Billing audit plan](cash%20pay%20billing/CASH_PAY_BILLING_AUDIT_PLAN.md) |
+| Billing-only portal | [sc-120](#120) | [Portal audit plan](patient%20portal/PATIENT_PORTAL_AUDIT_PLAN.md) and [later scope handoff](patient%20portal/AGENT_IMPLEMENTATION_HANDOFF.md) |
+| Integrated staff messaging | [sc-352](#352); prior component evidence sc-99 stays separate | [Staff audit plan](staff%20messaging/STAFF_MESSAGING_AUDIT_PLAN.md) |
+| Integrated scribe | [sc-353](#353); prior safety evidence sc-102 stays separate | [Scribe audit plan](ai%20scribe/AI_SCRIBE_AUDIT_PLAN.md) |
+| Reminder delivery/recovery/handoff | [sc-354](#354); prior security evidence sc-97 stays separate | [Reminder audit plan](patient%20reminders/PATIENT_REMINDERS_AUDIT_PLAN.md) |
 
 Reuse earlier evidence only when revision/environment relevance is established. Focus later checks on the changed paths, retries, tenant isolation, authorization, persisted outcomes and real authenticated desktop/narrow journeys. Record any unresolved provider, retention, accessibility, operational or professional/release gates. No test plan or completed source slice proves application-wide production readiness.
 

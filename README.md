@@ -1,14 +1,20 @@
-# APPly
+# meta_clinic
+
+Independent modular clinic platform. **Local-only and disconnected from the
+original application.** Read [AGENTS.md](AGENTS.md) and the current
+[isolation state](META-CLINIC.md) first. Copied release, business and tracker
+narratives are historical background, not this project's live configuration.
+Frontend/API ports are 3100/3101; the separate PostgreSQL instance uses 54339.
 
 One repository, two applications: a React/TypeScript frontend and a Rails JSON API. Launch/onboarding and synthetic clinic operations remain distinct product areas.
 
 ## Developers — start here
 
-Use the [vault table of contents](APPlyVault/01%20Table%20of%20Contents.md) to choose relevant notes/sections; agent work no longer requires reading the entire vault.
+Use the [vault table of contents](meta_clinic_vault/01%20Table%20of%20Contents.md) to choose relevant notes/sections; agent work no longer requires reading the entire vault.
 
-For repository-changing agent work, read the root [agent contract](AGENTS.md), inspect and claim the matching Shortcut Story, then run `bin/agent-preflight --story sc-<id> --path <target>` and read the nearest nested `AGENTS.md`. The [agent harness](agent-harness/README.md) owns reusable procedures, repository skills and deterministic checks. `APPlyVault/` is the separate software knowledge base. `bin/verify-agent-harness` validates the control plane; `bin/verify-vault` validates the knowledge base.
+For repository-changing work, verify the root [agent contract](AGENTS.md), coordinate in this local task, run `bin/agent-preflight --path <target>`, and read the nearest nested `AGENTS.md`. Current Codex tasks are disconnected. The [agent harness](agent-harness/README.md) owns local procedures and checks; `meta_clinic_vault/` contains copied product context whose current applicability must be verified.
 
-Read the [developer documentation](docs/development/README.md) first: local setup, separate branches/databases, checks, pull requests and the release boundary. [Software Architecture](APPlyVault/03%20Execution/Software%20Architecture.md) explains where code belongs; the [Shortcut Roadmap](https://app.shortcut.com/apply-1/roadmap) holds Epics and Stories.
+Read the [developer documentation](docs/development/README.md) first: local setup, separate branches/databases, checks, pull requests and the release boundary. [Software Architecture](meta_clinic_vault/03%20Execution/Software%20Architecture.md) explains where code belongs; the [local task plan](#) holds Epics and Stories.
 
 Current source is React/Vite + Rails API + PostgreSQL. The last recorded EC2 verification (2026-08-30) used the older Rails/SQLite bootstrap. Hosted PostgreSQL cutover and delivery activation are still pending in the record; this checkout is not proof of deployed state.
 
@@ -19,7 +25,7 @@ apps/web/           Screens, navigation, forms, styles; independent npm build
 apps/api/           Sessions, authorization, domain workflows, PostgreSQL; Rails
 bin/                Local startup, verification and agent workflow helpers
 ops/aws/            Infrastructure, paired releases and recovery procedures
-APPlyVault/         Canonical requirements, research, decisions and tasks
+meta_clinic_vault/         Canonical requirements, research, decisions and tasks
 agent-harness/      Agent architecture, on-demand procedures and provenance
 .agents/skills/     Canonical repository skills, including Plan, Act and frontend UI
 .github/workflows/  API/frontend CI and prepared delivery workflows
@@ -57,7 +63,7 @@ bin/dev refresh
 bin/dev reset-data --yes
 ```
 
-`refresh` requires a clean named branch, fetches its configured remote, fast-forwards only when behind, reconciles locked dependencies, and restarts. It never auto-merges, rebases, stashes, pushes or resets data; divergence stops before service, dependency or database mutation. `reset-data --yes` is the only destructive lifecycle action and replants only the guarded loopback `apply*_development` database with wholly synthetic data.
+`refresh` requires a clean named branch, fetches its configured remote, fast-forwards only when behind, reconciles locked dependencies, and restarts. It never auto-merges, rebases, stashes, pushes or resets data; divergence stops before service, dependency or database mutation. `reset-data --yes` is the only destructive lifecycle action and replants only the guarded loopback `meta_clinic*_development` database with wholly synthetic data.
 
 On Windows, invoke the same canonical Ruby entry point:
 
@@ -66,9 +72,9 @@ ruby .\bin\dev setup
 ruby .\bin\dev start
 ```
 
-Every command writes an incremental metadata-only JSON trace and self-contained SVG timeline under ignored `tmp/task-traces/`, with phase durations printed at completion. Logs rotate at 10 MiB. `APPLY_WEB_PORT`, `APPLY_API_PORT`, `APPLY_POSTGRES_CONTAINER`, `APPLY_DEVELOPMENT_DATABASE` and `PGPORT` support isolated checkouts while preserving the local-only guards.
+Every command writes an incremental metadata-only JSON trace and self-contained SVG timeline under ignored `tmp/task-traces/`, with phase durations printed at completion. Logs rotate at 10 MiB. `META_CLINIC_WEB_PORT`, `META_CLINIC_API_PORT`, `META_CLINIC_POSTGRES_CONTAINER`, `META_CLINIC_DEVELOPMENT_DATABASE` and `PGPORT` support isolated checkouts while preserving the local-only guards.
 
-In Codex, use `$startdev` for the canonical lifecycle and `$task-trace` to profile observable work. The task trace reports activity after trace initialization, not private reasoning or a CPU profile. Select repository skills through `/skills`; Codex does not currently register arbitrary repository-defined slash aliases. `dev_server_startup`, `bin/apply`, `bin/start-dev`, `bin/start-dev.ps1`, `bin/doctor`, `bin/doctor.ps1` and `bin/startdev-refresh` are deprecated compatibility shims that delegate to `bin/dev`; do not use them in new documentation or tooling.
+In Codex, use `$startdev` for the canonical lifecycle and `$task-trace` to profile observable work. The task trace reports activity after trace initialization, not private reasoning or a CPU profile. Select repository skills through `/skills`; Codex does not currently register arbitrary repository-defined slash aliases. `dev_server_startup`, `bin/meta_clinic`, `bin/start-dev`, `bin/start-dev.ps1`, `bin/doctor`, `bin/doctor.ps1` and `bin/startdev-refresh` are deprecated compatibility shims that delegate to `bin/dev`; do not use them in new documentation or tooling.
 
 The VS Code workspace tasks call `bin/dev` directly on every platform.
 
@@ -76,14 +82,14 @@ Open [local login](http://127.0.0.1:3000/login). The managed lifecycle enables o
 
 - [Frontend ownership and commands](apps/web/README.md)
 - [API, database and security boundaries](apps/api/README.md)
-- [Architecture and extension rules](APPlyVault/03%20Execution/Software%20Architecture.md)
+- [Architecture and extension rules](meta_clinic_vault/03%20Execution/Software%20Architecture.md)
 - [Developer workflow and CI](docs/development/README.md)
 - [Hosted state](ops/aws/ec2/environments.md) and [pending PostgreSQL cutover](ops/aws/ec2/postgres-cutover.md)
-- [Planning home](APPlyVault/00%20Home.md), [Shortcut Roadmap](https://app.shortcut.com/apply-1/roadmap) and [decisions](APPlyVault/03%20Execution/Decisions.md)
+- [Planning home](meta_clinic_vault/00%20Home.md), [local task plan](#) and [decisions](meta_clinic_vault/03%20Execution/Decisions.md)
 
 Read [AGENTS.md](AGENTS.md) and the [agent harness map](agent-harness/README.md) before agent work. Never build from the repository root or include the vault, credentials, records or logs in an image. The source split does not activate delivery or approve confidential/clinical use. Clinic UI and API remain blocked in packaged production runtime.
 
-The local `apply_test` database was recreated with the owner's authorization after a verifier cleanup mistake; the corrected helper targets only its generated scratch database. Details and actual checks are preserved in the Progress Log.
+The local `meta_clinic_test` database was recreated with the owner's authorization after a verifier cleanup mistake; the corrected helper targets only its generated scratch database. Details and actual checks are preserved in the Progress Log.
 
 ## Files that stay local
 

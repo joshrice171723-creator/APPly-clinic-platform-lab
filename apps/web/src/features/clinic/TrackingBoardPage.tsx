@@ -449,7 +449,7 @@ const initialColumns: ColumnKey[] = [
   "provider",
   "wait",
 ];
-const trackingBoardColumnsStorageKey = "apply.tracking-board.columns.v2";
+const trackingBoardColumnsStorageKey = "meta_clinic.tracking-board.columns.v2";
 
 export function filterVisitsForClinician(
   visits: readonly BoardVisit[],

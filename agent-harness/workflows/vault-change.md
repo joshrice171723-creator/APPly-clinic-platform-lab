@@ -2,16 +2,16 @@
 
 ## When to use
 
-Use for any edit under `APPlyVault/`, including evidence, planning, status, decisions or navigation.
+Use for any edit under `meta_clinic_vault/`, including evidence, planning, status, decisions or navigation.
 For cleanup, archival or cross-boundary moves, also load [`knowledge-maintenance.md`](knowledge-maintenance.md).
 
 ## Procedure
 
-1. Read `APPlyVault/AGENTS.md`, Home and the TOC. Select the complete relevant sections, decisions, risks and dated evidence; retrieve task scope/status from Shortcut instead.
+1. Read `meta_clinic_vault/AGENTS.md`, Home and the TOC. Select the complete relevant sections, decisions, risks and dated evidence; retrieve mutable task scope/status from the current Codex task instead.
 2. State the review scope and any missing, stale, contradictory or inaccessible sources before writing.
 3. Decide the correct record type:
    - coherent current state → the owning note;
-   - roadmap/task scope/acceptance/status → Shortcut Agent Workspace, not the vault;
+   - mutable task scope/acceptance/status → current Codex task, not the vault;
    - explicit decision/authority → Decisions;
    - uncertainty → Risks and Assumptions;
    - dated outcome → Progress Log;

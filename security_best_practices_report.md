@@ -1,10 +1,10 @@
-# APPly software production-readiness audit
+# meta_clinic software production-readiness audit
 
 **Scope:** software only; source, configuration, local runtime and automated checks. This is not a HIPAA certification or legal assessment. The local/synthetic environment and intentional production clinic lock are excluded from feature-readiness scoring.
 
 ## Verdict
 
-**Cash-based clinic feature readiness — 60/100 (medium confidence).** APPly is a credible internal clinic-operations MVP: patients, schedule/board, encounters, draft/sign/revise notes, allergy and medication summaries, documents, message intents, billing ledger, role-scoped API access, and extensive inventory controls. It is not yet a complete patient-care workflow for a cash clinic.
+**Cash-based clinic feature readiness — 60/100 (medium confidence).** meta_clinic is a credible internal clinic-operations MVP: patients, schedule/board, encounters, draft/sign/revise notes, allergy and medication summaries, documents, message intents, billing ledger, role-scoped API access, and extensive inventory controls. It is not yet a complete patient-care workflow for a cash clinic.
 
 **Technical HIPAA safeguard readiness — 65/100 (medium confidence).** The API/frontend design is strong for a prototype on authorization, tenant/site scoping, encrypted sensitive fields, CSRF, session handling, audit records and no-store responses. MFA/recovery, complete audit-coverage proof, and real consent/document flows remain gaps. This number is not a compliance certification.
 
@@ -32,7 +32,7 @@
 
 ## Verification record
 
-- Repository: `C:\Users\joshr\Desktop\Work\APPly`
+- Repository: `C:\Users\joshr\Desktop\meta-clinic`
 - Branch/commit: `main` / `e023e771313079a78f286c8777c95f668e800501`
 - Working tree was clean before this report was added.
 - Passed: `npm.cmd run build`; `bundle exec brakeman -q -f plain` (0 warnings); `bin/rails test` (exit 0).

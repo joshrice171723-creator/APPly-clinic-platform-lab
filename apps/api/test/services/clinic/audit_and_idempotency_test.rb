@@ -3,7 +3,7 @@ require "test_helper"
 class ClinicAuditAndIdempotencyTest < ActiveSupport::TestCase
   setup do
     @organization = Organization.create!(name: "Synthetic Audit Organization")
-    @practice = Clinic::Practice.create!(name: "Synthetic Audit Practice", organization: @organization)
+    @practice = create_operational_practice!(name: "Synthetic Audit Practice", organization: @organization)
     @actor = User.create!(email_address: "audit-actor@example.invalid", password: SecureRandom.hex(20))
     @membership = @practice.memberships.create!(user: @actor)
     @patient = @practice.patients.create!(display_name: "SYN_Audit, Avery", reference: "SYN-AUDIT-001")
@@ -280,7 +280,7 @@ class ClinicAuditAndIdempotencyTest < ActiveSupport::TestCase
         request_key: "retry-004", payload: {}) { :unreachable }
     end
 
-    foreign_practice = Clinic::Practice.create!(name: "Synthetic Foreign Practice", organization: @organization)
+    foreign_practice = create_operational_practice!(name: "Synthetic Foreign Practice", organization: @organization)
     @membership.update!(active: true)
     assert_raises(Clinic::Idempotency::InvalidRequest) do
       Clinic::Idempotency.execute(practice: foreign_practice, actor: @actor, operation_code: "synthetic.read",

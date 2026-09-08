@@ -1,11 +1,11 @@
 # Inventory program: read-only audit and execution rationale
 
 Audit date: 2026-09-05. Source baseline: `856887b229152caeb94b6f2f4155b0247e2fdb03`.
-Authoritative repository: `C:/Users/joshr/Desktop/Work/APPly`.
-Implementation worktree: `C:/Users/joshr/Desktop/Work/APPly-inventory-program`, branch `codex/sc-253/inventory-program`.
-Coordination: [M1 Story sc-253](https://app.shortcut.com/apply-1/story/253).
+Authoritative repository: `C:/Users/joshr/Desktop/meta-clinic`.
+Implementation worktree: `C:/Users/joshr/Desktop/meta-clinic-inventory-program`, branch `codex/sc-253/inventory-program`.
+Coordination: [M1 Story sc-253](#253).
 
-This is dated source evidence and a dependency recommendation, not a second live task register. Shortcut owns scope, claims and current status. The founder authorized audit followed by sequential implementation and a separate local commit per completed milestone. No push, merge or deployment was requested. The initial read-only inspection finished before application changes began.
+This is dated source evidence and a dependency recommendation, not a second live task register. current Codex task owns scope, claims and current status. The founder authorized audit followed by sequential implementation and a separate local commit per completed milestone. No push, merge or deployment was requested. The initial read-only inspection finished before application changes began.
 
 ## Scope and authority
 

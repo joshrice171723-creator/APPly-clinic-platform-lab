@@ -1,6 +1,6 @@
 # Inventory program M3d: purchase-batch reads
 
-Date: 2026-09-05. Story: sc-292. Base: `3e42a33`. Worktree: `C:/Users/joshr/Desktop/Work/APPly-inventory-program`, branch `codex/sc-253/inventory-program`.
+Date: 2026-09-05. Story: sc-292. Base: `3e42a33`. Worktree: `C:/Users/joshr/Desktop/meta-clinic-inventory-program`, branch `codex/sc-253/inventory-program`.
 
 ## Objective and acceptance criteria
 

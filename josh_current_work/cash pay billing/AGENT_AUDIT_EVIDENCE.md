@@ -29,7 +29,7 @@ The existing remainder route accepted only `invoice_id` and `amount`. Its alloca
 
 `ClinicWorkspaceTest` now asserts synthetic denials for cross-practice, cross-patient, currency mismatch, draft, void, over-allocation, and excessive decimal precision. It also asserts billing read-only denial, one-write identical replay, conflicting replay, exact unapplied totals, one durable operation receipt, and no duplicate allocation.
 
-The task-owned PostgreSQL database `apply_billing_acceptance_20260904` was loaded from the current schema and registered with all current migration versions. Focused billing checks passed: `payment_collection_boundary_test.rb` — 8 runs, 41 assertions; `check_intake_test.rb` — 4 runs, 16 assertions. After the billing repair, the two affected integration examples passed: draft edit/payment remainder — 1 run, 10 assertions; scoped remainder allocation/replay — 1 run, 22 assertions. A later full workspace run was invalidated by the PostgreSQL container being terminated mid-run, producing infrastructure connection-pool errors rather than billing assertion failures.
+The task-owned PostgreSQL database `meta_clinic_billing_acceptance_20260904` was loaded from the current schema and registered with all current migration versions. Focused billing checks passed: `payment_collection_boundary_test.rb` — 8 runs, 41 assertions; `check_intake_test.rb` — 4 runs, 16 assertions. After the billing repair, the two affected integration examples passed: draft edit/payment remainder — 1 run, 10 assertions; scoped remainder allocation/replay — 1 run, 22 assertions. A later full workspace run was invalidated by the PostgreSQL container being terminated mid-run, producing infrastructure connection-pool errors rather than billing assertion failures.
 
 The development and test databases both report migration `20260903001400` as up. The Windows wrapper still reports the known `pg_dump` schema-dump limitation after migration execution because the host client is unavailable; the migration SQL itself completed successfully.
 
@@ -53,8 +53,8 @@ The development and test databases both report migration `20260903001400` as up.
 
 ## Open findings
 
-- **P1 / open:** rerun the full workspace integration file once against a clean isolated database after the container interruption. Owner: APPly runtime/evidence agent.
+- **P1 / open:** rerun the full workspace integration file once against a clean isolated database after the container interruption. Owner: meta_clinic runtime/evidence agent.
 - **P2 / resolved:** focused billing formatting and diff checks were completed in the prior implementation run.
-- **P1 / blocked:** capture the real synthetic browser journey at desktop, tablet, and narrow widths after the API context leaves Loading. Owner: APPly runtime/UX agent. Retest: no mutation claims until the flow is visibly observed.
+- **P1 / blocked:** capture the real synthetic browser journey at desktop, tablet, and narrow widths after the API context leaves Loading. Owner: meta_clinic runtime/UX agent. Retest: no mutation claims until the flow is visibly observed.
 
 These findings do not authorize live payment processing, processor credentials, check images, patient portal exposure, receipt PDF production, or deployment.

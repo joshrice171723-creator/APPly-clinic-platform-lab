@@ -1,6 +1,6 @@
 # Inventory program M3c: stock positions and lot trace
 
-Date: 2026-09-05. Story: sc-288. Base: `027710b`. Branch/worktree: `codex/sc-253/inventory-program`, `C:/Users/joshr/Desktop/Work/APPly-inventory-program`.
+Date: 2026-09-05. Story: sc-288. Base: `027710b`. Branch/worktree: `codex/sc-253/inventory-program`, `C:/Users/joshr/Desktop/meta-clinic-inventory-program`.
 
 ## Objective and acceptance criteria
 

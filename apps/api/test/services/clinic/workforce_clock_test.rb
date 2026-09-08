@@ -2,7 +2,7 @@ require "test_helper"
 
 class WorkforceClockTest < ActiveSupport::TestCase
   setup do
-    @practice = Clinic::Practice.create!(name: "Clock Test Clinic", timezone: "UTC")
+    @practice = create_operational_practice!(name: "Clock Test Clinic", timezone: "UTC")
     @manager = User.create!(email_address: "clock-manager-#{SecureRandom.hex(5)}@example.invalid", password: "Manager-password-123!")
     @manager_membership = Clinic::Membership.create!(practice: @practice, user: @manager)
     @employee = User.create!(email_address: "clock-employee-#{SecureRandom.hex(5)}@example.invalid", password: "Employee-password-123!")

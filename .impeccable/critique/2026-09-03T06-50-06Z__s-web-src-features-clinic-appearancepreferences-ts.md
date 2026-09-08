@@ -5,9 +5,9 @@ max_score: 40
 na_heuristics:
 p0_count: 0
 p1_count: 1
-target_identity: "file:/Users/mcdonough/Developer/Professional/APPly/apps/web/src/features/clinic/appearancePreferences.ts"
+target_identity: "file:/Users/mcdonough/Developer/Professional/meta_clinic/apps/web/src/features/clinic/appearancePreferences.ts"
 target_fingerprint: "sha256:ee0b61f22af82a773bcb492958e3f8c3b83e601a63282c77c54a25522fde10c9"
-target_path: /Users/mcdonough/Developer/Professional/APPly/apps/web/src/features/clinic/appearancePreferences.ts
+target_path: /Users/mcdonough/Developer/Professional/meta_clinic/apps/web/src/features/clinic/appearancePreferences.ts
 timestamp: 2026-09-03T06-50-06Z
 slug: s-web-src-features-clinic-appearancepreferences-ts
 ---
@@ -31,7 +31,7 @@ Method: dual-agent (A: /root/design_review · B: /root/detector_browser)
 
 ## Design Specificity Verdict
 
-The palette names and disciplined clinic-scoped token system make this feel authored for APPly, especially in dark Plum. But the four themes use the same neutral-card plus one-accent recipe, and the current Settings page hides the visual promise behind native select labels. That makes the choice more generic than the palette names deserve.
+The palette names and disciplined clinic-scoped token system make this feel authored for meta_clinic, especially in dark Plum. But the four themes use the same neutral-card plus one-accent recipe, and the current Settings page hides the visual promise behind native select labels. That makes the choice more generic than the palette names deserve.
 
 The deterministic scan was unavailable: the project-local Impeccable script path does not exist. Browser evidence confirmed the live Settings page renders four labeled theme choices and three labeled brightness choices. Overlay injection was unavailable because this Browser surface exposes read-only page evaluation only; no overlay or live server was created.
 

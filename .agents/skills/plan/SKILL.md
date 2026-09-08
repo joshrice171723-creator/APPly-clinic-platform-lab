@@ -15,11 +15,11 @@ Use read-only investigation to reach an implementation-ready plan. This skill is
 - Treat the newest user message as the current mode request. Earlier implementation authority does not override a later plan request.
 - If a requested check could mutate state, describe it as an Act step instead of running it.
 
-## APPly planning sequence
+## meta_clinic planning sequence
 
 1. Read root and nearest nested `AGENTS.md`, then run `bin/agent-preflight --path <target>` for every major area.
-2. Inspect the Shortcut Roadmap and Agent Workspace read-only for the relevant Epic/Stories, current state and overlapping claims. Do not create, claim, comment on or update a Story while planning.
-3. Use `APPlyVault/01 Table of Contents.md` to select only the current product knowledge, decisions, risks and evidence needed. Do not load the full vault by default or create a Vault task list.
+2. Inspect the current worktree and task context read-only for relevant current state and overlapping changes. Do not create, edit or mutate task state while planning.
+3. Use `meta_clinic_vault/01 Table of Contents.md` to select only the current product knowledge, decisions, risks and evidence needed. Do not load the full vault by default or create a Vault task list.
 4. Inspect the current source and tests so dated notes are not mistaken for executable truth.
 5. Resolve the observable outcome, boundaries, dependencies, principal failure and meaningful alternatives. Ask only for a choice that would materially alter the solution or authority.
 6. Present a concise, ordered plan with affected areas, verification, stop conditions and any remaining human decision.

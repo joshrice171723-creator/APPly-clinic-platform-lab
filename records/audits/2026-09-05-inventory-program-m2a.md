@@ -1,11 +1,11 @@
 # Inventory M2a: supplier package receipt correctness
 
 Date: 2026-09-05. Base: `8dbc90a52d052035b64dd2759e571d56a7c3c9e5`.
-Worktree: `C:/Users/joshr/Desktop/Work/APPly-inventory-program`.
+Worktree: `C:/Users/joshr/Desktop/meta-clinic-inventory-program`.
 Branch: `codex/sc-253/inventory-program`.
-Coordination and final commit: [sc-259](https://app.shortcut.com/apply-1/story/259).
+Coordination and final commit: [sc-259](#259).
 
-This is a dated verification record. Shortcut owns active scope and status. M2a is the prerequisite conversion slice of delivery and receiving discrepancies, not completion of the entire second proposal. The [program audit](2026-09-05-inventory-program-audit.md) remains the source-backed dependency rationale.
+This is a dated verification record. current Codex task owns active scope and status. M2a is the prerequisite conversion slice of delivery and receiving discrepancies, not completion of the entire second proposal. The [program audit](2026-09-05-inventory-program-audit.md) remains the source-backed dependency rationale.
 
 ## Objective and acceptance
 
@@ -40,7 +40,7 @@ Migration 20260905010000 changes the insertion guard only and does not rewrite h
 - `npm run format:check`: reports broad repository formatting failures. Both changed frontend files fail on the committed baseline too. Unrelated formatting was preserved rather than folded into the inventory change.
 - A live browser interaction was not performed. Rendered component assertions and live HTTP evidence are distinct from browser acceptance. Root `bin/verify-web` was not run because no transport, route or response contract changed.
 
-Only `apply_inventory_program_*` or verifier-generated scratch databases were used; the subscription checkout, its databases and running services were not changed. Runtime and baseline comparison logs are in ignored `apps/api/tmp/m2a-*`; the assertions and migration remain reproducible from committed files. Bundler audit found no vulnerabilities. The complete Rails suite was not run; focused receipt tests plus the required backend/SQL verification cover this slice.
+Only `meta_clinic_inventory_program_*` or verifier-generated scratch databases were used; the subscription checkout, its databases and running services were not changed. Runtime and baseline comparison logs are in ignored `apps/api/tmp/m2a-*`; the assertions and migration remain reproducible from committed files. Bundler audit found no vulnerabilities. The complete Rails suite was not run; focused receipt tests plus the required backend/SQL verification cover this slice.
 
 ## Scope and remaining risks
 

@@ -534,11 +534,172 @@
 .clinic-theme .clinic-settings {
   max-width: 880px;
   margin-inline: auto;
+  scroll-margin-top: 24px;
+}
+.clinic-theme .clinic-settings-sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
 }
 .clinic-theme .settings-account {
   color: var(--clinic-text);
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+.clinic-theme .clinic-profile-settings {
+  margin-top: 32px;
+  margin-bottom: 48px;
+}
+.clinic-theme .clinic-profile-heading {
+  align-items: flex-start;
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+}
+.clinic-theme .clinic-profile-heading p {
+  margin: 0;
+  max-width: 68ch;
+}
+.clinic-theme .clinic-profile-heading .MuiChip-root {
+  flex: 0 0 auto;
+}
+.clinic-theme .clinic-profile-policy {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 24px 0;
+}
+.clinic-theme .clinic-profile-policy div {
+  min-width: 0;
+}
+.clinic-theme .clinic-profile-policy dt {
+  color: var(--clinic-muted);
+  font-size: 13px;
+  font-weight: 650;
+  margin-bottom: 4px;
+}
+.clinic-theme .clinic-profile-policy dd {
+  color: var(--clinic-text);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  margin: 0;
+}
+.clinic-theme .clinic-profile-section-heading {
+  align-items: flex-start;
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+  margin: 28px 0 16px;
+}
+.clinic-theme .clinic-profile-section-heading :is(h3, p) {
+  margin: 0;
+  max-width: 68ch;
+}
+.clinic-theme .clinic-profile-options {
+  gap: 10px;
+  margin-top: 10px;
+}
+.clinic-theme .clinic-profile-option {
+  border-radius: 12px;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+.clinic-theme .clinic-profile-option:hover {
+  border-color: var(--clinic-muted);
+}
+.clinic-theme .clinic-profile-option[data-selected="true"] {
+  background: var(--clinic-soft);
+  border-color: var(--clinic-accent);
+}
+.clinic-theme .clinic-profile-option .MuiFormControlLabel-root {
+  align-items: flex-start;
+  margin: 0;
+  padding: 14px 16px 14px 10px;
+  width: 100%;
+}
+.clinic-theme .clinic-profile-option .MuiRadio-root {
+  margin-top: 1px;
+}
+.clinic-theme .clinic-profile-option-copy {
+  display: grid;
+  gap: 5px;
+  padding-top: 6px;
+}
+.clinic-theme .clinic-profile-option-title {
+  align-items: center;
+  color: var(--clinic-text);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.clinic-theme .clinic-profile-option-summary {
+  color: var(--clinic-muted);
+  font-size: 14px;
+}
+.clinic-theme .clinic-profile-option-detail {
+  color: var(--clinic-text);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.clinic-theme .clinic-profile-review-action {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin: 18px 0 28px;
+}
+.clinic-theme .clinic-profile-module-overrides {
+  border: 1px solid var(--clinic-border);
+  border-radius: 10px;
+  display: grid;
+  gap: 4px;
+  margin: 20px 0;
+  padding: 12px 16px;
+}
+.clinic-theme .clinic-profile-module-overrides h4 {
+  margin: 0 0 4px;
+}
+.clinic-theme .clinic-profile-module-overrides .MuiFormControlLabel-root {
+  align-items: flex-start;
+  margin: 0;
+  padding: 4px 0;
+}
+.clinic-theme .clinic-profile-module-overrides .MuiSwitch-root {
+  margin-top: 1px;
+}
+.clinic-theme .clinic-module-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 28px;
+}
+.clinic-theme .clinic-module-list .MuiListItem-root {
+  align-items: flex-start;
+  gap: 16px;
+  min-width: 0;
+  padding: 12px 10px;
+}
+.clinic-theme .clinic-module-list .MuiListItemText-root {
+  margin: 0;
+}
+.clinic-theme .clinic-module-list .MuiChip-root {
+  flex: 0 0 auto;
+}
+.clinic-theme .clinic-profile-settings .MuiTableContainer-root {
+  border-radius: 12px;
+  max-height: 360px;
+}
+.clinic-theme .clinic-profile-settings .MuiTableCell-root {
+  vertical-align: top;
+}
+.clinic-theme .clinic-profile-settings .MuiTableCell-root:first-child,
+.clinic-theme .clinic-profile-settings .MuiTableCell-root:nth-child(3) {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.clinic-theme .clinic-profile-impact-alert {
+  margin-top: 14px;
 }
 .clinic-theme .settings-form > fieldset {
   display: grid;
@@ -751,6 +912,14 @@
   }
   .clinic-theme .clinic-card {
     padding: 20px;
+  }
+  .clinic-theme .clinic-profile-heading {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .clinic-theme .clinic-profile-policy,
+  .clinic-theme .clinic-module-list {
+    grid-template-columns: 1fr;
   }
 }
 @media (forced-colors: active) {

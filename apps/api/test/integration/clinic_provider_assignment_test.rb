@@ -8,7 +8,7 @@ class ClinicProviderAssignmentTest < ActionDispatch::IntegrationTest
     organization = Organization.create!(name: "Synthetic Assignment Organization")
     @actor = User.create!(email_address: "assignment-actor@example.invalid", password: @password)
     provider_user = User.create!(email_address: "assignment-provider@example.invalid", password: SecureRandom.hex(18))
-    @practice = Clinic::Practice.create!(name: "Synthetic Assignment Practice", organization: organization)
+    @practice = create_operational_practice!(name: "Synthetic Assignment Practice", organization: organization)
     @membership = @practice.memberships.create!(user: @actor)
     provider_membership = @practice.memberships.create!(user: provider_user)
     @site = @practice.sites.create!(code: "ASSIGN")
@@ -117,7 +117,7 @@ class ClinicProviderAssignmentTest < ActionDispatch::IntegrationTest
 
     grant_permissions!(@membership, "encounters.assign_provider")
     foreign_org = Organization.create!(name: "Synthetic Foreign Provider Organization")
-    foreign_practice = Clinic::Practice.create!(name: "Synthetic Foreign Provider Practice", organization: foreign_org)
+    foreign_practice = create_operational_practice!(name: "Synthetic Foreign Provider Practice", organization: foreign_org)
     foreign_user = User.create!(email_address: "foreign-provider-assignment@example.invalid", password: SecureRandom.hex(18))
     foreign_membership = foreign_practice.memberships.create!(user: foreign_user)
     foreign_profile = foreign_practice.clinician_profiles.create!(membership: foreign_membership, display_name: "Foreign Synthetic")
@@ -146,7 +146,7 @@ class ClinicProviderAssignmentTest < ActionDispatch::IntegrationTest
 
   test "tracking board projects current provider and bounded eligible site IDs" do
     foreign_org = Organization.create!(name: "Synthetic Foreign Assignment Organization")
-    foreign_practice = Clinic::Practice.create!(name: "Synthetic Foreign Assignment Practice", organization: foreign_org)
+    foreign_practice = create_operational_practice!(name: "Synthetic Foreign Assignment Practice", organization: foreign_org)
     foreign_membership = foreign_practice.memberships.create!(user: User.create!(email_address: "foreign-assignment@example.invalid", password: SecureRandom.hex(18)))
     foreign_site = foreign_practice.sites.create!(code: "FOREIGN")
     foreign_department = foreign_practice.departments.create!(code: "GENERAL")

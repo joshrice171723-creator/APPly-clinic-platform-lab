@@ -3,7 +3,7 @@ require "test_helper"
 class SubscriptionPatientTest < ActiveSupport::TestCase
   test "assigned patient preparation is idempotent and leaves historical roles alone" do
     omni = User.create!(email_address: "omni@test.com", admin: true, password: SecureRandom.hex(20))
-    practice = Clinic::Practice.create!(name: "Dev seed portal clinic")
+    practice = create_operational_practice!(name: "Dev seed portal clinic")
     practice.memberships.create!(user: omni)
     roles_before = RoleVersion.count
     user = Development::TestAccounts.prepare_patient!

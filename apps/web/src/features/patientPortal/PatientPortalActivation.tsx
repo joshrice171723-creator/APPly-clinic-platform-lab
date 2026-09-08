@@ -42,7 +42,7 @@ export function PatientPortalActivation() {
             variant="overline"
             sx={{ letterSpacing: "0.12em", color: "#58756e" }}
           >
-            APPly · Patient portal
+            meta_clinic · Patient portal
           </Typography>
           <Typography component="h1" variant="h4" sx={{ fontWeight: 700 }}>
             Activate your portal access

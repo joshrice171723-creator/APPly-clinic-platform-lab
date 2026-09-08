@@ -3,7 +3,7 @@ require "test_helper"
 class AllocatePaymentTest < ActiveSupport::TestCase
   setup do
     organization = Organization.create!(name: "Allocation boundary organization")
-    @practice = Clinic::Practice.create!(name: "Allocation boundary practice", organization: organization)
+    @practice = create_operational_practice!(name: "Allocation boundary practice", organization: organization)
     @actor = User.create!(email_address: "allocation-boundary@example.invalid", password: SecureRandom.hex(20))
     membership = @practice.memberships.create!(user: @actor)
     grant_permissions!(membership, "billing.invoice_draft", "billing.invoice_post", "billing.payment_record")

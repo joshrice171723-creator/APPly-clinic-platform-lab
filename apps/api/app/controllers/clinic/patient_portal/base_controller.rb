@@ -5,6 +5,7 @@ module Clinic
       before_action :require_member
       before_action :require_development_patient
       before_action :require_portal_identity
+      before_action :require_finalized_clinic_for_portal_write
 
       rescue_from ActiveRecord::RecordInvalid do |error|
         render json: { error: error.record.errors.full_messages.to_sentence, code: "invalid_record" }, status: :unprocessable_entity
@@ -36,6 +37,19 @@ module Clinic
         return if patient_portal_identity || development_omni_preview_patient
 
         render json: { error: "No active patient portal access is assigned." }, status: :forbidden
+      end
+
+      def require_finalized_clinic_for_portal_write
+        return if request.get? || request.head?
+        return if portal_practice&.operationally_ready?
+
+        setup_pending = !portal_practice&.active_configuration_version&.finalized?
+        render json: {
+          error: setup_pending ?
+            "Clinic setup must be finalized before patient portal actions are allowed." :
+            "Clinic implementation readiness is still pending.",
+          code: setup_pending ? "clinic_setup_required" : "clinic_not_operationally_ready"
+        }, status: :forbidden
       end
 
       def patient_portal_identity

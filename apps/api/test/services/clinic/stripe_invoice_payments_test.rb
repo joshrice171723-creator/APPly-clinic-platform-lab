@@ -20,7 +20,7 @@ class StripeInvoicePaymentsTest < ActiveSupport::TestCase
       when [ :get, "/v2/core/accounts/acct_invoice" ]
         {
           "id" => "acct_invoice", "livemode" => false, "dashboard" => "full",
-          "metadata" => { "apply_connection" => "invoice-connection" },
+          "metadata" => { "meta_clinic_connection" => "invoice-connection" },
           "defaults" => { "responsibilities" => { "fees_collector" => "stripe", "losses_collector" => "stripe" } },
           "configuration" => { "merchant" => { "capabilities" => {
             "card_payments" => { "status" => @cards_active ? "active" : "inactive" },
@@ -33,7 +33,7 @@ class StripeInvoicePaymentsTest < ActiveSupport::TestCase
           "id" => "cs_test_invoice", "livemode" => false, "mode" => "payment",
           "status" => "open", "payment_status" => "unpaid", "payment_intent" => nil,
           "amount_total" => @amount_cents, "currency" => "usd",
-          "metadata" => { "apply_collection_intent" => fields.fetch("metadata[apply_collection_intent]") },
+          "metadata" => { "meta_clinic_collection_intent" => fields.fetch("metadata[meta_clinic_collection_intent]") },
           "url" => "https://checkout.stripe.com/c/pay/invoice"
         }
       when [ :get, "/v1/checkout/sessions/cs_test_invoice" ]
@@ -46,7 +46,7 @@ class StripeInvoicePaymentsTest < ActiveSupport::TestCase
           "amount" => @amount_cents, "amount_received" => @amount_cents,
           "currency" => "usd", "application_fee_amount" => 263,
           "latest_charge" => "ch_invoice",
-          "metadata" => { "apply_collection_intent" => @payment_reference || @session.dig("metadata", "apply_collection_intent") }
+          "metadata" => { "meta_clinic_collection_intent" => @payment_reference || @session.dig("metadata", "meta_clinic_collection_intent") }
         }
       when [ :get, "/v1/charges/ch_invoice" ]
         {
@@ -77,7 +77,7 @@ class StripeInvoicePaymentsTest < ActiveSupport::TestCase
     ENV["STRIPE_SANDBOX_KEY"] = "rk_test_invoicefixture"
     ENV["STRIPE_CONNECT_WEBHOOK_SECRET"] = "whsec_invoice_fixture"
     ENV["STRIPE_RETURN_ORIGIN"] = "http://127.0.0.1:3200"
-    @practice = Clinic::Practice.create!(name: "Invoice Checkout Practice")
+    @practice = create_operational_practice!(name: "Invoice Checkout Practice")
     @actor = User.create!(email_address: "invoice-checkout@example.invalid", password: SecureRandom.hex(20))
     membership = @practice.memberships.create!(user: @actor)
     grant_permissions!(membership, "billing.invoice_draft", "billing.invoice_post", "billing.payment_record")

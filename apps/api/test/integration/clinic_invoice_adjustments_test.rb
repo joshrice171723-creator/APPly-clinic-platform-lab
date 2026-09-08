@@ -7,7 +7,7 @@ class ClinicInvoiceAdjustmentsTest < ActionDispatch::IntegrationTest
     @headers = { "Origin" => "http://localhost:3000", "REMOTE_ADDR" => "127.0.0.1" }
     @password = SecureRandom.hex(18)
     organization = Organization.create!(name: "Invoice Adjustments Organization")
-    @practice = Clinic::Practice.create!(name: "Invoice Adjustments Practice", organization: organization)
+    @practice = create_operational_practice!(name: "Invoice Adjustments Practice", organization: organization)
     @patient = @practice.patients.create!(display_name: "Adjustment Patient", reference: "ADJUSTMENT-001")
     @actor = User.create!(email_address: "invoice-adjustments@example.invalid", password: @password)
     @membership = @practice.memberships.create!(user: @actor)
@@ -131,7 +131,7 @@ class ClinicInvoiceAdjustmentsTest < ActionDispatch::IntegrationTest
     assert_empty invoice.credit_notes
 
     other_organization = Organization.create!(name: "Other Invoice Adjustments Organization")
-    other_practice = Clinic::Practice.create!(name: "Other Invoice Adjustments Practice", organization: other_organization)
+    other_practice = create_operational_practice!(name: "Other Invoice Adjustments Practice", organization: other_organization)
     other_patient = other_practice.patients.create!(display_name: "Other Patient", reference: "ADJUSTMENT-OTHER")
     other_actor = User.create!(email_address: "other-invoice-adjustments@example.invalid", password: @password)
     other_membership = other_practice.memberships.create!(user: other_actor)

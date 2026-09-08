@@ -25,7 +25,7 @@ class StripeWebhooksController < ApplicationController
     Clinic::Billing::ProcessorWebhookVerifier::InvalidSignature, Clinic::Billing::StripeGateway::Invalid, ActiveRecord::RecordNotFound
     head :bad_request
   rescue Clinic::Billing::StripeGateway::Unavailable, Clinic::Authorization::Denied, Clinic::AuditRecorder::Unavailable, ArgumentError
-    # Let Stripe retry; never acknowledge a financial operation that did not apply.
+    # Let Stripe retry; never acknowledge a financial operation that did not meta_clinic.
     head :service_unavailable
   end
 end

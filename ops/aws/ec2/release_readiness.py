@@ -81,14 +81,14 @@ def check_runtime_boundaries(errors: list[str]) -> None:
     verifier = read(ROOT / "ops" / "aws" / "ec2" / "verify-container.py")
     for needle, label in (
         ("flock -n 9", "release serialization"),
-        ("apply-postgres backup", "pre-release database backup"),
-        ("/srv/apply/backups/before-$release.web-image", "prior web image recovery reference"),
-        ("systemctl stop apply-web.service apply-api.service", "failed-release stop condition"),
+        ("meta_clinic-postgres backup", "pre-release database backup"),
+        ("/srv/meta_clinic/backups/before-$release.web-image", "prior web image recovery reference"),
+        ("systemctl stop meta_clinic-web.service meta_clinic-api.service", "failed-release stop condition"),
         ("--format=custom", "custom-format backup"),
         ("--exit-on-error", "restore fail-closed behavior"),
         ("restored_database", "separate restore target"),
     ):
-        source = installer + postgres if needle in ("apply-postgres backup", "flock -n 9", "systemctl stop apply-web.service apply-api.service", "/srv/apply/backups/before-$release.web-image") else verifier
+        source = installer + postgres if needle in ("meta_clinic-postgres backup", "flock -n 9", "systemctl stop meta_clinic-web.service meta_clinic-api.service", "/srv/meta_clinic/backups/before-$release.web-image") else verifier
         require(source, needle, label, errors)
     require(installer, "https://localhost:8443/up", "API health probe", errors)
     require(installer, "https://localhost:8443/health", "web health probe", errors)
@@ -180,5 +180,6 @@ def main() -> int:
     return 0
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
+    raise SystemExit('META_CLINIC_DISCONNECTED_ENTRYPOINT: cloud execution disabled')
     raise SystemExit(main())

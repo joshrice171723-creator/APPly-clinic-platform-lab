@@ -8,7 +8,7 @@ class ClinicalHistoryApiTest < ActionDispatch::IntegrationTest
     @password = SecureRandom.hex(18)
 
     organization = Organization.create!(name: "Clinical History Test Organization")
-    @practice = Clinic::Practice.create!(name: "Clinical History Test Practice", organization: organization)
+    @practice = create_operational_practice!(name: "Clinical History Test Practice", organization: organization)
     @clinician = User.create!(email_address: "clinical-history-clinician@example.invalid", password: @password)
     @membership = @practice.memberships.create!(user: @clinician)
     @site = @practice.sites.create!(code: "CARE")
@@ -171,7 +171,7 @@ class ClinicalHistoryApiTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     assert_includes response.parsed_body.fetch("error"), "only during an open encounter"
 
-    foreign_practice = Clinic::Practice.create!(name: "Foreign Clinical History Test Practice")
+    foreign_practice = create_operational_practice!(name: "Foreign Clinical History Test Practice")
     foreign_patient = foreign_practice.patients.create!(display_name: "Morgan, Casey", reference: "HISTORY-FOREIGN")
     foreign_site = foreign_practice.sites.create!(code: "FOREIGN")
     foreign_encounter = foreign_practice.encounters.create!(

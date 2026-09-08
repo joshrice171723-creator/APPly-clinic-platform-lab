@@ -95,6 +95,6 @@ class ApplicationController < ActionController::Base
     return if performed?
     return if current_user.admin? || development_omni?
 
-    render json: { error: "This page is for APPly administrators." }, status: :forbidden
+    render json: { error: "This page is for meta_clinic administrators." }, status: :forbidden
   end
 end

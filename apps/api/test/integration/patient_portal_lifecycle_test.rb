@@ -4,8 +4,8 @@ class PatientPortalLifecycleTest < ActiveSupport::TestCase
   setup do
     @now = Time.current.change(usec: 0)
     @actor = User.create!(email_address: "portal-lifecycle-actor@example.invalid", password: SecureRandom.hex(20))
-    @practice = Clinic::Practice.create!(name: "Synthetic Lifecycle Practice", timezone: "UTC")
-    @other_practice = Clinic::Practice.create!(name: "Synthetic Other Lifecycle Practice", timezone: "UTC")
+    @practice = create_operational_practice!(name: "Synthetic Lifecycle Practice", timezone: "UTC")
+    @other_practice = create_operational_practice!(name: "Synthetic Other Lifecycle Practice", timezone: "UTC")
     @patient = @practice.patients.create!(display_name: "Synthetic Lifecycle Patient", reference: "LIFE-001")
     @other_patient = @other_practice.patients.create!(display_name: "Synthetic Other Patient", reference: "LIFE-002")
     @patient_user = User.create!(email_address: "synthetic-patient@example.invalid", password: SecureRandom.hex(20))
@@ -130,7 +130,7 @@ class PatientPortalStepUpControllerTest < ActionController::TestCase
 
   setup do
     @controller.allow_forgery_protection = false
-    practice = Clinic::Practice.create!(name: "Synthetic Step-Up Practice", timezone: "UTC")
+    practice = create_operational_practice!(name: "Synthetic Step-Up Practice", timezone: "UTC")
     patient = practice.patients.create!(display_name: "Synthetic Step-Up Patient", reference: "STEP-001")
     user = User.create!(email_address: "synthetic-patient@example.invalid", password: SecureRandom.hex(20))
     identity = Clinic::PatientPortal::Identity.create!(

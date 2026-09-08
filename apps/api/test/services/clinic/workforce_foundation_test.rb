@@ -2,7 +2,7 @@ require "test_helper"
 
 class WorkforceFoundationTest < ActiveSupport::TestCase
   setup do
-    @practice = Clinic::Practice.create!(name: "Workforce Foundation Clinic", timezone: "UTC")
+    @practice = create_operational_practice!(name: "Workforce Foundation Clinic", timezone: "UTC")
     @manager = User.create!(email_address: "manager-#{SecureRandom.hex(6)}@example.com",
       password: "Manager-password-123!", active: true)
     @manager_membership = Clinic::Membership.create!(practice: @practice, user: @manager)
@@ -33,7 +33,7 @@ class WorkforceFoundationTest < ActiveSupport::TestCase
   end
 
   test "cross-practice membership cannot be linked" do
-    other_practice = Clinic::Practice.create!(name: "Other Workforce Clinic", timezone: "UTC")
+    other_practice = create_operational_practice!(name: "Other Workforce Clinic", timezone: "UTC")
     other_user = User.create!(email_address: "foreign-#{SecureRandom.hex(6)}@example.com",
       password: "Foreign-password-123!", active: true)
     other_membership = Clinic::Membership.create!(practice: other_practice, user: other_user)

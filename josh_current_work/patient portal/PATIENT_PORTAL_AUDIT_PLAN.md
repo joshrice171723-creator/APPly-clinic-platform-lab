@@ -5,7 +5,7 @@
 - [Capability roadmap](ROADMAP.md)
 - [Patient portal build plan](PATIENT_PORTAL_BUILD_PLAN.md)
 - [Shared roadmap index](../ROADMAP_INDEX.md)
-- Host implementation roadmap: `APPlyVault/03 Execution/Patient Portal Implementation Roadmap.md`
+- Host implementation roadmap: `meta_clinic_vault/03 Execution/Patient Portal Implementation Roadmap.md`
 
 ## 1. Audit purpose and boundaries
 
@@ -46,7 +46,7 @@ For every operation, map: role, patient/practice relationship, capability, UI co
 
 - Verify posted/draft/void invoice visibility, exact-decimal totals, partial allocation, unapplied credit, refund, reversal, tax/fee presentation, receipt/document state, and immutable history.
 - Replay duplicate, out-of-order, signed/unsigned, stale, unknown, and cross-account webhook events. Force processor timeout, duplicate payment intent, abandoned checkout, refund/dispute, and reconciliation queue outcomes.
-- Confirm no raw PAN/CVC, payment metadata with clinical content, or processor secrets appear in APPly records, logs, telemetry, URLs, or browser storage.
+- Confirm no raw PAN/CVC, payment metadata with clinical content, or processor secrets appear in meta_clinic records, logs, telemetry, URLs, or browser storage.
 - Require finance/merchant owner acceptance of account ownership, webhook secret custody, tax/receipt numbering, refund/dispute process, and support escalation before enabling collection.
 
 ### E. Clinical summaries, documents, and results
@@ -137,4 +137,4 @@ Pilot approval requires zero open P0/P1 findings, executable isolation/audit cov
 - [NIST SP 800-66 Rev. 2](https://csrc.nist.gov/pubs/sp/800/66/r2/final) — risk-assessment and HIPAA Security Rule implementation guidance.
 - [OWASP Logging Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html) — masking, sanitization, audit protection, and retention principles.
 
-These sources inform the audit checklist; they do not establish that APPly is compliant, clinically safe, or suitable for a particular organization without its own review and acceptance.
+These sources inform the audit checklist; they do not establish that meta_clinic is compliant, clinically safe, or suitable for a particular organization without its own review and acceptance.

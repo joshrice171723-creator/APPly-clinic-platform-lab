@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import Switch from "@mui/material/Switch";
+import Button from "@mui/material/Button";
 import type { User, UserSettings } from "../../api/contracts";
 import { api } from "../../api/client";
 import { Card, ErrorMessage, Field, Form, LoadState } from "../../shared/ui";
 import { useAppearance } from "../clinic/Appearance";
+import { useClinic } from "../clinic/Workspace";
+import { ClinicProfileSettings } from "../clinic/ClinicProfileSettings";
 import {
   CLINIC_MODES,
   CLINIC_PALETTES,
@@ -17,11 +20,13 @@ export function AppearanceSettings({
   settings,
   accept,
   systemDark = false,
+  embedded = false,
 }: {
   user: User;
   settings: UserSettings;
   accept: (value: unknown) => void;
   systemDark?: boolean;
+  embedded?: boolean;
 }) {
   const [selection, setSelection] = useState(settings.appearance);
   const [saveState, setSaveState] = useState<
@@ -90,9 +95,8 @@ export function AppearanceSettings({
   }
 
   return (
-    <div className="clinic-settings">
-      <p className="eyebrow">YOUR ACCOUNT</p>
-      <h1>Settings</h1>
+    <div id="personal-preferences" className="clinic-settings">
+      {embedded ? <h2>Personal preferences</h2> : <h1>Settings</h1>}
       <p className="clinic-lead">
         Personal preferences for your clinic workspace.
       </p>
@@ -243,7 +247,8 @@ export function AppearanceSettings({
         <div className="development-settings">
           <Card title="Workspace view">
             <p>
-              Choose a workspace view. Omni access and permissions stay the same.
+              Choose a workspace view. Omni access and permissions stay the
+              same.
             </p>
             <Form
               endpoint="/api/development_access"
@@ -284,6 +289,7 @@ export function AppearanceSettings({
 
 export function Settings({ user }: { user: User }) {
   const appearance = useAppearance();
+  const clinic = useClinic();
   if (!appearance.settings)
     return (
       <div className="clinic-settings">
@@ -297,11 +303,33 @@ export function Settings({ user }: { user: User }) {
       </div>
     );
   return (
-    <AppearanceSettings
-      user={user}
-      settings={appearance.settings}
-      accept={appearance.accept}
-      systemDark={appearance.systemDark}
-    />
+    <>
+      <header className="clinic-settings clinic-settings-heading">
+        <h1>Settings</h1>
+        <p className="clinic-lead">
+          Manage how {clinic.practice.name} works and how your workspace looks.
+        </p>
+        <nav
+          aria-label="Settings sections"
+          className="clinic-settings-sections"
+        >
+          <Button href="#clinic-profile" variant="outlined">
+            Clinic operating profile
+          </Button>
+          <Button href="#personal-preferences">Personal preferences</Button>
+        </nav>
+      </header>
+      <ClinicProfileSettings
+        key={`${user.id}:${clinic.practice.id}`}
+        practiceId={clinic.practice.id}
+      />
+      <AppearanceSettings
+        user={user}
+        settings={appearance.settings}
+        accept={appearance.accept}
+        systemDark={appearance.systemDark}
+        embedded
+      />
+    </>
   );
 }

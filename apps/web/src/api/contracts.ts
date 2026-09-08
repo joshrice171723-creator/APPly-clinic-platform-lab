@@ -20,6 +20,8 @@ export type User = {
   id: number;
   email_address: string;
   admin: boolean;
+  /** Server-projected discovery flag for the separate Omni implementation console. */
+  can_access_implementation: boolean;
   development_demo?: boolean;
   development_account_id?: string | null;
 };
@@ -675,9 +677,152 @@ export type ClinicWorkspaceContext = {
   current_clinician_profile_id: string | null;
   credentials: string[];
   policy_version: "clinic-authorization-v1";
+  platform?: {
+    registry_version: "meta-clinic-capabilities-v1";
+    configuration_version_id: number;
+    version_number: number;
+    profile_key: "primary_care" | "therapy";
+    modules: Record<string, boolean>;
+    scheduling_policy: {
+      policy_key: string;
+      policy_version: number;
+      minimum_duration_minutes: number;
+      maximum_duration_minutes: number;
+      room_mode: "optional" | "required";
+    };
+  } | null;
   capabilities: ClinicCapabilities;
   current_site: ClinicSite | null;
   sites: ClinicSite[];
+};
+export type ClinicSchedulingPolicy = {
+  policy_key: string;
+  policy_version: number;
+  minimum_duration_minutes: number;
+  maximum_duration_minutes: number;
+  room_mode: "optional" | "required";
+};
+export type ClinicProfileKey = "primary_care" | "therapy";
+/** Sparse server-allowed module choices; module catalog controls the valid keys. */
+export type ClinicModuleOverrides = Record<string, boolean>;
+export type ClinicPlatformTransitionImpact = {
+  enabled_modules: string[];
+  disabled_modules: string[];
+  scheduling_policy_changed: boolean;
+  preserves_existing_records: true;
+};
+export type ClinicPlatformPreview = {
+  profile_key: ClinicProfileKey;
+  module_overrides: ClinicModuleOverrides;
+  modules: Record<string, boolean>;
+  settings: { scheduling: ClinicSchedulingPolicy };
+  impact: ClinicPlatformTransitionImpact;
+};
+export type ClinicPlatformConfiguration = {
+  schema_version: "meta-clinic-platform-configuration-v2";
+  registry_version: "meta-clinic-capabilities-v1";
+  practice: { id: number; name: string };
+  can_manage_setup: boolean;
+  modules: {
+    key: string;
+    name: string;
+    description: string;
+    dependencies: string[];
+    configurable: boolean;
+    locked_reason: string | null;
+  }[];
+  available_profiles: {
+    key: ClinicProfileKey;
+    name: string;
+    summary: string;
+    modules: Record<string, boolean>;
+    settings: { scheduling: ClinicSchedulingPolicy };
+    impact: ClinicPlatformTransitionImpact;
+  }[];
+  active: {
+    id: number;
+    version_number: number;
+    profile_key: ClinicProfileKey;
+    lifecycle_state: "draft" | "finalized";
+    module_overrides: ClinicModuleOverrides;
+    modules: Record<string, boolean>;
+    settings: { scheduling: ClinicSchedulingPolicy };
+    activated_at: string;
+    reason: string;
+    activated_by_user_id: number | null;
+  } | null;
+  history: {
+    id: number;
+    version_number: number;
+    profile_key: string;
+    activated_at: string;
+    reason: string;
+    active: boolean;
+  }[];
+  preview?: ClinicPlatformPreview;
+};
+export type ImplementationReadiness = "pending";
+export type ImplementationSite = {
+  id: number;
+  code: string;
+  name: string;
+  status: "draft" | "active" | "temporarily_closed" | "retired";
+  timezone_override: string | null;
+  address_line1: string | null;
+  address_line2: string | null;
+  city: string | null;
+  state: string | null;
+  postal_code: string | null;
+  country: string | null;
+  phone: string | null;
+  contact_name: string | null;
+  contact_email: string | null;
+  operating_hours: SiteOperatingHour[];
+  hour_exceptions: SiteHourException[];
+  updated_at: string;
+};
+export type ImplementationSiteEnvelope = {
+  schema_version: "meta-clinic-implementation-v1";
+  can_access_implementation: true;
+  practice: { id: number; name: string; timezone: string };
+  configuration: {
+    id: number;
+    version_number: number;
+    lifecycle_state: "finalized";
+  };
+  go_live_status: ImplementationReadiness;
+};
+export type ImplementationSitesResponse = ImplementationSiteEnvelope & {
+  sites: ImplementationSite[];
+};
+export type ImplementationSiteResponse = ImplementationSiteEnvelope & {
+  site: ImplementationSite;
+  replayed: boolean;
+};
+export type ImplementationPracticeSummary = {
+  id: number;
+  name: string;
+  timezone: string;
+  configuration: {
+    id: number;
+    version_number: number;
+    lifecycle_state: "draft" | "finalized";
+    profile_key: ClinicProfileKey;
+  };
+  go_live_status: ImplementationReadiness;
+  updated_at: string;
+};
+export type ImplementationPracticeList = {
+  schema_version: "meta-clinic-implementation-v1";
+  can_access_implementation: boolean;
+  practices: ImplementationPracticeSummary[];
+};
+export type ImplementationPracticeDetail = {
+  schema_version: "meta-clinic-implementation-v1";
+  can_access_implementation: boolean;
+  practice: { id: number; name: string; timezone: string };
+  configuration: ClinicPlatformConfiguration;
+  go_live_status: ImplementationReadiness;
 };
 export type Appointment = {
   id: number;
@@ -689,6 +834,9 @@ export type Appointment = {
   starts_at: string;
   ends_at: string;
   status: string;
+  clinic_configuration_version_id?: number | null;
+  scheduling_policy_key?: string | null;
+  scheduling_policy_version?: number | null;
   encounter_id: number | null;
   patient?: Pick<Patient, "id" | "display_name" | "reference"> & {
     phone?: string | null;

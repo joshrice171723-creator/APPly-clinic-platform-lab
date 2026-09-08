@@ -2,7 +2,7 @@ require "test_helper"
 
 class PatientLedgerTest < ActiveSupport::TestCase
   setup do
-    @practice = Clinic::Practice.create!(name: "Ledger Query Practice")
+    @practice = create_operational_practice!(name: "Ledger Query Practice")
     @patient = @practice.patients.create!(display_name: "Ledger Query Patient", reference: "LEDGER-001")
     @invoice = @practice.invoices.create!(patient: @patient, currency: "USD", status: "draft", rounding_policy_version: "v1")
     @invoice.lines.create!(practice: @practice, patient: @patient, quantity: "1", unit_amount: "100.00",

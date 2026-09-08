@@ -66,12 +66,12 @@ module Clinic
         recurring = checkout.agreement.snapshot["renewal"] == "automatic"
         fields = {
           "mode" => recurring ? "subscription" : "payment",
-          "integration_identifier" => "apply_memberships_#{Digest::SHA256.hexdigest(intent.reference).first(8).tr('0-9', 'a-j')}",
+          "integration_identifier" => "meta_clinic_memberships_#{Digest::SHA256.hexdigest(intent.reference).first(8).tr('0-9', 'a-j')}",
           "line_items[0][price_data][currency]" => intent.currency.downcase,
           "line_items[0][price_data][unit_amount]" => (intent.amount * 100).to_i.to_s,
-          # No clinical package names, patient identities or treatment details leave APPly.
+          # No clinical package names, patient identities or treatment details leave meta_clinic.
           "line_items[0][price_data][product_data][name]" => "Clinic membership",
-          "line_items[0][quantity]" => "1", "metadata[apply_collection_intent]" => intent.reference,
+          "line_items[0][quantity]" => "1", "metadata[meta_clinic_collection_intent]" => intent.reference,
           "success_url" => StripeGateway.return_url("/patient-portal?stripe_payment=return"),
           "cancel_url" => StripeGateway.return_url("/patient-portal?stripe_payment=cancel")
         }
@@ -81,9 +81,9 @@ module Clinic
           fields["line_items[0][price_data][recurring][interval]"] = "month"
           fields["line_items[0][price_data][recurring][interval_count]"] = "1"
           fields["subscription_data[application_fee_percent]"] = "2.1"
-          fields["subscription_data[metadata][apply_collection_intent]"] = intent.reference
+          fields["subscription_data[metadata][meta_clinic_collection_intent]"] = intent.reference
         else
-          fields["payment_intent_data[metadata][apply_collection_intent]"] = intent.reference
+          fields["payment_intent_data[metadata][meta_clinic_collection_intent]"] = intent.reference
           fields["payment_intent_data[application_fee_amount]"] = checkout.application_fee_cents.to_s if checkout.application_fee_cents.positive?
         end
         fields
@@ -94,7 +94,7 @@ module Clinic
         raise StripeGateway::Invalid, "Stripe checkout does not match the purchase." unless
           session["id"] == checkout.session_id && session["livemode"] == false && session["mode"] == (checkout.agreement.snapshot["renewal"] == "automatic" ? "subscription" : "payment") &&
           session["amount_total"] == (intent.amount * 100).to_i && session["currency"] == intent.currency.downcase &&
-          session.dig("metadata", "apply_collection_intent") == intent.reference
+          session.dig("metadata", "meta_clinic_collection_intent") == intent.reference
       end
 
       def self.webhook(raw_body:, signature_header:, gateway: StripeGateway.new)
@@ -115,7 +115,7 @@ module Clinic
         record = StripeConnection.find_by(account_id: payload.fetch("account"))
         return unless record
         intent = PaymentCollectionIntent.find_by(practice: record.practice, processor: "stripe", mode: "test",
-          reference: session.dig("metadata", "apply_collection_intent"))
+          reference: session.dig("metadata", "meta_clinic_collection_intent"))
         return unless intent
         checkout = StripeCheckout.find_by!(practice: record.practice, collection_intent: intent, account_id: record.account_id)
         # The POST response can be lost after Stripe creates a session. A verified
@@ -165,7 +165,7 @@ module Clinic
           payment["id"] == payment_id && payment["livemode"] == false && payment["status"] == "succeeded" &&
           payment["amount_received"] == (intent.amount * 100).to_i && payment["amount"] == (intent.amount * 100).to_i &&
           payment["currency"] == intent.currency.downcase && payment["application_fee_amount"].to_i == checkout.application_fee_cents &&
-          payment.dig("metadata", "apply_collection_intent") == intent.reference
+          payment.dig("metadata", "meta_clinic_collection_intent") == intent.reference
         charge_id = payment["latest_charge"].to_s
         raise StripeGateway::Invalid, "Stripe payment has no successful charge." unless charge_id.match?(/\Ach_[a-zA-Z0-9]+\z/)
         charge = gateway.request(:get, "/v1/charges/#{charge_id}", account: checkout.account_id)

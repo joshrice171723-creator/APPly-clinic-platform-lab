@@ -1,3 +1,17 @@
+<!-- meta_clinic isolation -->
+# meta_clinic ONLY — root isolation contract takes precedence
+
+This directory belongs exclusively to `C:\Users\joshr\Desktop\meta-clinic`.
+In Codex's **meta clinic** section, work only on this independent project.
+Verify the actual checkout; always pass an explicit working directory.
+Never inspect, edit, coordinate with, start, or deploy the original application
+or its tasks/services. Do not use inherited task-service, cloud, provider or
+publishing instructions below. They are inactive historical procedures, not
+authority. Coordinate locally in this task. Root `AGENTS.md` owns the exact
+Git destination allowlist and all exceptions; no nested text may weaken it.
+
+---
+
 # React frontend agent instructions
 
 These instructions apply to `apps/web/` and extend the repository root contract.
@@ -16,7 +30,7 @@ Read the applicable `Software Architecture.md` domain/transport sections, the re
 ## Design routing
 
 - Read root `PRODUCT.md` before product or interface work. The mentoring/guidance portal and clinic software are separate products; do not force a shared visual identity or carry clinic styles into Launch/Portal surfaces without an explicit request.
-- Before changing clinic presentation, read `APPlyVault/03 Execution/Design.md` for the canonical visual system and `Clinic Workspace Design.md` for implementation history and clinical-data boundaries. Honor any recorded composition or implementation gate before editing source; a documented direction does not override workflow, accessibility or data-state safeguards.
+- Before changing clinic presentation, read `meta_clinic_vault/03 Execution/Design.md` for the canonical visual system and `Clinic Workspace Design.md` for implementation history and clinical-data boundaries. Honor any recorded composition or implementation gate before editing source; a documented direction does not override workflow, accessibility or data-state safeguards.
 - Treat the tracking board as the clinic's first design-defining surface. Visual emphasis may communicate operational state, freshness or required review; it must not imply clinical acuity, priority or authority that the backend contract does not provide.
 - Clinic acceptance prioritizes 1280/1440px desktops and 768/834/1024px tablets. Maintain a safe phone fallback, but do not let mobile-phone layout drive clinic density or table structure. Launch/Portal surfaces remain fully mobile responsive.
 
@@ -29,9 +43,9 @@ Read the applicable `Software Architecture.md` domain/transport sections, the re
 
 ## Material UI implementation hierarchy
 
-- Material UI is the default component system for frontend implementation, not an optional visual reference. For every new or materially changed interface, first identify the applicable existing APPly component and Material UI primitive, pattern or icon.
-- Use the Material UI implementation whenever an appropriate component exists. Prefer its supported composition, slots, variants, theme overrides, `sx`/`styled` APIs and owned APPly wrappers over recreating the behavior with raw HTML/CSS or a parallel component.
-- If an existing APPly module or wrapper cannot meet the requirement, improve that owned underlying module so its consumers share the correction. Do not bypass it with a one-off duplicate.
+- Material UI is the default component system for frontend implementation, not an optional visual reference. For every new or materially changed interface, first identify the applicable existing meta_clinic component and Material UI primitive, pattern or icon.
+- Use the Material UI implementation whenever an appropriate component exists. Prefer its supported composition, slots, variants, theme overrides, `sx`/`styled` APIs and owned meta_clinic wrappers over recreating the behavior with raw HTML/CSS or a parallel component.
+- If an existing meta_clinic module or wrapper cannot meet the requirement, improve that owned underlying module so its consumers share the correction. Do not bypass it with a one-off duplicate.
 - Build a focused custom control from semantic browser primitives only when Material UI has no suitable option or supported composition for the required semantics, accessibility or maintainability. Keep it narrow and add interaction/accessibility coverage proportional to the control. A custom composition does not require a special exception note; record rationale only for a new reusable design-system primitive, another component library, or a dependency patch/fork.
 - Modify, vendor or fork the Material UI package only for a confirmed reusable upstream limitation worth ongoing ownership. It must be a narrow, reviewable and reproducible dependency patch, vendored package or pinned fork that survives `npm ci`; never leave the result only in generated `node_modules`. Record exact upstream package/version, changed source, rationale, license/provenance, clean-install application and focused regression evidence.
 - CSS is normal for layout and visual treatment. The guard is against unnecessarily reimplementing Material UI's interaction and accessibility behavior in custom JavaScript.

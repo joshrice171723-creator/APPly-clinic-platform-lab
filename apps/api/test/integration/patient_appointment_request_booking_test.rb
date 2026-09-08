@@ -7,7 +7,7 @@ class PatientAppointmentRequestBookingTest < ActionDispatch::IntegrationTest
     Rails.env, ENV["APP_DEVELOPMENT_LOGIN"] = "development", "1"
     @headers = { "Origin" => "http://localhost:3000", "REMOTE_ADDR" => "127.0.0.1" }
     organization = Organization.create!(name: "Appointment Request Review Organization")
-    @practice = Clinic::Practice.create!(name: "Appointment Request Review Practice", organization: organization)
+    @practice = create_operational_practice!(name: "Appointment Request Review Practice", organization: organization)
 
     @patient_password = Development::TestAccounts.send(:password_for, "patient")
     @patient_user = User.create!(
@@ -223,7 +223,7 @@ class PatientAppointmentRequestBookingTest < ActionDispatch::IntegrationTest
     allowed = create_request(key: "allowed-site-request", site: @site)
     create_request(key: "denied-site-request", site: @other_site)
 
-    other_practice = Clinic::Practice.create!(
+    other_practice = create_operational_practice!(
       name: "Foreign Appointment Review Practice",
       organization: @practice.organization
     )
@@ -314,7 +314,7 @@ class PatientAppointmentRequestBookingTest < ActionDispatch::IntegrationTest
 
     @identity.update!(status: :active, revoked_at: nil)
     request = create_request(key: "foreign-room-request", site: @site)
-    other_practice = Clinic::Practice.create!(name: "Foreign Booking IDs Practice", organization: @practice.organization)
+    other_practice = create_operational_practice!(name: "Foreign Booking IDs Practice", organization: @practice.organization)
     foreign_site = create_site(other_practice, "FOREIGN-BOOKING-SITE")
     foreign_room = other_practice.rooms.create!(site: foreign_site, code: "FOREIGN-ROOM")
     invalid_payload = approval_payload("foreign-room-review", request.starts_at, request.ends_at)

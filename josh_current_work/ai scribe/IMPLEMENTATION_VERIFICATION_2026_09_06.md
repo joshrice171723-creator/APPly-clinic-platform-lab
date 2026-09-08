@@ -16,7 +16,7 @@ Backend implementation commit: `8658f03`. The task-owned focused test database w
 
 ## Verification
 
-- Isolated database `apply_scribe_verify_20260906`: fresh migrations and focused Rails tests passed: **22 runs, 690 assertions**. Coverage includes patient name/reference search, identity/write permissions, context/revision locking, tenant boundaries, multi-document isolation, historical restore, recording idempotency/consent/scrubbing and route/schema boundaries.
+- Isolated database `meta_clinic_scribe_verify_20260906`: fresh migrations and focused Rails tests passed: **22 runs, 690 assertions**. Coverage includes patient name/reference search, identity/write permissions, context/revision locking, tenant boundaries, multi-document isolation, historical restore, recording idempotency/consent/scrubbing and route/schema boundaries.
 - Scoped Scribe frontend tests passed: **14 tests across three files**, including review acceptance, revision selection, recording navigation state and finish-return routing. Scoped Prettier and Ruby syntax/RuboCop checks passed. Zeitwerk passed. Vite production bundling passed.
 - `bin/verify-backend` passed concurrency, tenant isolation and restricted history checks. `bin/verify-postgres` passed fresh initialization, upgrade preservation, concurrency and backup/restore. Their generated scratch databases were removed by the helpers.
 - Live browser verified modal creation → close → patient preselection → persisted session; saved context and SOAP document creation through real local endpoints. Desktop 1440px and tablet 834px layouts were inspected; tablet showed no horizontal overflow. Portable visit notes retained unsaved typing while navigating to Settings; Finish saved the context, closed the dock and returned to the exact encounter's SOAP tab. Manual revision persistence was observed, with save-selection and accept-button corrections covered by focused regressions. No real microphone/audio or external provider was exercised.
@@ -24,8 +24,8 @@ Backend implementation commit: `8658f03`. The task-owned focused test database w
 
 ## Remaining limits
 
-- Provider/key choice is still pending. Cloud transcription jobs, AI instruction-bar proposals/apply/discard and actual provider failure handling are **not implemented or verified**. The UI truthfully reports transcription unavailable. The existing local documentation generator remains conservative and does not supply diagnoses or treatment plans. SOAP with labs is disabled pending an authorized lab-source contract.
+- Provider/key choice is still pending. Cloud transcription jobs, AI instruction-bar proposals/meta_clinic/discard and actual provider failure handling are **not implemented or verified**. The UI truthfully reports transcription unavailable. The existing local documentation generator remains conservative and does not supply diagnoses or treatment plans. SOAP with labs is disabled pending an authorized lab-source contract.
 - Full `npm run build` fails on pre-existing MUI v9 prop errors in `Reminders.tsx` and `LiveStaffMessagingWorkspace.tsx`. Full web tests: 192 passed, two unrelated failures in staff-messaging copy and tracking-board CSS scoping. Full formatting check reports 59 files; task-owned files pass after scoped formatting.
 - Brakeman reports five existing inventory/workforce warnings; no warning remains in the new patient search or Scribe paths.
 - Root `bin/verify-web` failed during process startup with its raw diagnostics suppressed; this HTTP harness is not claimed as passing. Browser evidence is a separate, limited local check.
-- This evidence is not clinical, security, regulatory, production or release acceptance. Shortcut stories remain the canonical acceptance and remaining-work records.
+- This evidence is not clinical, security, regulatory, production or release acceptance. current Codex task stories remain the canonical acceptance and remaining-work records.

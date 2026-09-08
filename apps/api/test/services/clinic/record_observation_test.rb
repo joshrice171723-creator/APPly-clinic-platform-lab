@@ -2,7 +2,7 @@ require "test_helper"
 
 class ClinicRecordObservationTest < ActiveSupport::TestCase
   setup do
-    @practice = Clinic::Practice.create!(name: "Synthetic Observation Seed Practice", timezone: "UTC")
+    @practice = create_operational_practice!(name: "Synthetic Observation Seed Practice", timezone: "UTC")
     @patient = @practice.patients.create!(display_name: "Synthetic Observation Seed Patient", reference: "OBS-SEED")
     @user = User.create!(email_address: "observation-seed@example.invalid", password: SecureRandom.hex(18))
     @membership = @practice.memberships.create!(user: @user)
@@ -132,7 +132,7 @@ class ClinicRecordObservationTest < ActiveSupport::TestCase
   end
 
   test "wrong patient, encounter and parent references cannot cross the practice binding" do
-    foreign_practice = Clinic::Practice.create!(name: "Synthetic Foreign Observation Practice", timezone: "UTC")
+    foreign_practice = create_operational_practice!(name: "Synthetic Foreign Observation Practice", timezone: "UTC")
     foreign_patient = foreign_practice.patients.create!(display_name: "Synthetic Foreign Patient", reference: "OBS-FOREIGN")
     foreign_encounter = foreign_practice.encounters.create!(patient: foreign_patient, started_at: Time.current, status: "open")
 

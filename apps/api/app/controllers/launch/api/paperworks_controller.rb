@@ -40,12 +40,12 @@ module Launch
       def receipt
         @document = assigned_document
         return render(json: { error: "Complete the demonstration before downloading its record." }, status: :conflict) unless @document.signed_at?
-        record = [ "APPly DEMONSTRATION ONLY — not a legal signature certificate or institutional acceptance",
+        record = [ "meta_clinic DEMONSTRATION ONLY — not a legal signature certificate or institutional acceptance",
           @document.title, "Document version: #{@document.document_version}", "Content digest: #{@document.content_digest}",
           "Signed by: #{@document.signature_name}", "Signed at (UTC): #{@document.signed_at.utc.iso8601(6)}",
           "Consent: #{@document.consent_version}", "Signature digest: #{@document.signature_digest}", "", @document.body ].join("\n")
         Clinic::AuditRecorder.record_platform(actor: current_user, action_code: "paperwork.receipt.download", outcome: :released)
-        send_data record, type: "text/plain; charset=utf-8", disposition: "attachment", filename: "apply-demo-#{@document.id}.txt"
+        send_data record, type: "text/plain; charset=utf-8", disposition: "attachment", filename: "meta_clinic-demo-#{@document.id}.txt"
       end
 
       private

@@ -9,7 +9,7 @@ require_relative "../../bin/lib/development_lifecycle"
 
 class DevelopmentLifecycleTest < Minitest::Test
   def setup
-    @temporary_directory = Dir.mktmpdir("apply-dev-lifecycle-")
+    @temporary_directory = Dir.mktmpdir("meta_clinic-dev-lifecycle-")
     @output = StringIO.new
     @error = StringIO.new
   end
@@ -45,7 +45,7 @@ class DevelopmentLifecycleTest < Minitest::Test
   end
 
   def test_local_boundary_rejects_shared_application_port
-    lifecycle = build_lifecycle("APPLY_WEB_PORT" => "3100", "APPLY_API_PORT" => "3100")
+    lifecycle = build_lifecycle("META_CLINIC_WEB_PORT" => "3100", "META_CLINIC_API_PORT" => "3100")
 
     assert_equal 1, lifecycle.run(["start", "--no-browser"])
     assert_includes @error.string, "must be different"
@@ -66,7 +66,7 @@ class DevelopmentLifecycleTest < Minitest::Test
     lifecycle = build_lifecycle
     stopped = false
     lifecycle.define_singleton_method(:require_runtime_versions!) do
-      raise Apply::DevelopmentLifecycle::Failure, "synthetic runtime failure"
+      raise MetaClinic::DevelopmentLifecycle::Failure, "synthetic runtime failure"
     end
     lifecycle.define_singleton_method(:stop_services) { |stop_database:| stopped = stop_database || true }
 
@@ -77,7 +77,7 @@ class DevelopmentLifecycleTest < Minitest::Test
 
   def test_failed_start_cleans_only_roles_started_by_that_attempt
     lifecycle = build_lifecycle
-    trace = Apply::TaskTrace.start(name: "Start cleanup", output_root: File.join(@temporary_directory, "traces"))
+    trace = MetaClinic::TaskTrace.start(name: "Start cleanup", output_root: File.join(@temporary_directory, "traces"))
     lifecycle.instance_variable_set(:@trace, trace)
     cleaned = nil
     lifecycle.define_singleton_method(:validate_local_boundary!) {}
@@ -88,11 +88,11 @@ class DevelopmentLifecycleTest < Minitest::Test
     lifecycle.define_singleton_method(:require_ports_available_or_owned!) {}
     lifecycle.define_singleton_method(:spawn_missing_services!) { |roles| roles << "api" }
     lifecycle.define_singleton_method(:require_database_ready!) do
-      raise Apply::DevelopmentLifecycle::Failure, "synthetic readiness failure"
+      raise MetaClinic::DevelopmentLifecycle::Failure, "synthetic readiness failure"
     end
     lifecycle.define_singleton_method(:cleanup_started_roles) { |roles| cleaned = roles.dup }
 
-    assert_raises(Apply::DevelopmentLifecycle::Failure) do
+    assert_raises(MetaClinic::DevelopmentLifecycle::Failure) do
       lifecycle.send(:start_services, {no_browser: true, no_docker_start: true})
     end
     assert_equal ["api"], cleaned
@@ -136,7 +136,7 @@ class DevelopmentLifecycleTest < Minitest::Test
     refute lifecycle.send(:web_lock_digest_matches?)
 
     digest = Digest::SHA256.file(File.join(@temporary_directory, "apps/web/package-lock.json")).hexdigest
-    File.write(File.join(@temporary_directory, "apps/web/node_modules/.apply-lock-digest"), "#{digest}\n")
+    File.write(File.join(@temporary_directory, "apps/web/node_modules/.meta_clinic-lock-digest"), "#{digest}\n")
     assert lifecycle.send(:web_lock_digest_matches?)
   end
 
@@ -178,7 +178,7 @@ class DevelopmentLifecycleTest < Minitest::Test
     lifecycle.define_singleton_method(:port_in_use?) { |_port| false }
     lifecycle.define_singleton_method(:process_alive?) { |_pid| true }
 
-    error = assert_raises(Apply::DevelopmentLifecycle::Failure) do
+    error = assert_raises(MetaClinic::DevelopmentLifecycle::Failure) do
       lifecycle.send(:require_stoppable_scope!)
     end
 
@@ -205,7 +205,7 @@ class DevelopmentLifecycleTest < Minitest::Test
     original_win_platform = Gem.method(:win_platform?)
     Gem.singleton_class.send(:define_method, :win_platform?) { true }
 
-    error = assert_raises(Apply::DevelopmentLifecycle::Failure) do
+    error = assert_raises(MetaClinic::DevelopmentLifecycle::Failure) do
       lifecycle.send(:process_alive?, 4242)
     end
     assert_includes error.message, "could not verify whether Windows PID 4242 is running"
@@ -240,11 +240,11 @@ class DevelopmentLifecycleTest < Minitest::Test
     git!("commit", "-m", "remote", chdir: other)
     git!("push", "origin", "main", chdir: other)
 
-    lifecycle = Apply::DevelopmentLifecycle.new(root: work, environment: ENV.to_h, output: @output, error: @error)
-    trace = Apply::TaskTrace.start(name: "Git divergence", output_root: File.join(@temporary_directory, "traces"))
+    lifecycle = MetaClinic::DevelopmentLifecycle.new(root: work, environment: ENV.to_h, output: @output, error: @error)
+    trace = MetaClinic::TaskTrace.start(name: "Git divergence", output_root: File.join(@temporary_directory, "traces"))
     lifecycle.instance_variable_set(:@trace, trace)
 
-    error = assert_raises(Apply::DevelopmentLifecycle::Failure) do
+    error = assert_raises(MetaClinic::DevelopmentLifecycle::Failure) do
       lifecycle.send(:synchronize_git!)
     end
     assert_includes error.message, "diverged"
@@ -254,7 +254,7 @@ class DevelopmentLifecycleTest < Minitest::Test
   private
 
   def build_lifecycle(environment = {})
-    Apply::DevelopmentLifecycle.new(
+    MetaClinic::DevelopmentLifecycle.new(
       root: @temporary_directory,
       environment: ENV.to_h.merge(environment),
       output: @output,
@@ -271,8 +271,8 @@ class DevelopmentLifecycleTest < Minitest::Test
   end
 
   def configure_git(directory)
-    git!("config", "user.name", "APPly Test", chdir: directory)
-    git!("config", "user.email", "apply-test@example.invalid", chdir: directory)
+    git!("config", "user.name", "meta_clinic Test", chdir: directory)
+    git!("config", "user.email", "meta_clinic-test@example.invalid", chdir: directory)
   end
 
   def git!(*arguments, chdir: nil)

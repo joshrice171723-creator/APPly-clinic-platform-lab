@@ -3,7 +3,7 @@ require "test_helper"
 class Clinic::Scribe::RecordingCaptureTest < ActiveSupport::TestCase
   setup do
     @actor = User.create!(email_address: "recording-#{SecureRandom.hex(5)}@example.invalid", password: "Recording-test-2026!")
-    @practice = Clinic::Practice.create!(name: "Recording Capture Clinic", timezone: "UTC")
+    @practice = create_operational_practice!(name: "Recording Capture Clinic", timezone: "UTC")
     @membership = @practice.memberships.create!(user: @actor)
     grant_permissions!(@membership, "scribe.read", "scribe.write")
     @site = @practice.sites.create!(code: "REC", name: "Recording site", status: "active")
@@ -71,7 +71,7 @@ class Clinic::Scribe::RecordingCaptureTest < ActiveSupport::TestCase
     end
     assert_equal "recording", recording.reload.status
 
-    foreign_practice = Clinic::Practice.create!(name: "Foreign Recording Clinic", timezone: "UTC")
+    foreign_practice = create_operational_practice!(name: "Foreign Recording Clinic", timezone: "UTC")
     foreign_actor = User.create!(email_address: "foreign-recording-#{SecureRandom.hex(5)}@example.invalid",
       password: "Recording-test-2026!")
     foreign_membership = foreign_practice.memberships.create!(user: foreign_actor)

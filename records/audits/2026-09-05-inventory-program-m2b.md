@@ -1,8 +1,8 @@
 # Inventory M2b: delivery reconciliation
 
 Date: 2026-09-05. Base: `f97a2a94669430be71775a6cf53cdfaf716e1b2d`.
-Branch: `codex/sc-253/inventory-program`, worktree `C:/Users/joshr/Desktop/Work/APPly-inventory-program`.
-Scope, review status and final commit: [sc-264](https://app.shortcut.com/apply-1/story/264).
+Branch: `codex/sc-253/inventory-program`, worktree `C:/Users/joshr/Desktop/meta-clinic-inventory-program`.
+Scope, review status and final commit: [sc-264](https://unconfigured.invalid/meta_clinic/local-task/story/264).
 
 This dated evidence record continues [M2a](2026-09-05-inventory-program-m2a.md) and the [ordered program audit](2026-09-05-inventory-program-audit.md). It is not a live task register. The [continuation checkpoint](2026-09-05-inventory-program-continuation.md) identifies the remaining broad verification gates and subsequent execution order.
 

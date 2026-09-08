@@ -7,7 +7,7 @@ class InventoryActivityTest < ActionDispatch::IntegrationTest
     @headers = { "Origin" => "http://localhost:3000", "REMOTE_ADDR" => "127.0.0.1" }
     password = SecureRandom.hex(24)
     @actor = User.create!(email_address: "activity-fixture@example.invalid", password: password)
-    @practice = Clinic::Practice.create!(name: "Activity query fixture")
+    @practice = create_operational_practice!(name: "Activity query fixture")
     @membership = @practice.memberships.create!(user: @actor)
     grant_permissions!(@membership, "inventory.read", "inventory.receive", "inventory.adjust")
     product = @practice.pharmacy_products.create!(name: "Activity fixture liquid", sku: "ACTIVITY", stock_unit: "mL", quantity_scale: 3, package_size: "1.25", unit_reference: "Fixture package")
@@ -76,7 +76,7 @@ class InventoryActivityTest < ActionDispatch::IntegrationTest
   end
 
   test "read scope ignores a supplied practice and rechecks permission" do
-    other = Clinic::Practice.create!(name: "Other activity fixture")
+    other = create_operational_practice!(name: "Other activity fixture")
     read_page(practice_id: other.id)
     assert_equal @practice.id, response.parsed_body.dig("data", "practice", "id")
     assert_equal 1, response.parsed_body.dig("data", "activity_page", "total_count")

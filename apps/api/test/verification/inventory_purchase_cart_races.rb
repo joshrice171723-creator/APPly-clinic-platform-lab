@@ -3,11 +3,13 @@ require "timeout"
 require "net/http"
 require "socket"
 require_relative "../support/authorization_helpers"
-raise "Inventory scratch database required" unless Rails.env.test? && ApplicationRecord.connection_db_config.database.start_with?("apply_inventory_program_")
+raise "Inventory scratch database required" unless Rails.env.test? && ApplicationRecord.connection_db_config.database.start_with?("meta_clinic_inventory_program_")
 
 password = SecureRandom.hex(24)
 actor = User.create!(email_address: "cart-race-#{SecureRandom.hex(6)}@example.invalid", password: password)
-practice = Clinic::Practice.create!(name: "Cart concurrency fixture")
+practice = Clinic::Practice.new(name: "Cart concurrency fixture")
+practice.initial_configuration_lifecycle_state = "finalized"
+practice.save!
 membership = Clinic::Membership.create!(practice: practice, user: actor)
 Object.new.extend(AuthorizationHelpers).grant_permissions!(membership, "inventory.read", "inventory.catalog", "procurement.create")
 site = practice.sites.create!(code: "CART", name: "Cart fixture facility", status: "active", address_line1: "100 Fixture Street", city: "Austin", state: "TX", postal_code: "78701", country: "US")

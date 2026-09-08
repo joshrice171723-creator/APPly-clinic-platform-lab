@@ -101,8 +101,10 @@ module Development
       return legacy if legacy
 
       accounts = preview_accounts
-      accounts.find { |account| account.fetch(:id) == profile && account[:email_address] == user.email_address } ||
-        accounts.find { |account| account[:email_address] == user.email_address } ||
+      accounts.find do |account|
+        account.fetch(:id) == profile && dynamic_preview_user(account)&.id == user.id
+      end ||
+        accounts.find { |account| dynamic_preview_user(account)&.id == user.id } ||
         PREVIEW_ACCOUNTS.find { |account| preview_user(account, authenticate: false)&.id == user.id }
     end
 
@@ -268,7 +270,7 @@ module Development
     def self.password_for(profile)
       # A per-installation opaque verifier proves fixture ownership without a published
       # password or a second credential store. These identities cannot use normal login.
-      Rails.application.key_generator.generate_key("apply/local-test-account/v1/#{profile}", 32).unpack1("H*")
+      Rails.application.key_generator.generate_key("meta_clinic/local-test-account/v1/#{profile}", 32).unpack1("H*")
     end
     private_class_method :password_for
   end

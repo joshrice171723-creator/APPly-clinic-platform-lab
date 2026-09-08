@@ -1,6 +1,8 @@
 module Clinic
   module Authorization
     class RoleGrantsController < Clinic::ApiController
+      allow_draft_setup_actions :create, :revoke
+
       before_action -> { require_capability("roles.manage") }
 
       def index

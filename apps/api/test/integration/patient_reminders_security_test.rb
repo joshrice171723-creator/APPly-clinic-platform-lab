@@ -11,8 +11,8 @@ class PatientRemindersSecurityTest < ActionDispatch::IntegrationTest
     organization = Organization.create!(name: "Synthetic Reminder Security Organization")
     @user = User.create!(email_address: "reminder-security@example.invalid", password: @password)
     @other_user = User.create!(email_address: "reminder-security-other@example.invalid", password: @other_password)
-    @practice = Clinic::Practice.create!(name: "Synthetic Reminder Security Practice", organization: organization)
-    @other_practice = Clinic::Practice.create!(name: "Synthetic Other Reminder Practice", organization: organization)
+    @practice = create_operational_practice!(name: "Synthetic Reminder Security Practice", organization: organization)
+    @other_practice = create_operational_practice!(name: "Synthetic Other Reminder Practice", organization: organization)
     @membership = @practice.memberships.create!(user: @user)
     other_membership = @other_practice.memberships.create!(user: @other_user)
     grant_permissions!(@membership, "reminders.read", "reminders.write")
@@ -89,7 +89,7 @@ class PatientRemindersSecurityTest < ActionDispatch::IntegrationTest
     )
     assert_not_equal content, stored
 
-    with_environment("APPLY_REMINDERS_SYNTHETIC_DELIVERY" => "1") do
+    with_environment("META_CLINIC_REMINDERS_SYNTHETIC_DELIVERY" => "1") do
       Clinic::Reminders::Dispatch.call(reminder: reminder, actor: @user)
     end
     get "/api/clinic/reminders", params: { history: "sent", q: "Avery" }, headers: @headers
@@ -122,7 +122,7 @@ class PatientRemindersSecurityTest < ActionDispatch::IntegrationTest
       content: "Synthetic appointment reminder."
     )
 
-    with_environment("APPLY_REMINDERS_SYNTHETIC_DELIVERY" => "1") do
+    with_environment("META_CLINIC_REMINDERS_SYNTHETIC_DELIVERY" => "1") do
       Clinic::Reminders::Dispatch.call(reminder: reminder, actor: @user)
     end
 

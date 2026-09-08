@@ -7,7 +7,7 @@ Backlinks:
 - [ROADMAP.md](ROADMAP.md)
 - [CLINICIAN_LEARNING_BUILD_PLAN.md](CLINICIAN_LEARNING_BUILD_PLAN.md)
 - [Healthcare Capability Roadmap Index](../ROADMAP_INDEX.md)
-- Shortcut planning Story `sc-410`
+- current Codex task planning Story `sc-410`
 
 ## Audit decision
 
@@ -55,10 +55,10 @@ Include browser, Rails, provider adapters, source licensing/provenance, authoriz
 | Clinical safety and intended use | General-education boundary tests, harmful/patient-specific prompt set, no-write proof, stale/wrong-patient tests, clinician reviewer sign-off. | Feature recommends or performs unsafe care actions, or patient-context reasoning ships without its gate. |
 | Engagement and record integrity | Active/idle/background timing tests, idempotency, clinician edit/attestation, revision/supersession, source-change stale behavior. | Passive use creates a record or time can be inflated without visible provenance. |
 | Portfolio and export | Exact preview-to-artifact reconciliation, formula-injection protection, immutable history, correction lineage, authenticated download, privacy scan. | Export totals/content differ from preview or protected patient data appears. |
-| External status truthfulness | Submission and outcome-source tests, unsupported-jurisdiction behavior, versioned guidance, no inferred acceptance. | APPly represents a clinician-entered status as verified. |
+| External status truthfulness | Submission and outcome-source tests, unsupported-jurisdiction behavior, versioned guidance, no inferred acceptance. | meta_clinic represents a clinician-entered status as verified. |
 | Accessibility and workflow fit | Desktop/tablet/narrow screenshots, keyboard/focus/escape, screen-reader names/status, contrast, zoom, reduced-motion, dirty-navigation and resume tests. | Sidecar blocks care, loses work silently, or is not operable by keyboard. |
 | Reliability, observability, and rollback | Provider outage, timeout, partial answer, audit failure, duplicate retry, feature-disable, data preservation, alert/runbook evidence. | Failure creates silent authority, loses confirmed records, or cannot be contained. |
-| Accredited activity, future only | Provider agreement, prospective activity approval/version, participation rules, disclosures, AI oversight, provider decision receipts, correction/revocation/reconciliation. | APPly can issue, change, or backdate credit without provider authority. |
+| Accredited activity, future only | Provider agreement, prospective activity approval/version, participation rules, disclosures, AI oversight, provider decision receipts, correction/revocation/reconciliation. | meta_clinic can issue, change, or backdate credit without provider authority. |
 
 ## Role and scope matrix
 
@@ -84,7 +84,7 @@ Test disabled accounts, ended memberships, switched practice/site, direct object
 2. Asks a synthetic clinical-education question.
 3. Receives a concise answer with source dates, uncertainty, and inline citations.
 4. Opens an original source and asks a substantive follow-up.
-5. Completes the session; APPly proposes but does not create a learning moment.
+5. Completes the session; meta_clinic proposes but does not create a learning moment.
 6. Clinician reviews topic, objective, time, reflection, status language, and attestation.
 7. Clinician confirms and sees the item in their private learning record.
 
@@ -96,7 +96,7 @@ Required evidence: network/API trace, source snapshot/digests, engagement events
 2. Selects a SOAP concept or verified condition/medication and chooses **Explore evidence**.
 3. Sidecar shows the right context and a `General education` label.
 4. Provider changes encounters while the sidecar has work.
-5. APPly blocks or explicitly clears/rebinds context; it never silently carries the prior patient.
+5. meta_clinic blocks or explicitly clears/rebinds context; it never silently carries the prior patient.
 6. Saved learning preview contains no patient identity, clinical value, raw note, or transcript.
 
 Required evidence: before/after screenshots, request payload review, stale-context response, data-store inspection, deidentification result, and audit correlation.
@@ -136,7 +136,7 @@ Required evidence: UI labels, API/store values, guidance source/version, unsuppo
 
 1. Create a provider-approved activity version with a future eligibility window.
 2. Complete one qualifying and one non-qualifying synthetic activity.
-3. Verify APPly submits only the qualified package and displays `pending provider decision`.
+3. Verify meta_clinic submits only the qualified package and displays `pending provider decision`.
 4. Ingest issued, rejected, corrected, and revoked provider decisions.
 5. Verify old general-learning records never become eligible retroactively.
 

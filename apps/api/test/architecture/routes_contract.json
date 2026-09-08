@@ -395,6 +395,21 @@
     "/api/clinic/pharmacy_batches/:id/movement(.:format)"
   ],
   [
+    "api_clinic_platform_configuration",
+    "GET",
+    "/api/clinic/platform_configuration(.:format)"
+  ],
+  [
+    "api_clinic_platform_configuration_finalize",
+    "POST",
+    "/api/clinic/platform_configuration/finalize(.:format)"
+  ],
+  [
+    "api_clinic_platform_configuration_preview",
+    "POST",
+    "/api/clinic/platform_configuration/preview(.:format)"
+  ],
+  [
     "api_clinic_reminder",
     "GET",
     "/api/clinic/reminders/:id(.:format)"
@@ -660,6 +675,26 @@
     "/api/employee_activation(.:format)"
   ],
   [
+    "api_implementation_practice",
+    "GET",
+    "/api/implementation/practices/:id(.:format)"
+  ],
+  [
+    "api_implementation_practice_site",
+    "PATCH",
+    "/api/implementation/practices/:practice_id/sites/:id(.:format)"
+  ],
+  [
+    "api_implementation_practice_sites",
+    "GET",
+    "/api/implementation/practices/:practice_id/sites(.:format)"
+  ],
+  [
+    "api_implementation_practices",
+    "GET",
+    "/api/implementation/practices(.:format)"
+  ],
+  [
     "api_inquiries",
     "GET",
     "/api/inquiries(.:format)"
@@ -868,6 +903,21 @@
     "complete_follow_up_api_clinic_patient_lab_report",
     "POST",
     "/api/clinic/patients/:patient_id/lab_reports/:id/versions/:version_id/follow_up/complete(.:format)"
+  ],
+  [
+    "configuration_api_implementation_practice",
+    "GET",
+    "/api/implementation/practices/:id/configuration(.:format)"
+  ],
+  [
+    "configuration_finalize_api_implementation_practice",
+    "POST",
+    "/api/implementation/practices/:id/configuration/finalize(.:format)"
+  ],
+  [
+    "configuration_preview_api_implementation_practice",
+    "POST",
+    "/api/implementation/practices/:id/configuration/preview(.:format)"
   ],
   [
     "consent_api_clinic_scribe_encounter",
@@ -1342,6 +1392,11 @@
   [
     null,
     "PATCH",
+    "/api/clinic/platform_configuration(.:format)"
+  ],
+  [
+    null,
+    "PATCH",
     "/api/clinic/staff-messaging/preferences(.:format)"
   ],
   [
@@ -1353,6 +1408,11 @@
     null,
     "PATCH",
     "/api/clinic/workforce/schedule-templates/:id(.:format)"
+  ],
+  [
+    null,
+    "PATCH",
+    "/api/implementation/practices/:id/configuration(.:format)"
   ],
   [
     null,
@@ -1708,6 +1768,16 @@
     null,
     "POST",
     "/api/clinic/workforce/schedule-drafts/:id/validate(.:format)"
+  ],
+  [
+    null,
+    "POST",
+    "/api/implementation/practices(.:format)"
+  ],
+  [
+    null,
+    "POST",
+    "/api/implementation/practices/:practice_id/sites(.:format)"
   ],
   [
     null,

@@ -660,7 +660,7 @@ export function BillingDashboard() {
                   )
                 : "—"
             }
-            detail="Payments less verified refunds; excludes Stripe and APPly fees"
+            detail="Payments less verified refunds; excludes Stripe and meta_clinic fees"
             tone="positive"
           />
           <Metric

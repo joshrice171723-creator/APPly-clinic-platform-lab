@@ -40,13 +40,13 @@ describe("clinic-local navigation", () => {
 
   it("intercepts only same-origin clinic destinations", () => {
     expect(
-      clinicTarget("/clinic/patients/7", "https://apply.test")?.pathname,
+      clinicTarget("/clinic/patients/7", "https://meta_clinic.test")?.pathname,
     ).toBe("/clinic/patients/7");
-    expect(clinicTarget("/portal", "https://apply.test")).toBeNull();
-    expect(clinicTarget("/clinician", "https://apply.test")).toBeNull();
-    expect(clinicTarget("http://[", "https://apply.test")).toBeNull();
+    expect(clinicTarget("/portal", "https://meta_clinic.test")).toBeNull();
+    expect(clinicTarget("/clinician", "https://meta_clinic.test")).toBeNull();
+    expect(clinicTarget("http://[", "https://meta_clinic.test")).toBeNull();
     expect(
-      clinicTarget("https://outside.test/clinic", "https://apply.test"),
+      clinicTarget("https://outside.test/clinic", "https://meta_clinic.test"),
     ).toBeNull();
   });
 

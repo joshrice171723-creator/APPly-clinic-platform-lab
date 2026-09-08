@@ -37,10 +37,14 @@ module Development
         user.lock!
         existing = Clinic::Membership.find_by(user: user)
         if existing
+          require_finalized_configuration!(existing.practice)
           normalize_managed_patients!(existing.practice)
           return grant_access!(existing, permissions)
         end
-        practice = Clinic::Practice.create!(name: "Test Clinic")
+        practice = Clinic::Practice.new(name: "Test Clinic")
+        practice.initial_configuration_lifecycle_state = "finalized"
+        practice.save!
+        require_finalized_configuration!(practice)
         membership = Clinic::Membership.create!(practice: practice, user: user)
         grant_access!(membership, permissions)
         MANAGED_PATIENTS.each do |fixture|
@@ -77,6 +81,13 @@ module Development
       membership
     end
     private_class_method :grant_access!
+
+    def self.require_finalized_configuration!(practice)
+      return if practice.active_configuration_version&.finalized?
+
+      raise "Synthetic test clinic setup must be finalized before operational fixtures are created."
+    end
+    private_class_method :require_finalized_configuration!
 
     def self.normalize_managed_patients!(practice)
       MANAGED_PATIENTS.each do |fixture|

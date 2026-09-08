@@ -9,6 +9,8 @@ module Clinic
     belongs_to :room, class_name: "Clinic::Room", optional: true
     belongs_to :booked_clinician, class_name: "Clinic::ClinicianProfile", optional: true
     belongs_to :visit_type, class_name: "Clinic::VisitType", optional: true
+    belongs_to :configuration_version, class_name: "Clinic::ConfigurationVersion",
+      foreign_key: :clinic_configuration_version_id, optional: true
     has_one :encounter, class_name: "Clinic::Encounter", dependent: :restrict_with_error
     has_many :previsit_notes, class_name: "Clinic::Care::PrevisitNote", dependent: :restrict_with_error
 
@@ -48,7 +50,8 @@ module Clinic
     end
 
     def related_records_belong_to_practice
-      { patient: patient, site: site, room: room, booked_clinician: booked_clinician, visit_type: visit_type }.each do |attribute, record|
+      { patient: patient, site: site, room: room, booked_clinician: booked_clinician,
+        visit_type: visit_type, configuration_version: configuration_version }.each do |attribute, record|
         errors.add(attribute, "must belong to this practice") if record && record.practice_id != practice_id
       end
       errors.add(:room, "must belong to the selected site") if room && site && room.site_id != site.id

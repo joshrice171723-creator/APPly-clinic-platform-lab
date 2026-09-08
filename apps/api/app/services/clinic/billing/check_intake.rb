@@ -2,7 +2,7 @@ module Clinic
   module Billing
     # Provider integration is deliberately unavailable until the product, privacy,
     # retention and access policies are approved. An eventual adapter must accept
-    # only this metadata contract and must never receive raw image bytes from APPly.
+    # only this metadata contract and must never receive raw image bytes from meta_clinic.
     module CheckOcrAdapter
       class NotAuthorized < StandardError; end
 

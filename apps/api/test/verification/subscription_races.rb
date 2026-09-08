@@ -1,6 +1,6 @@
-raise "Subscription scratch database required" unless Rails.env.test? && ApplicationRecord.connection_db_config.database.start_with?("apply_subscription_verify_")
+raise "Subscription scratch database required" unless Rails.env.test? && ApplicationRecord.connection_db_config.database.start_with?("meta_clinic_subscription_verify_")
 
-if ENV["APPLY_SUBSCRIPTION_RESTORE_CHECK"] == "1"
+if ENV["META_CLINIC_SUBSCRIPTION_RESTORE_CHECK"] == "1"
   agreement = Clinic::Care::SubscriptionAgreement.sole
   raise "Restored purchase is inconsistent" unless agreement.current_state == "refunded" && agreement.invoice.payment_allocations.count == 1 && Clinic::BillingReceipt.where(invoice: agreement.invoice).count == 2
   begin
@@ -28,7 +28,9 @@ def race
   threads.map(&:value)
 end
 
-practice = Clinic::Practice.create!(name: "Dev seed subscription race clinic")
+practice = Clinic::Practice.new(name: "Dev seed subscription race clinic")
+practice.initial_configuration_lifecycle_state = "finalized"
+practice.save!
 actor = User.create!(email_address: "subscription-race-staff@example.invalid", password: SecureRandom.hex(20))
 membership = practice.memberships.create!(user: actor)
 %w[subscription_catalog.write subscription_catalog.publish billing.payment_record].each do |action|

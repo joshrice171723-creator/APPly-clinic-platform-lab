@@ -7,7 +7,9 @@ module Clinic
             action: "appointments.book", legacy_action: "appointments.write", site: appointment.site)
         }
         authorize.call
-        raise ArgumentError, "Choose an end time after the start time and within 24 hours." unless ends_at > starts_at && ends_at - starts_at <= 24.hours
+        configuration = appointment.configuration_version || appointment.practice.active_configuration_version
+        policy = Platform::SchedulingPolicy.for(configuration)
+        policy.validate!(starts_at: starts_at, ends_at: ends_at, room: appointment.room)
 
         outcome = Clinic::Idempotency.execute(
           practice: appointment.practice, actor: actor, operation_code: "appointments.reschedule",
@@ -15,7 +17,10 @@ module Clinic
           authorization_action: "appointments.book", result_resource: ->(record) { record },
           resource_resolver: ->(practice:, receipt:) { practice.appointments.find_by(id: receipt.resource_id) },
           payload: { appointment_id: appointment.id, starts_at: starts_at.iso8601(6), ends_at: ends_at.iso8601(6),
-            expected_updated_at: expected_updated_at.iso8601(6) }
+            expected_updated_at: expected_updated_at.iso8601(6),
+            clinic_configuration_version_id: configuration.id,
+            scheduling_policy_key: policy.key,
+            scheduling_policy_version: policy.version }
         ) do
           appointment.with_lock do
             authorize.call

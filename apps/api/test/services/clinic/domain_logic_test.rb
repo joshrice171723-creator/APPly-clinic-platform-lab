@@ -4,7 +4,7 @@ require "digest"
 class ClinicDomainLogicTest < ActiveSupport::TestCase
   setup do
     @actor = User.create!(email_address: "domain-actor@example.invalid", password: SecureRandom.hex(20))
-    @practice = Clinic::Practice.create!(name: "Domain Logic Clinic", timezone: "UTC")
+    @practice = create_operational_practice!(name: "Domain Logic Clinic", timezone: "UTC")
     @membership = Clinic::Membership.create!(
       practice: @practice,
       user: @actor,
@@ -24,7 +24,7 @@ class ClinicDomainLogicTest < ActiveSupport::TestCase
     legacy_only = User.create!(email_address: "domain-legacy-only@example.invalid", password: SecureRandom.hex(20))
     Clinic::Membership.create!(practice: @practice, user: legacy_only, patients_access: true)
     assert_not Clinic::Authorization.allowed?(actor: legacy_only, practice: @practice, action: "patients.read")
-    other_practice = Clinic::Practice.create!(name: "Other Domain Clinic", timezone: "UTC")
+    other_practice = create_operational_practice!(name: "Other Domain Clinic", timezone: "UTC")
     assert_raises(Clinic::Authorization::Denied) do
       Clinic::Authorization.authorize!(actor: @actor, practice: other_practice, action: "patients.read")
     end

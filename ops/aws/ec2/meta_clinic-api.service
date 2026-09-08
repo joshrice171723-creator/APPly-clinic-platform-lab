@@ -1,0 +1,23 @@
+[Unit]
+Description=meta_clinic Rails API (isolated environment; clinic routes disabled)
+Requires=docker.service meta_clinic-postgres.service
+After=docker.service meta_clinic-postgres.service network-online.target
+Wants=network-online.target
+RequiresMountsFor=/srv/meta_clinic
+StartLimitIntervalSec=180
+StartLimitBurst=3
+
+[Service]
+Type=simple
+RuntimeDirectory=meta_clinic
+RuntimeDirectoryMode=0700
+ExecStartPre=-/usr/bin/docker rm -f meta_clinic-api
+ExecStart=/usr/local/sbin/meta_clinic-run api
+ExecStartPost=/usr/local/sbin/meta_clinic-run route api
+ExecStop=/usr/bin/docker stop --time 30 meta_clinic-api
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=60
+
+[Install]
+WantedBy=multi-user.target

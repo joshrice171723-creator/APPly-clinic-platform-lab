@@ -227,7 +227,7 @@ export function WorkforceSettingsPage({ siteId }: { siteId?: string } = {}) {
               {enumField("overtime_precedence", data.setting_contract.enum_values.overtime_precedence)}
               {enumField("approval_mode", data.setting_contract.enum_values.approval_mode)}
             </Stack>
-            <Alert severity="info">No statutory overtime, premium, break, or wage rate is supplied by APPly. Unconfigured thresholds remain explicit.</Alert>
+            <Alert severity="info">No statutory overtime, premium, break, or wage rate is supplied by meta_clinic. Unconfigured thresholds remain explicit.</Alert>
           </Stack>
 
           <Stack spacing={2}>

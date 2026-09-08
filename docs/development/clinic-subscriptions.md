@@ -1,6 +1,6 @@
 # Clinic subscription development workflow
 
-The implementation uses the existing Rails identity, clinic authorization, audit and billing ledger. [sc-246](https://app.shortcut.com/apply-1/story/246) owns implementation coordination. [Dated build evidence](../../records/clinic-subscriptions/2026-09-05-local-build.md) separates source, tests, browser results and approval gaps.
+The implementation uses the existing Rails identity, clinic authorization, audit and billing ledger. [sc-246](https://unconfigured.invalid/meta_clinic/local-task/story/246) owns implementation coordination. [Dated build evidence](../../records/clinic-subscriptions/2026-09-05-local-build.md) separates source, tests, browser results and approval gaps.
 
 ## Local walkthrough
 
@@ -22,7 +22,7 @@ For an existing cash/manual payment, use the patient ledger and record payment t
 
 ## Configuration and publication
 
-When multiple agents are running, give each agent a separate development database and test database. Docker isolates the PostgreSQL server from the host; separate database names isolate agent data inside that server. Set `APPLY_DEVELOPMENT_DATABASE` before starting the agent's Rails process and `APPLY_TEST_DATABASE` before its tests. Use distinct API/frontend ports through the existing `APPLY_API_PORT` and `APPLY_WEB_PORT` settings. A second source worktree alone does not change those database defaults. Clone dev seed data with a read-only `pg_dump` and restore into a newly created, explicitly named database; never reset the shared development database for a walkthrough. Preserve task-owned databases for review, or remove only their exact names after stopping their own processes.
+When multiple agents are running, give each agent a separate development database and test database. Docker isolates the PostgreSQL server from the host; separate database names isolate agent data inside that server. Set `META_CLINIC_DEVELOPMENT_DATABASE` before starting the agent's Rails process and `META_CLINIC_TEST_DATABASE` before its tests. Use distinct API/frontend ports through the existing `META_CLINIC_API_PORT` and `META_CLINIC_WEB_PORT` settings. A second source worktree alone does not change those database defaults. Clone dev seed data with a read-only `pg_dump` and restore into a newly created, explicitly named database; never reset the shared development database for a walkthrough. Preserve task-owned databases for review, or remove only their exact names after stopping their own processes.
 
 - Family, service, package and tier names are ordinary clinic-defined data. A package version snapshots all display names, services, prices and conditions.
 - Choose-one groups require exactly one selection. Choose-many groups share a minimum/maximum; included services are automatic, optional services may be omitted. The backend enforces the same rules at quote and checkout.
@@ -39,7 +39,7 @@ From `apps/api/`, using a prepared isolated test database:
 
 ```powershell
 $env:RAILS_ENV = 'test'
-$env:APPLY_TEST_DATABASE = 'apply_sc246_test'
+$env:META_CLINIC_TEST_DATABASE = 'meta_clinic_sc246_test'
 ruby bin/postgres exec bin/rails test test/services/clinic/subscription_workflow_test.rb test/integration/subscription_portal_test.rb test/services/development/subscription_patient_test.rb
 ruby bin/postgres exec bin/verify-subscriptions
 ```
@@ -54,4 +54,4 @@ From `apps/web/`, run `npx vitest run test/subscriptions.test.tsx` and `npm run 
 
 Fixed-term development purchases can still use the local `development_fixture` provider. [Stripe sandbox monthly memberships](stripe-memberships.md) add clinic Connect onboarding, hosted Checkout and verified recurring invoice reconciliation. Automatic plans require Stripe; they cannot be activated by fixture/manual payment. Stripe collection remains unavailable in production. A browser redirect is never payment evidence.
 
-Stripe recurring source implementation and its manual acceptance gate are tracked in [sc-294](https://app.shortcut.com/apply-1/story/294). Proration, taxation, service-consumption tracking and production release remain outside this implementation. Finance, privacy/security, clinical eligibility, support/retention ownership and production approvals are not established by this local walkthrough.
+Stripe recurring source implementation and its manual acceptance gate are tracked in [sc-294](https://unconfigured.invalid/meta_clinic/local-task/story/294). Proration, taxation, service-consumption tracking and production release remain outside this implementation. Finance, privacy/security, clinical eligibility, support/retention ownership and production approvals are not established by this local walkthrough.

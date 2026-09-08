@@ -7,7 +7,7 @@ class InventoryPurchaseCartTest < ActionDispatch::IntegrationTest
     @headers = { "Origin" => "http://localhost:3000", "REMOTE_ADDR" => "127.0.0.1" }
     @password = SecureRandom.hex(18)
     @user = User.create!(email_address: "cart-test@example.invalid", password: @password)
-    @practice = Clinic::Practice.create!(name: "Purchase cart fixture clinic")
+    @practice = create_operational_practice!(name: "Purchase cart fixture clinic")
     @membership = Clinic::Membership.create!(practice: @practice, user: @user)
     %w[inventory.read inventory.catalog procurement.create].each { |permission| grant_permissions!(@membership, permission) }
     post "/api/session", params: { email_address: @user.email_address, password: @password }, headers: csrf_headers, as: :json
@@ -46,7 +46,7 @@ class InventoryPurchaseCartTest < ActionDispatch::IntegrationTest
     add_item(@product_one, "2")
     cart = active_cart
     before = cart.attributes
-    foreign_practice = Clinic::Practice.create!(name: "Other fixture clinic")
+    foreign_practice = create_operational_practice!(name: "Other fixture clinic")
     foreign_site = foreign_practice.sites.create!(code: "OTHER", name: "Other facility", status: "active")
 
     post_item(@product_two, "1", destination_site_id: foreign_site.id)
@@ -216,7 +216,7 @@ class InventoryPurchaseCartTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     checkout(cart)
     assert_response :not_found
-    foreign = Clinic::Practice.create!(name: "Other cart fixture clinic")
+    foreign = create_operational_practice!(name: "Other cart fixture clinic")
     assert_raises(Clinic::Authorization::Denied) do
       Clinic::Inventory::PurchaseCartCheckout.call(practice: foreign, actor: other, cart_id: cart.id, request_key: SecureRandom.uuid)
     end

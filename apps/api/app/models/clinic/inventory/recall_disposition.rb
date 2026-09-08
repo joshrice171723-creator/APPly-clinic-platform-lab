@@ -18,7 +18,7 @@ module Clinic
           Clinic::Authorization.authorize!(actor: user, practice: practice, action: "recall.dispose")
           Clinic::Inventory::Access.retry_lock(practice.id, request_key)
           connection = ApplicationRecord.connection
-          connection.execute("SELECT set_config('apply.inventory_action', 'recall.dispose', true)")
+          connection.execute("SELECT set_config('meta_clinic.inventory_action', 'recall.dispose', true)")
           existing = find_by(practice_id: practice.id, request_key: request_key)
           if existing
             raise ArgumentError, "This disposition was already used for different data." unless existing.recall_id == recall.id && existing.batch_id == batch_id && existing.quantity == amount && existing.method == method && existing.evidence_reference == evidence_reference && existing.reason == reason && existing.actor_id == actor.id

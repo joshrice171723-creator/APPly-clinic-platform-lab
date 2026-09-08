@@ -8,7 +8,7 @@ namespace :dev do
     abort "Refusing destructive seed refresh without APP_DEV_SEED_REFRESH=1." unless ENV["APP_DEV_SEED_REFRESH"] == "1"
 
     connection = ApplicationRecord.connection
-    configured_database = ENV.fetch("APPLY_DEVELOPMENT_DATABASE", "apply_development")
+    configured_database = ENV.fetch("META_CLINIC_DEVELOPMENT_DATABASE", "meta_clinic_development")
     current_database = connection.select_value("SELECT current_database()")
     safe_database = current_database == configured_database &&
       current_database.end_with?("_development") &&

@@ -1,5 +1,7 @@
 module Clinic
   class FacilitiesController < ApiController
+    allow_draft_setup_actions :create, :update
+
     before_action -> { require_capability_with_legacy("facilities.read", "appointments.book", any_site: true) }, only: :index
     before_action -> { require_capability_with_legacy("facilities.write", "appointments.write") }, only: %i[create update]
 

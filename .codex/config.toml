@@ -1,3 +1,3 @@
-# Meta-clinic is independent from APPly's project integrations.
+# meta_clinic: local-only, independent project.
 # Do not configure upstream Shortcut, cloud, or provider connections here.
 # This file does not disable globally installed tools; AGENTS.md defines scope.

@@ -41,7 +41,7 @@ module Clinic
         body = JSON.generate(id: "fixture_#{Digest::SHA256.hexdigest("#{agreement.id}:#{key}")}", type: type,
           livemode: false, account: "development:#{agreement.practice_id}",
           data: { object: { id: "fixture_intent_#{intent.id}", amount: (intent.amount * 100).to_i,
-            currency: intent.currency.downcase, metadata: { apply_collection_intent: intent.reference } } })
+            currency: intent.currency.downcase, metadata: { meta_clinic_collection_intent: intent.reference } } })
         timestamp = Time.current.to_i
         signature = OpenSSL::HMAC.hexdigest("SHA256", secret, "#{timestamp}.#{body}")
         reconcile(agreement: agreement, actor: actor, raw_body: body, signature_header: "t=#{timestamp},v1=#{signature}", secret: secret,
@@ -60,7 +60,7 @@ module Clinic
           agreement.invoice.lock!
           agreement.lock!
           object = payload.fetch("data").fetch("object")
-          intent = PaymentCollectionIntent.where(practice: agreement.practice, invoice: agreement.invoice, processor: "development_fixture", mode: "test").lock.find_by!(reference: object.dig("metadata", "apply_collection_intent"))
+          intent = PaymentCollectionIntent.where(practice: agreement.practice, invoice: agreement.invoice, processor: "development_fixture", mode: "test").lock.find_by!(reference: object.dig("metadata", "meta_clinic_collection_intent"))
           raise ArgumentError, "Processor amount, currency or intent does not match." unless object["amount"].is_a?(Integer) && object["amount"] == (intent.amount * 100).to_i && object["currency"] == intent.currency.downcase && object["id"] == "fixture_intent_#{intent.id}"
           result = IngestProcessorEvent.call(practice: agreement.practice, raw_body: raw_body, signature_header: signature_header, secret: secret, processor: "development_fixture")
           event = result.event
@@ -97,7 +97,7 @@ module Clinic
       end
 
       def self.refund(agreement:, actor:, amount:, request_key:)
-        raise ArgumentError, "Stripe refunds must be reviewed in the clinic's Stripe sandbox Dashboard; APPly records confirmed provider refunds." if StripeCheckout.exists?(practice: agreement.practice, agreement: agreement)
+        raise ArgumentError, "Stripe refunds must be reviewed in the clinic's Stripe sandbox Dashboard; meta_clinic records confirmed provider refunds." if StripeCheckout.exists?(practice: agreement.practice, agreement: agreement)
         raise ArgumentError, "Fixture refunds are local development only." unless Rails.env.development? || Rails.env.test?
         Authorization.authorize_with_legacy!(practice: agreement.practice, actor: actor, action: "billing.payment_record", legacy_action: "billing.write")
         key = Care::SubscriptionDefinition.request_key(request_key)

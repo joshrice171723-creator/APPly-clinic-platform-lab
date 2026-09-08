@@ -8,7 +8,7 @@ class ClinicEncounterNotesIdempotencyTest < ActionDispatch::IntegrationTest
     @password = SecureRandom.hex(18)
     organization = Organization.create!(name: "Synthetic Note Idempotency Organization")
     @user = User.create!(email_address: "note-idempotency@example.invalid", password: @password)
-    @practice = Clinic::Practice.create!(name: "Synthetic Note Idempotency Practice", organization: organization)
+    @practice = create_operational_practice!(name: "Synthetic Note Idempotency Practice", organization: organization)
     @membership = @practice.memberships.create!(user: @user)
     @site = @practice.sites.create!(code: "NOTES")
     grant_permissions!(@membership, "notes.read", "notes.write", "notes.sign", scope_kind: "site", site: @site)
@@ -362,7 +362,7 @@ class ClinicEncounterNotesIdempotencyTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
     assert_empty other_encounter.notes
 
-    foreign_practice = Clinic::Practice.create!(name: "Synthetic Foreign Note Practice")
+    foreign_practice = create_operational_practice!(name: "Synthetic Foreign Note Practice")
     foreign_patient = foreign_practice.patients.create!(display_name: "SYN_Foreign, Note", reference: "SYN-FOREIGN-NOTE")
     foreign_site = foreign_practice.sites.create!(code: "FOREIGN")
     foreign_encounter = foreign_practice.encounters.create!(patient: foreign_patient, site: foreign_site,

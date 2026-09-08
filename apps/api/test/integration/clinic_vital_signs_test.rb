@@ -7,7 +7,7 @@ class ClinicVitalSignsTest < ActionDispatch::IntegrationTest
     @headers = { "Origin" => "http://localhost:3000", "REMOTE_ADDR" => "127.0.0.1" }
     @password = SecureRandom.hex(18)
     organization = Organization.create!(name: "Vital Signs Test Organization")
-    @practice = Clinic::Practice.create!(name: "Vital Signs Test Practice", organization: organization, timezone: "UTC")
+    @practice = create_operational_practice!(name: "Vital Signs Test Practice", organization: organization, timezone: "UTC")
     @user = User.create!(email_address: "vital-signs@example.invalid", password: @password)
     @membership = @practice.memberships.create!(user: @user)
     @site = @practice.sites.create!(code: "VITALS")
@@ -33,7 +33,7 @@ class ClinicVitalSignsTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     dictionary = response.parsed_body
-    assert_equal [ @encounter.id, "1", "urn:apply:vital-signs", true ],
+    assert_equal [ @encounter.id, "1", "urn:meta_clinic:vital-signs", true ],
       dictionary.values_at("encounter_id", "dictionary_version", "code_system", "can_write")
     assert_equal 7, dictionary.fetch("fields").length
     assert_equal %w[vital-systolic-bp vital-diastolic-bp],
@@ -63,7 +63,7 @@ class ClinicVitalSignsTest < ActionDispatch::IntegrationTest
     assert_not root.key?("display_label")
     assert_not pressure.key?("display_label")
     assert_equal 1, observations.map { |observation| observation.fetch("recorded_at") }.uniq.length
-    assert observations.all? { |observation| observation.fetch("code_system") == "urn:apply:vital-signs" }
+    assert observations.all? { |observation| observation.fetch("code_system") == "urn:meta_clinic:vital-signs" }
     assert observations.all? { |observation| observation.fetch("code_version") == "1" }
     assert_equal 7, @patient.observations.where(encounter: @encounter).count
     receipt = Clinic::OperationReceipt.find_by!(practice: @practice, request_key: "vitals-atomic")
@@ -106,7 +106,7 @@ class ClinicVitalSignsTest < ActionDispatch::IntegrationTest
       params: batch_params(request_key: "vitals-wrong-patient"), headers: csrf_headers, as: :json
     assert_response :not_found
 
-    foreign_practice = Clinic::Practice.create!(name: "Foreign Vital Signs Practice")
+    foreign_practice = create_operational_practice!(name: "Foreign Vital Signs Practice")
     foreign_patient = foreign_practice.patients.create!(display_name: "Morgan, Casey", reference: "VITALS-FOREIGN")
     foreign_encounter = foreign_practice.encounters.create!(patient: foreign_patient, started_at: Time.current, status: "open")
     post vital_signs_path(patient: foreign_patient, encounter: foreign_encounter),

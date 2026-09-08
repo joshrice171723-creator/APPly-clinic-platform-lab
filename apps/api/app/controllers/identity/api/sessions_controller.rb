@@ -31,7 +31,7 @@ module Identity
         return invalid_credentials unless user
 
         establish_session(user)
-        render json: { user: user.as_json(only: %i[id email_address admin]) }
+        render json: { user: session_user(user) }
       end
 
       def development
@@ -109,7 +109,8 @@ module Identity
           profile: session[:development_test_profile]) if demo
         user.as_json(only: %i[id email_address admin]).merge(
           development_demo: !!demo,
-          development_account_id: preview&.fetch(:id, nil)
+          development_account_id: preview&.fetch(:id, nil),
+          can_access_implementation: Clinic::Implementation::Authority.can_access?(actor: user)
         )
       end
 

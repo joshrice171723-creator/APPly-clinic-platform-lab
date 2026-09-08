@@ -6,7 +6,7 @@ source: founder-authorized project MCP configuration and read-only verification
 ---
 # MUI MCP and Vault authority reconciliation
 
-The project-scoped configuration now selects the official Material UI MCP alongside the existing Shortcut MCP. MUI MCP output is limited to upstream documentation and examples; local dependency ranges, installed source and types, APPly architecture, tests and executable behavior remain implementation truth. Shortcut remains the sole roadmap, Story-status and coordination plane.
+The project-scoped configuration now selects the official Material UI MCP alongside the existing current Codex task MCP. MUI MCP output is limited to upstream documentation and examples; local dependency ranges, installed source and types, meta_clinic architecture, tests and executable behavior remain implementation truth. current Codex task remains the sole roadmap, Story-status and coordination plane.
 
 Read-only verification resolved `@mui/mcp` 0.1.4 from the official MUI repository. The published server exposed `fetchDocs` and `generateReactCode`; the documented `useMuiDocs` tool was unavailable in the live package. `fetchDocs` successfully retrieved an official MUI page. Code generation was not used because its separate recipe credential was not configured or requested.
 

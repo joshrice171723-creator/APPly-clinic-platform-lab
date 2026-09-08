@@ -2,6 +2,11 @@ module Clinic
   class Practice < ApplicationRecord
     self.table_name = "clinic_practices"
     belongs_to :organization, optional: true
+    belongs_to :active_configuration_version, class_name: "Clinic::ConfigurationVersion", optional: true
+    has_one :implementation_target, class_name: "Clinic::ImplementationTarget", dependent: :restrict_with_error
+    has_many :implementation_site_operation_receipts,
+      class_name: "Clinic::ImplementationSiteOperationReceipt", dependent: :restrict_with_error
+    has_many :configuration_versions, class_name: "Clinic::ConfigurationVersion", dependent: :restrict_with_error
     has_many :memberships, class_name: "Clinic::Membership", dependent: :restrict_with_error
     has_many :patients, class_name: "Clinic::Care::Patient", dependent: :restrict_with_error
     has_many :patient_memberships, class_name: "Clinic::Care::PatientMembership", dependent: :restrict_with_error
@@ -52,10 +57,22 @@ module Clinic
     has_many :scribe_encounters, class_name: "Clinic::Scribe::Encounter", dependent: :restrict_with_error
     has_many :scribe_sources, class_name: "Clinic::Scribe::Source", dependent: :restrict_with_error
     has_many :scribe_drafts, class_name: "Clinic::Scribe::Draft", dependent: :restrict_with_error
-    after_create { inventory_profiles.create!(version: 1, reason: "New synthetic clinic inventory baseline") }
+    attr_accessor :initial_profile_key, :initial_configuration_lifecycle_state
+    after_create do
+      Clinic::Platform::BootstrapPractice.call(
+        practice: self,
+        profile_key: initial_profile_key.presence || "primary_care",
+        lifecycle_state: initial_configuration_lifecycle_state.presence || "draft"
+      )
+    end
 
     def inventory_date
       Current.business_time.in_time_zone(timezone).to_date
+    end
+
+    def operationally_ready?
+      active_configuration_version&.finalized? &&
+        !Clinic::ImplementationTarget.where(practice_id: id).exists?
     end
 
     validates :timezone, inclusion: { in: ActiveSupport::TimeZone::MAPPING.values + [ "UTC" ] }

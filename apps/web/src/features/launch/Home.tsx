@@ -33,7 +33,7 @@ export function Home() {
           aria-label="Overview of the clinic launch process"
         >
           <div className="panel-topline">
-            <span>THE APPly APPROACH</span>
+            <span>THE meta_clinic APPROACH</span>
             <span aria-hidden="true">+</span>
           </div>
           <h2>
@@ -89,7 +89,7 @@ export function Home() {
             </h2>
           </div>
           <p>
-            APPly is a done-for-you clinic-launch consultancy for nurse
+            meta_clinic is a done-for-you clinic-launch consultancy for nurse
             practitioners and physician assistants in Sherman and North Texas.
             We turn the moving parts into a coordinated plan—and help put that
             plan into motion.
@@ -273,22 +273,13 @@ export function Home() {
           <p>
             Co-founder Kevin Stacks, MD, brings firsthand experience setting up
             a cash-pay clinic in Texas. His documented launch process is the
-            starting point for the APPly packet and a more supported path for
+            starting point for the meta_clinic packet and a more supported path for
             the next provider.
           </p>
           <p className="experience-detail">
             That experience informs the work. Your clinic still gets its own
             plan, professional review, and implementation.
           </p>
-          <a
-            className="text-link"
-            href="https://stacksadultmedicine.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Meet the practice behind the experience ↗
-            <span className="sr-only"> (opens in a new tab)</span>
-          </a>
         </div>
       </section>
       <section className="faq-section wrap" id="questions">
@@ -302,7 +293,7 @@ export function Home() {
         </div>
         <div className="faq-list">
           <details>
-            <summary>Who is APPly for?</summary>
+            <summary>Who is meta_clinic for?</summary>
             <p>
               Our initial focus is nurse practitioners and physician assistants
               planning cash-pay primary care or concierge-adjacent clinics in
@@ -337,7 +328,7 @@ export function Home() {
               Do you provide legal advice or guarantee approval?
             </summary>
             <p>
-              APPly coordinates clinic-launch work; it is not a law firm. Legal
+              meta_clinic coordinates clinic-launch work; it is not a law firm. Legal
               advice comes from qualified counsel. Entity structure,
               professional arrangements, and local requirements need
               clinic-specific review. We do not guarantee approvals or opening

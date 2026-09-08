@@ -7,6 +7,6 @@ encryption = Rails.application.config.active_record.encryption
   encryption.public_send("#{name}=", if Rails.env.production?
     ENV.fetch(key)
   else
-    ENV[key] || Rails.application.key_generator.generate_key("apply-inquiries-#{name}", 32).unpack1("H*")
+    ENV[key] || Rails.application.key_generator.generate_key("meta_clinic-inquiries-#{name}", 32).unpack1("H*")
   end)
 end

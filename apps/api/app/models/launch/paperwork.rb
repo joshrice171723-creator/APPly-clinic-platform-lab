@@ -51,7 +51,7 @@ module Launch
       user.paperworks.create!(
         title: "Your portal walkthrough",
         document_version: "demo-v1", demo: true,
-        body: "DEMONSTRATION DOCUMENT — NOT REQUIRED CLINIC PAPERWORK\n\nThis sample lets you try the APPly review and signing workflow. It is not a contract, government application, clinical document, or legal agreement. Nothing is submitted to an institution.\n\n1. Read this sample document.\n2. Begin your review to change its status to Started.\n3. Use a fictional name and confirm your intent to sign. Regular accounts also confirm their password; the local development walkthrough does not require one.\n\nCompleting this sample demonstrates the interface only. APPly will separately assign the actual reviewed paperwork for your launch when it is ready."
+        body: "DEMONSTRATION DOCUMENT — NOT REQUIRED CLINIC PAPERWORK\n\nThis sample lets you try the meta_clinic review and signing workflow. It is not a contract, government application, clinical document, or legal agreement. Nothing is submitted to an institution.\n\n1. Read this sample document.\n2. Begin your review to change its status to Started.\n3. Use a fictional name and confirm your intent to sign. Regular accounts also confirm their password; the local development walkthrough does not require one.\n\nCompleting this sample demonstrates the interface only. meta_clinic will separately assign the actual reviewed paperwork for your launch when it is ready."
       )
     end
 

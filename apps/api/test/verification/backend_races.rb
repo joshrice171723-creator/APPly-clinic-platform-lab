@@ -1,5 +1,5 @@
 # Invoked only by bin/verify-backend on its own fresh database; not fixture tests.
-raise "Test scratch database required" unless Rails.env.test? && ApplicationRecord.connection_db_config.database.start_with?("apply_backend_verify_")
+raise "Test scratch database required" unless Rails.env.test? && ApplicationRecord.connection_db_config.database.start_with?("meta_clinic_backend_verify_")
 
 practice = Development::BackendSamples.call.first
 actor = practice.memberships.joins(:user).find_by!(users: { email_address: "synthetic-review-a-admin-2@example.invalid" }).user
@@ -136,10 +136,10 @@ puts "PASS: inventory wire, PO/receipt traceability, recall blocking/disposition
 
 # Exercise the actual grants file with a unique no-login role on this scratch DB.
 connection = ApplicationRecord.connection
-role = "apply_verify_role_#{SecureRandom.hex(6)}"
+role = "meta_clinic_verify_role_#{SecureRandom.hex(6)}"
 connection.execute("CREATE ROLE #{role} NOLOGIN")
 begin
-  sql = Rails.root.join("db/runtime_privileges.sql").read.gsub("DATABASE apply", "DATABASE #{ApplicationRecord.connection_db_config.database}").gsub("apply_runtime", role)
+  sql = Rails.root.join("db/runtime_privileges.sql").read.gsub("DATABASE meta_clinic", "DATABASE #{ApplicationRecord.connection_db_config.database}").gsub("meta_clinic_runtime", role)
   connection.execute(sql)
   connection.execute("SET ROLE #{role}")
   [ "UPDATE clinic_model_versions SET event = 'update'", "DELETE FROM clinic_audit_events", "TRUNCATE clinic_model_versions",

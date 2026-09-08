@@ -8,7 +8,7 @@ class PatientCareSummaryTest < ActionDispatch::IntegrationTest
     @password = SecureRandom.hex(18)
     @organization = Organization.create!(name: "Synthetic Care Summary Organization")
     @user = User.create!(email_address: "care-summary@example.invalid", password: @password)
-    @practice = Clinic::Practice.create!(name: "Synthetic Care Summary Practice", organization: @organization)
+    @practice = create_operational_practice!(name: "Synthetic Care Summary Practice", organization: @organization)
     @membership = @practice.memberships.create!(user: @user)
     grant_permissions!(@membership, "patients.read", "patients.write", "encounters.write")
     @patient = @practice.patients.create!(display_name: "Synthetic Care Patient", reference: "CARE-1")
@@ -140,7 +140,7 @@ class PatientCareSummaryTest < ActionDispatch::IntegrationTest
   test "foreign patients and wrong-patient encounters cannot be substituted" do
     foreign_organization = Organization.create!(name: "Foreign Synthetic Organization")
     foreign_user = User.create!(email_address: "foreign-care@example.invalid", password: @password)
-    foreign_practice = Clinic::Practice.create!(name: "Foreign Synthetic Practice", organization: foreign_organization)
+    foreign_practice = create_operational_practice!(name: "Foreign Synthetic Practice", organization: foreign_organization)
     foreign_membership = foreign_practice.memberships.create!(user: foreign_user)
     grant_permissions!(foreign_membership, "patients.read")
     foreign_patient = foreign_practice.patients.create!(display_name: "Foreign Synthetic Patient", reference: "FOREIGN")

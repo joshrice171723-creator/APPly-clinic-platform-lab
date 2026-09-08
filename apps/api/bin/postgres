@@ -3,10 +3,18 @@
 require "fileutils"
 require "rbconfig"
 require "securerandom"
+require "open3"
+require_relative "../config/meta_clinic_isolation"
 root = File.expand_path("..", __dir__)
 path = File.join(root, "tmp", "postgres-password")
-name = ENV.fetch("APPLY_POSTGRES_CONTAINER", "apply-postgres-development")
-abort "Invalid container name" unless name.match?(/\Aapply-[a-z0-9-]+\z/)
+name = ENV.fetch("META_CLINIC_POSTGRES_CONTAINER", "meta_clinic-postgres-development")
+abort "Invalid container name" unless name.match?(/\Ameta_clinic-[a-z0-9-]+\z/)
+
+def owned_resource!(kind, name)
+  label, status = Open3.capture2e("docker", kind, "inspect", "--format", '{{index .Labels "meta_clinic.owner"}}', name) if kind == "volume"
+  label, status = Open3.capture2e("docker", kind, "inspect", "--format", '{{index .Config.Labels "meta_clinic.owner"}}', name) if kind == "container"
+  abort "Refusing unowned PostgreSQL resource" unless status.success? && label.strip == "meta_clinic"
+end
 
 def command_available?(command)
   if Gem.win_platform?
@@ -20,21 +28,30 @@ end
 
 case ARGV.first
 when "start"
+  volume_exists = system("docker", "volume", "inspect", name, out: File::NULL, err: File::NULL)
+  abort "Existing meta_clinic storage requires its original local credential; refusing regeneration" if volume_exists && !File.file?(path)
+  if volume_exists
+    owned_resource!("volume", name)
+  else
+    system("docker", "volume", "create", "--label", "meta_clinic.owner=meta_clinic", name, exception: true, out: File::NULL)
+  end
   FileUtils.mkdir_p(File.dirname(path))
-  if !File.exist?(path) && system("docker", "volume", "inspect", name, out: File::NULL, err: File::NULL)
+  if !File.exist?(path) && system("docker", "container", "inspect", name, out: File::NULL, err: File::NULL)
     abort "Existing PostgreSQL storage has no local credential file. Recover that credential; do not reset or regenerate it."
   end
   File.write(path, SecureRandom.hex(32), mode: "wx", perm: 0o600) unless File.exist?(path)
   if system("docker", "container", "inspect", name, out: File::NULL, err: File::NULL)
+    owned_resource!("container", name)
     system("docker", "start", name, exception: true, out: File::NULL)
   else
-    system("docker", "run", "-d", "--name", name, "--restart", "unless-stopped",
-      "--publish", "127.0.0.1:#{ENV.fetch('PGPORT', '54329')}:5432", "--mount", "type=volume,src=#{name},dst=/var/lib/postgresql",
+    system("docker", "run", "-d", "--name", name, "--label", "meta_clinic.owner=meta_clinic", "--restart", "unless-stopped",
+      "--publish", "127.0.0.1:54339:5432", "--mount", "type=volume,src=#{name},dst=/var/lib/postgresql",
       "--mount", "type=bind,src=#{path},dst=/run/postgres-password,readonly", "-e", "POSTGRES_PASSWORD_FILE=/run/postgres-password",
-      "-e", "POSTGRES_DB=apply_development", "postgres:18.6", exception: true, out: File::NULL)
+      "-e", "POSTGRES_USER=meta_clinic_owner", "-e", "POSTGRES_DB=meta_clinic_development", "postgres:18.6", exception: true, out: File::NULL)
   end
   puts "Local PostgreSQL started; use bin/postgres exec COMMAND. The named volume is persistent."
 when "exec"
+  owned_resource!("container", name)
   abort "Start PostgreSQL first" unless File.file?(path)
   abort "Supply a command" unless ARGV.length > 1
   command = ARGV.drop(1)
@@ -56,11 +73,12 @@ when "exec"
     end
     command = [ interpreter, script, *command.drop(1) ] if interpreter
   end
+  MetaClinicIsolation.validate!(ENV.to_h.merge(inline_environment))
   database_clients = %w[createdb dropdb psql pg_dump pg_restore pg_isready]
-  client_wrapper = ENV["APPLY_POSTGRES_CLIENT_WRAPPER"] == "1"
+  client_wrapper = ENV["META_CLINIC_POSTGRES_CLIENT_WRAPPER"] == "1"
   if database_clients.include?(command.first) && (client_wrapper || !command_available?(command.first))
     docker_args = [ "exec", "-i" ]
-    docker_args.push("-e", "PGUSER=postgres")
+    docker_args.push("-e", "PGUSER=meta_clinic_owner")
     %w[PGDATABASE PGOPTIONS].each do |key|
       docker_args.push("-e", "#{key}=#{ENV[key]}") if ENV[key]
     end
@@ -69,13 +87,14 @@ when "exec"
   end
   environment = {
     "PGHOST" => "127.0.0.1",
-    "PGPORT" => ENV.fetch("PGPORT", "54329"),
-    "PGUSER" => "postgres",
+    "PGPORT" => "54339",
+    "PGUSER" => "meta_clinic_owner",
     "PGPASSWORD" => File.read(path),
     "PATH" => [ File.join(root, "bin"), ENV["PATH"] ].compact.join(File::PATH_SEPARATOR)
   }.merge(inline_environment)
   exec(environment, *command)
 when "stop"
+  owned_resource!("container", name)
   system("docker", "stop", name, exception: true, out: File::NULL)
 else
   abort "Usage: bin/postgres start | exec COMMAND... | stop (never deletes data)"

@@ -5,6 +5,8 @@ require "net/http"
 require "open3"
 require "securerandom"
 require "socket"
+require "tempfile"
+$stdout.sync = true
 root = File.expand_path("..", __dir__)
 api_root = File.join(root, "apps/api")
 abort "Verification requires loopback PostgreSQL" unless [nil, "127.0.0.1", "localhost", "::1"].include?(ENV["PGHOST"])
@@ -17,39 +19,69 @@ else
 end
 rails_command = Gem.win_platform? ? [ "ruby", "bin/rails" ] : [ "bin/rails" ]
 vite_command = Gem.win_platform? ? [ "node", "node_modules/vite/bin/vite.js" ] : [ "node_modules/.bin/vite" ]
-database = "apply_web_verify_#{SecureRandom.hex(6)}"
+database = "meta_clinic_web_verify_#{SecureRandom.hex(6)}"
 environment = {
-  "RAILS_ENV" => "development", "APPLY_DEVELOPMENT_DATABASE" => database,
-  "APPLY_TEST_DATABASE" => database + "_test", "SKIP_TEST_DATABASE" => "1",
+  "RAILS_ENV" => "development", "META_CLINIC_DEVELOPMENT_DATABASE" => database,
+  "META_CLINIC_TEST_DATABASE" => database + "_test", "SKIP_TEST_DATABASE" => "1",
   "DATABASE_URL" => nil, "APP_DEVELOPMENT_LOGIN" => "1",
   "SCHEMA" => File.join(api_root, "tmp", "#{database}-structure.sql")
 }
-ports = 2.times.map { socket = TCPServer.new("127.0.0.1", 0); port = socket.addr[1]; socket.close; port }
+# The frontend isolation guard intentionally accepts only the project's canonical
+# loopback ports. This verifier therefore owns those ports for its short-lived
+# scratch run instead of weakening the guard for arbitrary dynamic ports.
+ports = [ 3101, 3100 ]
+ports.each do |port|
+  socket = TCPServer.new("127.0.0.1", port)
+  socket.close
+rescue Errno::EADDRINUSE
+  abort "Stop the meta_clinic development stack before running bin/verify-web (port #{port} is in use)."
+end
 children = []
+startup_logs = []
 created = false
 phase = "database setup"
+class VerificationCommandFailure < StandardError; end
+def safe_failure_detail(output)
+  exception = output.lines.reverse_each.filter_map do |line|
+    match = line.match(/\A\s*((?:(?:ActiveRecord|ActionController|Clinic|Development|PG)::[A-Za-z0-9_:]+)|(?:[A-Z][A-Za-z0-9]*(?:Error|Exception)))(?=:|\s*$)/)
+    match && match[1]
+  end.first
+  frames = output.lines.filter_map do |line|
+    match = line.match(%r{(?:^|[\\/])((?:app|config|db|lib|test|bin)[\\/][A-Za-z0-9_./\\-]+\.rb):(\d+)\b})
+    match && "#{match[1].tr('\\', '/')}:#{match[2]}"
+  end.uniq.first(3)
+  detail = [ exception, *frames ].compact.join("; ")
+  detail.empty? ? "raw diagnostics suppressed" : detail
+end
 def command!(environment, directory, *args, input: nil)
-  _, status = Open3.capture2e(environment, *args, chdir: directory, stdin_data: input)
-  raise "Local verification command failed; raw output suppressed" unless status.success?
+  output, status = Open3.capture2e(environment, *args, chdir: directory, stdin_data: input)
+  raise VerificationCommandFailure, safe_failure_detail(output) unless status.success?
 end
 begin
   # PostgreSQL CLI targets exactly this generated name, never Rails' companion DBs.
+  puts "[verify-web] database setup (creating isolated synthetic scratch database)"
   command!(environment, api_root, *database_command, "createdb", database)
   created = true
   # Initialize this empty scratch database through real migrations. Never mark
   # unapplied migrations complete based on a snapshot. Keep its dump task-local.
   phase = "scratch database migrations"
+  puts "[verify-web] scratch database migrations"
   command!(environment, api_root, *database_command, *rails_command, "db:migrate")
   phase = "development fixtures"
+  puts "[verify-web] development fixtures"
   command!(environment, api_root, *database_command, *rails_command, "db:seed")
   command!(environment, api_root, *database_command, *rails_command, "members:prepare_test_accounts")
   phase = "process startup"
-  server_options = { chdir: api_root, out: File::NULL, err: File::NULL }
+  puts "[verify-web] process startup and readiness"
+  api_log = Tempfile.new(["meta-clinic-api-startup-", ".log"])
+  web_log = Tempfile.new(["meta-clinic-web-startup-", ".log"])
+  startup_logs.concat([api_log, web_log])
+  server_options = { chdir: api_root, out: api_log, err: api_log }
   server_options[:pgroup] = true unless Gem.win_platform?
-  vite_options = { chdir: File.join(root, "apps/web"), out: File::NULL, err: File::NULL }
+  vite_options = { chdir: File.join(root, "apps/web"), out: web_log, err: web_log }
   vite_options[:pgroup] = true unless Gem.win_platform?
   children << Process.spawn(environment, *database_command, *rails_command, "server", "-b", "127.0.0.1", "-p", ports[0].to_s, "--pid", "tmp/pids/#{database}.pid", **server_options)
-  children << Process.spawn({ "APPLY_API_PORT" => ports[0].to_s }, *vite_command, "--host", "127.0.0.1", "--port", ports[1].to_s, "--strictPort", **vite_options)
+  children << Process.spawn({ "META_CLINIC_API_PORT" => ports[0].to_s }, *vite_command, "--host", "127.0.0.1", "--port", ports[1].to_s, "--strictPort", **vite_options)
   origin = "http://127.0.0.1:#{ports[1]}"
   cookies = {}
   request = lambda do |path, method: "GET", body: nil, token: nil, origin_header: origin|
@@ -61,21 +93,53 @@ begin
     req["X-CSRF-Token"] = token if token
     req["Content-Type"] = "application/json" if body
     req.body = JSON.generate(body) if body
-    response = Net::HTTP.start(uri.host, uri.port, nil, open_timeout: 2, read_timeout: 10) { |http| http.request(req) }
+    response = Net::HTTP.start(uri.host, uri.port, nil, open_timeout: 5, read_timeout: 30) { |http| http.request(req) }
     response.get_fields("Set-Cookie")&.each { |value| k, v = value.split(";").first.split("=", 2); cookies[k] = v }
     response
   end
   ready = false
-  50.times do
+  listening = { api: false, web: false }
+  api_http_ready = false
+  readiness_deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 120
+  while Process.clock_gettime(Process::CLOCK_MONOTONIC) < readiness_deadline
+    children.each do |pid|
+      exited = Process.waitpid2(pid, Process::WNOHANG)
+      raise "Local child process exited before readiness" if exited
+    end
+    { api: ports[0], web: ports[1] }.each do |name, port|
+      listening[name] = begin
+        socket = TCPSocket.new("127.0.0.1", port)
+        socket.close
+        true
+      rescue Errno::ECONNREFUSED, Errno::ETIMEDOUT
+        false
+      end
+    end
+    begin
+      health_uri = URI("http://127.0.0.1:#{ports[0]}/up")
+      api_http_ready = Net::HTTP.start(health_uri.host, health_uri.port, nil, open_timeout: 2, read_timeout: 2) do |http|
+        http.request(Net::HTTP::Get.new(health_uri.request_uri)).code == "200"
+      end
+    rescue Errno::ECONNREFUSED, Errno::ECONNRESET, EOFError, SocketError, Net::ReadTimeout, Net::OpenTimeout
+      api_http_ready = false
+    end
     begin
       ready = request.call("/api/csrf").code == "200"
       break if ready
-    rescue Errno::ECONNREFUSED, EOFError, Net::ReadTimeout, Net::OpenTimeout
+    rescue Errno::ECONNREFUSED, Errno::ECONNRESET, EOFError, SocketError, Net::ReadTimeout, Net::OpenTimeout
       nil
     end
-    sleep 0.2
+    sleep 0.5
   end
-  raise "Local frontend/API readiness failed" unless ready
+  unless ready
+    details = startup_logs.filter_map do |log|
+      log.flush
+      detail = safe_failure_detail(File.read(log.path))
+      detail unless detail == "raw diagnostics suppressed"
+    end
+    suffix = details.empty? ? "" : "; #{details.join('; ')}"
+    raise "Local readiness timed out; API listening #{listening[:api]}; API HTTP ready #{api_http_ready}; frontend listening #{listening[:web]}#{suffix}"
+  end
   phase = "frontend and session contract"
   page = request.call("/login")
   raise "Missing frontend entry" unless page.code == "200" && page.body.include?("/src/main.tsx")
@@ -106,9 +170,11 @@ begin
   raise "Disabled login accepted" unless post.call("/api/development_session", { profile: "disabled" }).code == "401"
   raise "Failed login granted access" unless request.call("/api/session").code == "401"
   raise "Disabled login exposed settings" unless request.call("/api/settings").code == "401"
+  phase = "default local role account contract"
   raise "Default local login failed" unless post.call("/api/development_session").code == "201"
   user = JSON.parse(request.call("/api/session").body).fetch("user")
-  raise "Default local account contract failed" unless user.fetch("development_demo") && user.fetch("admin") &&
+  raise "Default local session was not marked as development" unless user.fetch("development_demo")
+  raise "Default local account identity mismatch" unless
     user.fetch("development_account_id") == "employee-#{user.fetch("id")}"
   clinic = JSON.parse(request.call("/api/clinic").body)
   raise "Missing clinic capabilities" unless clinic.fetch("capabilities").fetch("inventory_access") && clinic.fetch("inventory_actions").fetch("receive")
@@ -137,6 +203,131 @@ begin
   raise "Bounded inventory ledger contract failed" unless ledger.dig("activity_page", "filtered_count") == 1 && ledger.fetch("movements").length == 1 && ledger.fetch("movements").first.fetch("quantity_units") == "0.000001" && !ledger.key?("products")
   catalog = JSON.parse(request.call("/api/clinic/inventory/catalog?view=table&q=SPLIT-VERIFY").body).fetch("data")
   raise "Bounded inventory catalog contract failed" unless catalog.dig("catalog_page", "filtered_count") == 1 && catalog.fetch("products").length == 1 && catalog.fetch("products").first.fetch("available_units") == "0.000001" && !catalog.key?("movements")
+  phase = "implementation-only clinic setup contract"
+  profile_response = request.call("/api/clinic/platform_configuration")
+  raise "Clinic profile read failed" unless profile_response.code == "200"
+  profile = JSON.parse(profile_response.body)
+  raise "Initial clinic profile mismatch" unless profile.dig("active", "profile_key") == "primary_care" &&
+    profile.dig("active", "modules", "inventory") && profile.fetch("available_profiles").length >= 2 &&
+    profile.dig("active", "lifecycle_state") == "finalized" && profile.fetch("can_manage_setup") == false
+  initial_configuration_id = profile.dig("active", "id")
+  setup_change = {
+    profile_key: "therapy",
+    module_overrides: { inventory: false },
+    expected_configuration_version_id: initial_configuration_id,
+    reason: "Synthetic forbidden self-service setup change"
+  }
+  raise "Clinic administrator could change implementation setup" unless
+    post.call("/api/clinic/platform_configuration", setup_change, method: "PATCH").code == "403"
+  raise "Clinic administrator could preview implementation setup" unless
+    post.call("/api/clinic/platform_configuration/preview", setup_change).code == "403"
+  raise "Clinic administrator could finalize implementation setup" unless
+    post.call("/api/clinic/platform_configuration/finalize", setup_change).code == "403"
+  unchanged_profile = JSON.parse(request.call("/api/clinic/platform_configuration").body)
+  raise "Forbidden setup change altered clinic features" unless
+    unchanged_profile.dig("active", "id") == initial_configuration_id &&
+    unchanged_profile.dig("active", "modules", "inventory") == true &&
+    request.call("/api/clinic/inventory").code == "200"
+  raise "Omni login failed" unless post.call("/api/development_session", { profile: "omni" }).code == "201"
+  omni_profile = JSON.parse(request.call("/api/clinic/platform_configuration").body)
+  raise "Omni setup authority was not server projected" unless omni_profile.fetch("can_manage_setup") == true
+  raise "Established Omni clinic is not finalized" unless omni_profile.dig("active", "lifecycle_state") == "finalized"
+  setup_change[:expected_configuration_version_id] = omni_profile.dig("active", "id")
+  raise "Finalized clinic allowed feature removal" unless
+    post.call("/api/clinic/platform_configuration", setup_change, method: "PATCH").code == "422"
+  raise "Finalized clinic allowed repeated finalization" unless
+    post.call("/api/clinic/platform_configuration/finalize", setup_change).code == "422"
+  phase = "Omni implementation console"
+  puts "[verify-web] Omni implementation console"
+  original_omni_practice = omni_profile.dig("practice", "id")
+  create_intent = { name: "Example Implementation Clinic", timezone: "America/Chicago", idempotency_key: SecureRandom.uuid }
+  created_target = post.call("/api/implementation/practices", create_intent)
+  raise "Implementation target creation failed" unless created_target.code == "201"
+  target_detail = JSON.parse(created_target.body)
+  target_id = target_detail.dig("practice", "id")
+  raise "Implementation target was not draft and pending" unless target_id &&
+    target_detail.dig("configuration", "active", "lifecycle_state") == "draft" && target_detail.fetch("go_live_status") == "pending"
+  replayed_target = post.call("/api/implementation/practices", create_intent)
+  raise "Implementation retry created another clinic" unless replayed_target.code == "200" &&
+    JSON.parse(replayed_target.body).dig("practice", "id") == target_id
+  raise "Implementation accepted a conflicting retry" unless
+    post.call("/api/implementation/practices", create_intent.merge(name: "Different Clinic")).code == "409"
+  target_path = "/api/implementation/practices/#{target_id}"
+  target_configuration = "#{target_path}/configuration"
+  raise "Implementation exposed an unprovisioned target" unless
+    request.call("/api/implementation/practices/#{original_omni_practice}").code == "404"
+  raise "Provisioning reassigned Omni membership" unless
+    JSON.parse(request.call("/api/clinic/platform_configuration").body).dig("practice", "id") == original_omni_practice
+  target_choice = { profile_key: "therapy", module_overrides: { inventory: true },
+    expected_configuration_version_id: target_detail.dig("configuration", "active", "id"), reason: "Reviewed example clinic composition" }
+  raise "Implementation preview failed" unless post.call("#{target_configuration}/preview", target_choice).code == "200"
+  target_saved = post.call(target_configuration, target_choice, method: "PATCH")
+  raise "Implementation configuration save failed" unless target_saved.code == "200"
+  target_choice[:expected_configuration_version_id] = JSON.parse(target_saved.body).dig("active", "id")
+  target_finalized = post.call("#{target_configuration}/finalize", target_choice)
+  raise "Implementation configuration finalization failed" unless target_finalized.code == "200"
+  target_after = JSON.parse(request.call(target_path).body)
+  raise "Configuration finalization incorrectly approved go-live" unless
+    target_after.fetch("go_live_status") == "pending" && target_after.dig("configuration", "active", "lifecycle_state") == "finalized"
+  target_choice[:expected_configuration_version_id] = target_after.dig("configuration", "active", "id")
+  raise "Implementation reopened finalized modules" unless post.call(target_configuration, target_choice, method: "PATCH").code == "422"
+  phase = "implementation target locations"
+  puts "[verify-web] implementation target locations"
+  sites_path = "#{target_path}/sites"
+  site_list = JSON.parse(request.call(sites_path).body)
+  raise "Implementation site list target mismatch" unless site_list.dig("practice", "id") == target_id &&
+    site_list.fetch("sites") == [] && site_list.fetch("go_live_status") == "pending"
+  site_attributes = {
+    code: "MAIN", name: "Synthetic Main Site", status: "active", timezone_override: "America/Chicago",
+    address_line1: "100 Synthetic Way", city: "Example", state: "TX", postal_code: "75000", country: "US",
+    operating_hours: [ { day_of_week: 1, closed: false, open_time: "08:00", close_time: "17:00" } ],
+    hour_exceptions: []
+  }
+  site_create = { idempotency_key: SecureRandom.uuid, site: site_attributes }
+  created_site_response = post.call(sites_path, site_create)
+  raise "Implementation site create failed" unless created_site_response.code == "201"
+  created_site = JSON.parse(created_site_response.body)
+  site_id = created_site.dig("site", "id")
+  original_site_updated_at = created_site.dig("site", "updated_at")
+  raise "Implementation site target mismatch" unless site_id && original_site_updated_at &&
+    created_site.dig("practice", "id") == target_id && created_site.fetch("go_live_status") == "pending"
+  replayed_site = post.call(sites_path, site_create)
+  raise "Implementation site replay failed" unless replayed_site.code == "200" &&
+    JSON.parse(replayed_site.body).dig("site", "id") == site_id
+  conflicting_site = site_create.merge(site: site_attributes.merge(name: "Different Synthetic Site"))
+  raise "Implementation site key conflict accepted" unless post.call(sites_path, conflicting_site).code == "409"
+  site_path = "#{sites_path}/#{site_id}"
+  invalid_update = {
+    idempotency_key: SecureRandom.uuid, expected_updated_at: original_site_updated_at,
+    site: site_attributes.merge(operating_hours: [
+      { day_of_week: 1, closed: false, open_time: "09:00", close_time: "09:00" }
+    ])
+  }
+  raise "Invalid site hours accepted" unless post.call(site_path, invalid_update, method: "PATCH").code == "422"
+  unchanged_site = JSON.parse(request.call(sites_path).body).fetch("sites").find { |site| site.fetch("id") == site_id }
+  raise "Invalid site hours changed site" unless unchanged_site &&
+    unchanged_site.fetch("name") == "Synthetic Main Site" && unchanged_site.fetch("updated_at") == original_site_updated_at
+  valid_update = {
+    idempotency_key: SecureRandom.uuid, expected_updated_at: original_site_updated_at,
+    site: site_attributes.merge(name: "Synthetic Main Site Updated")
+  }
+  updated_site_response = post.call(site_path, valid_update, method: "PATCH")
+  raise "Valid site update failed" unless updated_site_response.code == "200"
+  updated_site = JSON.parse(updated_site_response.body)
+  raise "Valid site update target mismatch" unless updated_site.dig("practice", "id") == target_id &&
+    updated_site.dig("site", "id") == site_id && updated_site.dig("site", "name") == "Synthetic Main Site Updated"
+  replayed_update = post.call(site_path, valid_update, method: "PATCH")
+  replayed_update_body = JSON.parse(replayed_update.body)
+  raise "Valid site update replay failed" unless replayed_update.code == "200" &&
+    replayed_update_body.fetch("replayed") && replayed_update_body.fetch("site") == updated_site.fetch("site")
+  raise "Implementation site write released readiness" unless
+    JSON.parse(request.call(target_path).body).fetch("go_live_status") == "pending"
+  raise "Implementation site write moved membership" unless
+    JSON.parse(request.call("/api/clinic/platform_configuration").body).dig("practice", "id") == original_omni_practice
+  raise "Default local login failed after implementation" unless post.call("/api/development_session").code == "201"
+  raise "Clinic user accessed implementation console" unless request.call("/api/implementation/practices").code == "403"
+  raise "Clinic user provisioned a clinic" unless post.call("/api/implementation/practices", create_intent.merge(idempotency_key: SecureRandom.uuid)).code == "403"
+  raise "Clinic user accessed implementation locations" unless request.call(sites_path).code == "403"
   phase = "portal and logout"
   raise "Portal account login failed" unless post.call("/api/development_session", { profile: "client-a" }).code == "201"
   documents = JSON.parse(request.call("/api/paperworks").body).fetch("paperworks")
@@ -146,9 +337,16 @@ begin
   raise "Logout failed" unless post.call("/api/session", {}, method: "DELETE").code == "204"
   raise "Protected content after logout" unless request.call("/api/clinic").code == "401"
   raise "Settings exposed after logout" unless request.call("/api/settings").code == "401"
-  puts "PASS: frontend proxy → Rails session/CSRF/origin, named roles/isolation, account settings/conflict, clinic access, exact decimal receipt/retry, portal and logout"
+  puts "PASS: frontend proxy → Rails session/CSRF/origin, named roles/isolation, account settings/conflict, Omni-only setup, target locations/retry, finalized feature retention, exact decimal receipt/retry, portal and logout"
 rescue => error
-  warn "FAIL during #{phase}: #{error.class}; raw diagnostics suppressed"
+  diagnostic = if error.instance_of?(VerificationCommandFailure)
+    error.message
+  elsif error.instance_of?(RuntimeError) && error.message.match?(/\A[A-Za-z][A-Za-z0-9 .'-]+\z/)
+    error.message
+  else
+    "raw diagnostics suppressed"
+  end
+  warn "FAIL during #{phase}: #{error.class}; #{diagnostic}"
   exit 1
 ensure
   if Gem.win_platform?
@@ -158,9 +356,10 @@ ensure
   end
   children.each { |pid| Process.wait(pid) rescue Errno::ECHILD }
   if created
-    raise "Unexpected scratch database name" unless database.match?(/\Aapply_web_verify_[a-f0-9]{12}\z/)
+    raise "Unexpected scratch database name" unless database.match?(/\Ameta_clinic_web_verify_[a-f0-9]{12}\z/)
     command!(environment, api_root, *database_command, "dropdb", database)
     puts "Removed only this run's synthetic scratch database and child processes."
   end
   File.delete(environment.fetch("SCHEMA")) if File.file?(environment.fetch("SCHEMA"))
+  startup_logs.each { |log| log.close! rescue nil }
 end

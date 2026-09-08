@@ -96,7 +96,7 @@ class NamedTestAccountsTest < ActionDispatch::IntegrationTest
   test "development account choices include every persisted employee and patient principal" do
     local_mode do
       Development::TestAccounts.prepare!
-      practice = Clinic::Practice.create!(name: "Development account switch test")
+      practice = create_operational_practice!(name: "Development account switch test")
       employee = User.create!(email_address: "clinician1@test.com", password: SecureRandom.hex(20))
       membership = Clinic::Membership.create!(practice: practice, user: employee)
       role = RoleVersion.create!(role_code: "dev-seed-clinician", version: 1)
@@ -136,7 +136,7 @@ class NamedTestAccountsTest < ActionDispatch::IntegrationTest
 
   test "dynamic development account ids resolve without exposing account addresses" do
     local_mode do
-      practice = Clinic::Practice.create!(name: "Dynamic account clinic")
+      practice = create_operational_practice!(name: "Dynamic account clinic")
       employee = User.create!(email_address: "dynamic-employee@example.invalid", password: SecureRandom.hex(20))
       membership = Clinic::Membership.create!(practice: practice, user: employee)
       role = RoleVersion.create!(role_code: "dynamic-account-role", version: 1)

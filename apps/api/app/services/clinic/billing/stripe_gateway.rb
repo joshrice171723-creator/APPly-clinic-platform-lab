@@ -11,6 +11,7 @@ module Clinic
       API_VERSION = "2026-08-26.dahlia"
 
       def self.configuration
+        return {} # meta_clinic: provider accounts are disconnected.
         return {} unless Rails.env.development? || Rails.env.test?
         path = Rails.root.join("tmp", "stripe-sandbox.json")
         private_values = Rails.env.development? && path.file? ? JSON.parse(path.read.sub(/\A\uFEFF/, "")) : {}

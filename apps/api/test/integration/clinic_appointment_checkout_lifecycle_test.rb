@@ -3,7 +3,7 @@ require "test_helper"
 class ClinicAppointmentCheckoutLifecycleTest < ActionDispatch::IntegrationTest
   setup do
     @organization = Organization.create!(name: "Appointment Checkout Test Organization")
-    @practice = Clinic::Practice.create!(name: "Appointment Checkout Test Practice", organization: @organization, timezone: "UTC")
+    @practice = create_operational_practice!(name: "Appointment Checkout Test Practice", organization: @organization, timezone: "UTC")
     @actor = User.create!(email_address: "appointment-checkout@example.invalid", password: SecureRandom.hex(20))
     @membership = @practice.memberships.create!(user: @actor)
     grant_permissions!(@membership, "appointments.book", "appointments.status_transition", "encounters.write", "billing.invoice_draft", "billing.invoice_post")

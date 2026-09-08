@@ -3,7 +3,7 @@ require "openssl"
 module Clinic
   module Care
     class PatientNameSearch
-      DOMAIN = "apply/clinic/patient-name-search/v1".freeze
+      DOMAIN = "meta_clinic/clinic/patient-name-search/v1".freeze
       MIN_PREFIX_LENGTH = 2
       MAX_PREFIX_LENGTH = 32
       MAX_NAME_TOKENS = 12

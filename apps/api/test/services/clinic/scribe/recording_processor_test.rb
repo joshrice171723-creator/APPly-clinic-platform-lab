@@ -4,7 +4,7 @@ class Clinic::Scribe::RecordingProcessorTest < ActiveSupport::TestCase
   setup do
     @actor = User.create!(email_address: "processor-#{SecureRandom.hex(5)}@example.invalid",
       password: "Recording-test-2026!")
-    @practice = Clinic::Practice.create!(name: "Recording Processor Clinic", timezone: "UTC")
+    @practice = create_operational_practice!(name: "Recording Processor Clinic", timezone: "UTC")
     @membership = @practice.memberships.create!(user: @actor)
     grant_permissions!(@membership, "scribe.read", "scribe.write", "patients.read", "notes.read")
     @site = @practice.sites.create!(code: "PROC", name: "Processor site", status: "active")

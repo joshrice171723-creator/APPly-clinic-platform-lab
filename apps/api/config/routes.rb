@@ -6,6 +6,10 @@ Rails.application.routes.draw do
     root "dashboard#show"
     get "context", to: "context#show"
     patch "context", to: "context#update"
+    get "platform_configuration", to: "platform_configuration#show"
+    post "platform_configuration/preview", to: "platform_configuration#preview"
+    post "platform_configuration/finalize", to: "platform_configuration#finalize"
+    patch "platform_configuration", to: "platform_configuration#update"
     get "note_templates", to: "care/note_templates#index"
     get "facilities", to: "facilities#index"
     post "facilities", to: "facilities#create"
@@ -297,6 +301,18 @@ Rails.application.routes.draw do
       end
     end
   end
+  end
+  scope path: "api/implementation", as: "api_implementation", module: "implementation" do
+    resources :practices, only: %i[index create show] do
+      resources :sites, only: %i[index create]
+      member do
+        get "configuration", action: :configuration
+        post "configuration/preview", action: :preview_configuration
+        patch "configuration", action: :update_configuration
+        post "configuration/finalize", action: :finalize_configuration
+      end
+    end
+    patch "practices/:practice_id/sites/:id", to: "sites#update", as: :practice_site
   end
   namespace :api, module: "identity/api" do
     post "employee_activation", to: "employee_activations#create"

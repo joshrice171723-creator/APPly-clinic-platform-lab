@@ -19,11 +19,11 @@ Commit: feat(inventory): assist receiving transfer and counts with local scans [
 
 ## Stable snapshot and exact continuation
 
-A separate APPly synchronization task requested a stable inventory commit before merging. This worktree pauses writes after this milestone commit; it does not push or modify main. This is a dated handoff, not whole-program acceptance.
+A separate meta_clinic synchronization task requested a stable inventory commit before merging. This worktree pauses writes after this milestone commit; it does not push or modify main. This is a dated handoff, not whole-program acceptance.
 
 Remaining implementation is M3f, the last part of the screen-specific read milestone:
 
-1. Refresh the Shortcut overlap/claim review and check the inventory branch and synchronization outcome before editing. Preserve subscription work in the other checkout.
+1. Refresh the current Codex task overlap/claim review and check the inventory branch and synchronization outcome before editing. Preserve subscription work in the other checkout.
 2. Extend [ReceivingQuery](../../apps/api/app/queries/clinic/inventory/receiving_query.rb) or the existing purchase-order query with a bounded, searchable delivery-intake selector for sent/partially received orders. Select exact requested order details independently of the selector page. Compute each line's unallocated packages from all unreconciled shipment allocations, matching ManagementController.create_shipment; current ShipmentCreateScreen uses ordered minus received only and can overstate the intake allowance.
 3. Add the narrow wire/controller read and shipment acknowledgement response, retaining the legacy response for compatibility. Change ShipmentCreateScreen to this DTO with paging, explicit line selection, current allowance, stale/error handling and retained exact uncertain-outcome retries. Do not change shipment posting semantics.
 4. Serve only InventoryWire.context plus a screen marker for catalog creation/configuration. Narrow those component props to the context fields they use and support acknowledgement responses for their existing mutations. Remove the last actual inventory-screen dependency on full bootstrap; retain the legacy endpoint for compatibility.

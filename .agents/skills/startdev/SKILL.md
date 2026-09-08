@@ -1,9 +1,9 @@
 ---
 name: startdev
-description: Start, refresh, stop, set up, reset, or strictly diagnose the canonical APPly local development environment. Use only when the user explicitly invokes startdev, $startdev, or /startdev, or explicitly asks for the complete APPly development lifecycle.
+description: Start, refresh, stop, set up, reset, or strictly diagnose the canonical meta_clinic local development environment. Use only when the user explicitly invokes startdev, $startdev, or /startdev, or explicitly asks for the complete meta_clinic development lifecycle.
 ---
 
-# Manage APPly development
+# Manage meta_clinic development
 
 Use repository-root `bin/dev` as the only public lifecycle interface. Do not reconstruct lifecycle phases or invoke compatibility shims unless diagnosing a shim itself.
 
@@ -26,11 +26,11 @@ Add `--no-browser` to `start`, `restart` or `refresh` only when requested or whe
 - `start` is non-destructive: it performs no Git operation, installs no dependency and never seeds or replants data.
 - `refresh` requires a clean named branch with an upstream. It fetches the configured remote and permits equal, ahead-only or behind-only states. Behind-only is fast-forwarded; divergence stops before services, dependencies or the database are touched. It never merges, rebases, stashes, resets, pushes or resets data.
 - `setup` and `refresh` may install only versions already locked by `Gemfile.lock` and `package-lock.json`. A dependency-resolution or lockfile change is outside this lifecycle.
-- `reset-data --yes` is the only destructive data action. It is hard-walled to a loopback `apply*_development` database and wholly synthetic seeds. Never infer reset authority from `start`, `restart`, `refresh`, a stale marker or a failing test.
-- All commands reject `DATABASE_URL`, a non-development `RAILS_ENV`, a non-loopback `PGHOST`, an invalid database name or an invalid APPly container name.
+- `reset-data --yes` is the only destructive data action. It is hard-walled to a loopback `meta_clinic*_development` database and wholly synthetic seeds. Never infer reset authority from `start`, `restart`, `refresh`, a stale marker or a failing test.
+- All commands reject `DATABASE_URL`, a non-development `RAILS_ENV`, a non-loopback `PGHOST`, an invalid database name or an invalid meta_clinic container name.
 - Do not kill a process merely because it occupies an expected port. Start and status require checkout-bound PID records and listener ownership.
 
-Repository-changing agent use of `refresh`, `setup`, or a lifecycle repair still follows the root Story claim and change workflow. Ordinary `start`, `stop`, `restart`, and `status` do not authorize source edits.
+Repository-changing agent use of `refresh`, `setup`, or a lifecycle repair still follows the root change workflow and current-task scope. Ordinary `start`, `stop`, `restart`, and `status` do not authorize source edits.
 
 ## Readiness and traces
 

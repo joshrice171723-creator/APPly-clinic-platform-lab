@@ -1,0 +1,17 @@
+[Unit]
+Description=meta_clinic private PostgreSQL
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+RequiresMountsFor=/srv/meta_clinic
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/meta_clinic-postgres start
+ExecStop=/usr/bin/docker stop --time 60 meta_clinic-postgres
+TimeoutStartSec=180
+TimeoutStopSec=90
+
+[Install]
+WantedBy=multi-user.target

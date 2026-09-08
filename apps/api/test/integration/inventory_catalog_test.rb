@@ -7,7 +7,7 @@ class InventoryCatalogTest < ActionDispatch::IntegrationTest
     @headers = { "Origin" => "http://localhost:3000", "REMOTE_ADDR" => "127.0.0.1" }
     password = SecureRandom.hex(24)
     @actor = User.create!(email_address: "catalog-query-fixture@example.invalid", password: password)
-    @practice = Clinic::Practice.create!(name: "Catalog query fixture")
+    @practice = create_operational_practice!(name: "Catalog query fixture")
     @membership = @practice.memberships.create!(user: @actor)
     grant_permissions!(@membership, "inventory.read", "inventory.receive", "inventory.hold", "inventory.release", "inventory.catalog")
     @product = @practice.pharmacy_products.create!(name: "Zulu liquid 100%", sku: "CATALOG", stock_unit: "mL", quantity_scale: 3, package_size: "1.25", unit_reference: "Fixture package")
@@ -77,7 +77,7 @@ class InventoryCatalogTest < ActionDispatch::IntegrationTest
       get "/api/clinic/inventory/catalog", params: params.merge(view: "table"), headers: @headers
       assert_response :unprocessable_entity
     end
-    other = Clinic::Practice.create!(name: "Other catalog fixture")
+    other = create_operational_practice!(name: "Other catalog fixture")
     read_page(practice_id: other.id)
     assert_equal @practice.id, response.parsed_body.dig("data", "practice", "id")
     assert_equal 0, Clinic::Inventory::CatalogQuery.table(practice: other).total_count

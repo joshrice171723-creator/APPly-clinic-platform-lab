@@ -9,13 +9,13 @@ class SubscriptionPortalTest < ActionDispatch::IntegrationTest
     @headers = { "Origin" => "http://localhost:3000", "REMOTE_ADDR" => "127.0.0.1" }
     @password = SecureRandom.hex(18)
     @admin = User.create!(email_address: "subscription-staff@example.invalid", password: @password)
-    @practice = Clinic::Practice.create!(name: "Dev Seed HTTP Clinic")
+    @practice = create_operational_practice!(name: "Dev Seed HTTP Clinic")
     membership = @practice.memberships.create!(user: @admin)
     grant_permissions!(membership, "subscription_catalog.read", "subscription_catalog.write", "subscription_catalog.publish", "billing.read", "billing.payment_record", "subscriptions.review")
     @patient = @practice.patients.create!(display_name: "Dev Seed HTTP Patient", reference: "HTTP-SUB-1")
     @user = User.create!(email_address: "synthetic-patient@example.invalid", password: Development::TestAccounts.send(:password_for, "patient"))
     @identity = Clinic::PatientPortal::Identity.create!(practice: @practice, patient: @patient, user: @user, status: "active", invited_at: Time.current, activated_at: Time.current)
-    @foreign_practice = Clinic::Practice.create!(name: "Other Dev Seed HTTP Clinic")
+    @foreign_practice = create_operational_practice!(name: "Other Dev Seed HTTP Clinic")
   end
 
   teardown do

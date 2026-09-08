@@ -23,7 +23,7 @@ Resources:
     Properties:
       Domain: vpc
       Tags:
-        - {Key: Project, Value: APPly}
+        - {Key: Project, Value: meta_clinic}
         - {Key: Purpose, Value: staging-owner-review}
   ReviewAssociation:
     Type: AWS::EC2::EIPAssociation
@@ -54,7 +54,7 @@ Resources:
     DeletionPolicy: Retain
     UpdateReplacePolicy: Retain
     Properties:
-      Name: apply/staging/owner-review
+      Name: meta_clinic/staging/owner-review
       Description: Individual synthetic owner-review login; retrieve only in a private operator terminal
       GenerateSecretString:
         SecretStringTemplate: '{"username":"owner-review","email":"owner-review@example.test"}'
@@ -62,14 +62,14 @@ Resources:
         PasswordLength: 32
         ExcludePunctuation: true
       Tags:
-        - {Key: Project, Value: APPly}
+        - {Key: Project, Value: meta_clinic}
         - {Key: Purpose, Value: staging-owner-review}
   StagingDemoCredential:
     Type: AWS::SecretsManager::Secret
     DeletionPolicy: Retain
     UpdateReplacePolicy: Retain
     Properties:
-      Name: apply/staging/StagingDemoUser
+      Name: meta_clinic/staging/StagingDemoUser
       Description: Individual synthetic staging demo login; retrieve only in a private operator terminal
       GenerateSecretString:
         SecretStringTemplate: '{"username":"StagingDemoUser","email":"staging-demo-user@example.test"}'
@@ -77,13 +77,13 @@ Resources:
         PasswordLength: 32
         ExcludePunctuation: true
       Tags:
-        - {Key: Project, Value: APPly}
+        - {Key: Project, Value: meta_clinic}
         - {Key: Purpose, Value: staging-demo-review}
   ReviewCredentialRead:
     Type: AWS::IAM::Policy
     Properties:
-      PolicyName: apply-staging-review-credential
-      Roles: [apply-synthetic-staging-HostRole-ecHOvR29Gkab]
+      PolicyName: meta_clinic-staging-review-credential
+      Roles: [meta_clinic-synthetic-staging-HostRole-ecHOvR29Gkab]
       PolicyDocument:
         Version: '2012-10-17'
         Statement:

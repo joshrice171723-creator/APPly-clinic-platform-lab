@@ -3,7 +3,7 @@ module Clinic
     class VitalSigns
       class DictionaryMismatch < StandardError; end
 
-      CODE_SYSTEM = "urn:apply:vital-signs"
+      CODE_SYSTEM = "urn:meta_clinic:vital-signs"
       DICTIONARY_VERSION = "1"
       ROOT_CODE = "vital-signs"
       BLOOD_PRESSURE_CODE = "vital-blood-pressure"

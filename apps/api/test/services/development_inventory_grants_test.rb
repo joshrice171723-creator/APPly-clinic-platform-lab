@@ -3,7 +3,7 @@ require "test_helper"
 class DevelopmentInventoryGrantsTest < ActiveSupport::TestCase
   test "inventory fixture grants remain effective during a long setup transaction" do
     actor = User.create!(email_address: "inventory-fixture-clock@example.invalid", password: SecureRandom.hex(24))
-    practice = Clinic::Practice.create!(name: "Inventory grant clock fixture")
+    practice = create_operational_practice!(name: "Inventory grant clock fixture")
     membership = practice.memberships.create!(user: actor)
     transaction_time = ApplicationRecord.connection.select_value("SELECT CURRENT_TIMESTAMP")
 

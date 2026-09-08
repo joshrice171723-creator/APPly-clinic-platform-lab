@@ -69,7 +69,7 @@ def checks_for(paths: set[str], level: str = "component", *, base: str = "HEAD",
     checks: list[Check] = []
     diff_command = ("git", "diff", "--cached" if staged else base, "--check", "--", *sorted(paths))
     checks.append(Check("git diff --check", diff_command))
-    vault_changed = any(path.startswith("APPlyVault/") for path in paths)
+    vault_changed = any(path.startswith("meta_clinic_vault/") for path in paths)
     harness_changed = any(
         path == "AGENTS.md"
         or path.endswith("/AGENTS.md")
@@ -109,11 +109,11 @@ def checks_for(paths: set[str], level: str = "component", *, base: str = "HEAD",
 
     lifecycle_paths = {
         "dev_server_startup",
-        "bin/apply",
+        "bin/meta_clinic",
         "bin/dev",
         "bin/lib/development_lifecycle.rb",
         "bin/lib/task_trace.rb",
-        "bin/install-apply",
+        "bin/install-meta_clinic",
         "bin/start-dev",
         "bin/start-dev.ps1",
         "bin/startdev-refresh",
@@ -131,11 +131,11 @@ def checks_for(paths: set[str], level: str = "component", *, base: str = "HEAD",
                     "-e",
                     "ARGV.each { |path| RubyVM::InstructionSequence.compile_file(path) }",
                     "dev_server_startup",
-                    "bin/apply",
+                    "bin/meta_clinic",
                     "bin/dev",
                     "bin/lib/development_lifecycle.rb",
                     "bin/lib/task_trace.rb",
-                    "bin/install-apply",
+                    "bin/install-meta_clinic",
                     "bin/start-dev",
                     "bin/startdev-refresh",
                     "bin/task-trace",

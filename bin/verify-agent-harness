@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate APPly's agent harness, instructions, workflows and skills."""
+"""Validate meta_clinic's agent harness, instructions, workflows and skills."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ UNFINISHED = re.compile(r"\b(?:TODO|TBD|PLACEHOLDER)\b", re.IGNORECASE)
 REQUIRED_INSTRUCTION_FILES = [
     "README.md",
     "AGENTS.md",
-    "APPlyVault/AGENTS.md",
+    "meta_clinic_vault/AGENTS.md",
     "apps/api/AGENTS.md",
     "apps/web/AGENTS.md",
     "ops/aws/AGENTS.md",
@@ -30,7 +30,6 @@ REQUIRED_INSTRUCTION_FILES = [
     "agent-harness/THIRD_PARTY_NOTICES.md",
     "agent-harness/workflows/README.md",
     "agent-harness/workflows/code-change.md",
-    "agent-harness/workflows/shortcut-task.md",
     "agent-harness/workflows/failure-first.md",
     "agent-harness/workflows/knowledge-maintenance.md",
     "agent-harness/workflows/vault-change.md",
@@ -42,12 +41,10 @@ REQUIRED_INSTRUCTION_FILES = [
     "docs/AGENTS.md",
     "docs/README.md",
     "docs/development/README.md",
-    "docs/development/shortcut.md",
     "docs/architecture/README.md",
     "records/AGENTS.md",
     "records/README.md",
     "records/progress/INDEX.md",
-    "records/tasks/INDEX.md",
 ]
 REQUIRED_SKILLS = {
     "plan",
@@ -215,9 +212,6 @@ def main() -> int:
         route_manifest = {}
     if route_manifest.get("version") != 1:
         errors.append("agent-harness/routes.json: version must be 1")
-    coordination_workflow = route_manifest.get("coordination_workflow")
-    if coordination_workflow != "agent-harness/workflows/shortcut-task.md":
-        errors.append("agent-harness/routes.json: coordination_workflow must route to shortcut-task.md")
     routes = route_manifest.get("routes", [])
     route_names = {
         route.get("name")
@@ -250,23 +244,10 @@ def main() -> int:
 
     coordination_markers = {
         "AGENTS.md": (
-            "Agent Workspace",
-            "bin/agent-preflight --story sc-<id>",
-            "In Progress",
-            "In Review",
-        ),
-        "agent-harness/workflows/shortcut-task.md": (
-            "before every repository-changing task",
-            "overlapping paths",
-            "codex mcp login shortcut",
-            "Done",
-        ),
-        "docs/development/shortcut.md": (
-            "https://app.shortcut.com/apply-1/roadmap",
-            "6a9a1399-c3ef-478b-ad87-4acd84f2b7fa",
-            "codex mcp login shortcut",
-            "500000008",
-            "500000010",
+            "meta_clinic",
+            "C:\\Users\\joshr\\Desktop\\meta-clinic",
+            "upstream remote is currently removed",
+            "Coordinate locally in this task",
         ),
     }
     for relative, markers in coordination_markers.items():
@@ -276,7 +257,7 @@ def main() -> int:
         content = path.read_text(encoding="utf-8")
         for marker in markers:
             if marker not in content:
-                errors.append(f"{relative}: missing Shortcut coordination marker {marker!r}")
+                errors.append(f"{relative}: missing meta_clinic isolation marker {marker!r}")
 
     preflight_path = ROOT / "bin" / "agent-preflight"
     if preflight_path.is_file():
@@ -284,19 +265,6 @@ def main() -> int:
         for forbidden in ("--task", "TASK_BRIEFS", "TASK_REGISTER"):
             if forbidden in preflight_source:
                 errors.append(f"bin/agent-preflight: retired Vault task-tracking marker remains: {forbidden!r}")
-
-    for retired in (
-        "APPlyVault/03 Execution/Roadmap and Tasks.md",
-        "APPlyVault/03 Execution/Task Briefs.md",
-        "APPlyVault/03 Execution/Task Briefs",
-    ):
-        if (ROOT / retired).exists():
-            errors.append(f"retired Vault task-tracking path remains: {retired}")
-    for pattern in ("*Roadmap*.md", "*Task Brief*.md"):
-        for path in (ROOT / "APPlyVault").rglob(pattern):
-            errors.append(
-                f"Vault roadmap/task-tracking note remains after Shortcut cutover: {path.relative_to(ROOT)}"
-            )
 
     for path in sorted((ROOT / "docs").rglob("*.md")):
         text = path.read_text(encoding="utf-8")
@@ -331,7 +299,7 @@ def main() -> int:
             '"merge", "--ff-only", "@{upstream}"',
             'diverged from',
             '@environment.fetch("DATABASE_URL", "").empty?',
-            'apply[a-z0-9_]*_development',
+            'meta_clinic[a-z0-9_]*_development',
             '"db:create"',
             '"db:migrate"',
             '"SCHEMA" => sentinel',

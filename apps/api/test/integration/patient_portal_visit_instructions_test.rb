@@ -258,7 +258,7 @@ class PatientPortalVisitInstructionsTest < ActionDispatch::IntegrationTest
   end
 
   def create_foreign_note
-    foreign_practice = Clinic::Practice.create!(name: "Foreign Visit Instructions Practice")
+    foreign_practice = create_operational_practice!(name: "Foreign Visit Instructions Practice")
     foreign_patient = foreign_practice.patients.create!(display_name: "Foreign Visit Patient", reference: "FOREIGN-VISIT")
     foreign_site = foreign_practice.sites.create!(code: "FOREIGN-VISIT")
     foreign_actor = User.create!(email_address: "foreign-visit-clinician@example.invalid", password: SecureRandom.hex(18))

@@ -59,7 +59,9 @@ class AppointmentCreateIdempotencyTest < ActionDispatch::IntegrationTest
 
   def tenant(label)
     organization = Organization.create!(name: "Appointment create #{label} organization")
-    practice = Clinic::Practice.create!(name: "Appointment create #{label} practice", organization:, timezone: "UTC")
+    practice = create_operational_practice!(
+      name: "Appointment create #{label} practice", organization:, timezone: "UTC"
+    )
     user = User.create!(email_address: "appointment-create-#{label}@example.invalid", password: @password)
     membership = practice.memberships.create!(user:)
     grant_permissions!(membership, "appointments.book")

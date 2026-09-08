@@ -38,7 +38,7 @@ module Clinic
               "identity" => { "country" => "us" }, "dashboard" => "full",
               "configuration" => { "merchant" => { "capabilities" => { "card_payments" => { "requested" => true } } } },
               "defaults" => { "currency" => "usd", "responsibilities" => { "fees_collector" => "stripe", "losses_collector" => "stripe" } },
-              "metadata" => { "apply_connection" => record.reference }
+              "metadata" => { "meta_clinic_connection" => record.reference }
             })
             raise StripeGateway::Invalid, "Stripe returned an invalid connected account." unless account["id"].to_s.match?(/\Aacct_[a-zA-Z0-9]+\z/)
             record.update!(account_id: account.fetch("id"))
@@ -69,7 +69,7 @@ module Clinic
       def self.verified_account(record, gateway)
         account = gateway.request(:get, "/v2/core/accounts/#{record.account_id}", fields: { "include" => ["defaults", "configuration.merchant"] })
         raise StripeGateway::Invalid, "Stripe account configuration does not match this clinic." unless
-          account["id"] == record.account_id && account.dig("metadata", "apply_connection") == record.reference &&
+          account["id"] == record.account_id && account.dig("metadata", "meta_clinic_connection") == record.reference &&
           account["livemode"] == false && account.dig("defaults", "responsibilities", "fees_collector") == "stripe" &&
           account.dig("defaults", "responsibilities", "losses_collector") == "stripe" && account["dashboard"] == "full"
         account

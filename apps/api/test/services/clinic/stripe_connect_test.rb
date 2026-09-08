@@ -6,7 +6,7 @@ class StripeConnectTest < ActiveSupport::TestCase
     ENV["STRIPE_SANDBOX_KEY"] = "rk_test_fixture"
     ENV["STRIPE_CONNECT_WEBHOOK_SECRET"] = "whsec_fixture"
     ENV["STRIPE_RETURN_ORIGIN"] = "http://127.0.0.1:3200"
-    @practice = Clinic::Practice.create!(name: "Connect Test Clinic")
+    @practice = create_operational_practice!(name: "Connect Test Clinic")
     @actor = User.create!(email_address: "connect-owner@example.invalid", password: SecureRandom.hex(20))
     @membership = @practice.memberships.create!(user: @actor)
     grant_permissions!(@membership, "subscription_catalog.publish", "billing.payment_record", "billing.read")
@@ -27,12 +27,12 @@ class StripeConnectTest < ActiveSupport::TestCase
     def request(method, path, **options)
       @calls << [method, path, options]
       if path == "/v2/core/accounts"
-        @reference = options.fetch(:fields).fetch("metadata").fetch("apply_connection")
+        @reference = options.fetch(:fields).fetch("metadata").fetch("meta_clinic_connection")
         { "id" => "acct_fixture" }
       elsif path == "/v2/core/account_links"
         { "url" => "https://connect.stripe.com/setup/fixture" }
       else
-        { "id" => "acct_fixture", "metadata" => { "apply_connection" => @reference },
+        { "id" => "acct_fixture", "metadata" => { "meta_clinic_connection" => @reference },
           "livemode" => false, "dashboard" => "full",
           "defaults" => { "responsibilities" => { "fees_collector" => "stripe", "losses_collector" => "stripe" } },
           "configuration" => { "merchant" => { "capabilities" => {
@@ -74,7 +74,7 @@ class StripeConnectTest < ActiveSupport::TestCase
   end
 
   test "unauthorized and foreign-practice actors cannot onboard" do
-    other = Clinic::Practice.create!(name: "Other Test Clinic")
+    other = create_operational_practice!(name: "Other Test Clinic")
     assert_raises(Clinic::Authorization::Denied) { Clinic::Billing::StripeConnect.onboard(practice: other, actor: @actor, gateway: Gateway.new) }
     revoke_all_permissions!(@membership)
     assert_raises(Clinic::Authorization::Denied) { Clinic::Billing::StripeConnect.onboard(practice: @practice, actor: @actor, gateway: Gateway.new) }

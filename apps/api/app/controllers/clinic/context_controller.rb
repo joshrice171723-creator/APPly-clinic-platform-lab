@@ -17,20 +17,21 @@ module Clinic
         current_clinician_profile_id: current_clinician_profile&.id&.to_s,
         credentials: current_credential_types,
         policy_version: "clinic-authorization-v1",
+        platform: platform_context,
         capabilities: {
           workforce_self: workforce_employment.present?,
-          workforce_admin: current_ability.allowed_permission?("workforce.admin", any_site: true),
-          workforce_settings: current_ability.allowed_permission?("workforce.settings", any_site: true),
-          workforce_badges: current_ability.allowed_permission?("workforce.badges", any_site: true),
-          workforce_timecards_read: current_ability.allowed_permission?("workforce.timecards.read", any_site: true),
-          workforce_timecards_review: current_ability.allowed_permission?("workforce.timecards.review", any_site: true),
-          workforce_timecards_approve: current_ability.allowed_permission?("workforce.timecards.approve", any_site: true),
-          workforce_schedule_read: current_ability.allowed_permission?("workforce.schedule.read", any_site: true),
-          workforce_schedule_manage: current_ability.allowed_permission?("workforce.schedule.manage", any_site: true),
-          workforce_schedule_publish: current_ability.allowed_permission?("workforce.schedule.publish", any_site: true),
-          workforce_requests_review: current_ability.allowed_permission?("workforce.requests.review", any_site: true),
-          workforce_payroll_configure: current_ability.allowed_permission?("workforce.payroll.configure", any_site: true),
-          workforce_payroll_export: current_ability.allowed_permission?("workforce.payroll.export", any_site: true),
+          workforce_admin: allowed?("workforce.admin"),
+          workforce_settings: allowed?("workforce.settings"),
+          workforce_badges: allowed?("workforce.badges"),
+          workforce_timecards_read: allowed?("workforce.timecards.read"),
+          workforce_timecards_review: allowed?("workforce.timecards.review"),
+          workforce_timecards_approve: allowed?("workforce.timecards.approve"),
+          workforce_schedule_read: allowed?("workforce.schedule.read"),
+          workforce_schedule_manage: allowed?("workforce.schedule.manage"),
+          workforce_schedule_publish: allowed?("workforce.schedule.publish"),
+          workforce_requests_review: allowed?("workforce.requests.review"),
+          workforce_payroll_configure: allowed?("workforce.payroll.configure"),
+          workforce_payroll_export: allowed?("workforce.payroll.export"),
           patients: allowed?("patients.read"),
           patient_identity_read: allowed?("patients.identity.read"),
           patients_write: allowed?("patients.write"),
@@ -116,6 +117,25 @@ module Clinic
       return [] unless profile
 
       profile.credentials.map(&:credential_type).uniq.sort
+    end
+
+    def platform_context
+      configuration = current_practice.active_configuration_version
+      return nil unless configuration
+
+      {
+        registry_version: configuration.registry_version,
+        configuration_version_id: configuration.id,
+        version_number: configuration.version_number,
+        profile_key: configuration.profile_key,
+        lifecycle_state: configuration.lifecycle_state,
+        setup_required: configuration.draft?,
+        can_manage_setup: Platform::SetupAuthority.can_manage?(
+          practice: current_practice, actor: current_user
+        ),
+        modules: configuration.modules,
+        scheduling_policy: configuration.scheduling_settings
+      }
     end
 
     def current_clinician_profile

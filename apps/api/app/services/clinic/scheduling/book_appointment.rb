@@ -9,6 +9,9 @@ module Clinic
         }
         authorize.call
         raise ArgumentError, "The patient must belong to the selected practice." unless patient.practice_id == practice.id
+        configuration = practice.active_configuration_version || raise(ArgumentError, "The clinic does not have an active configuration.")
+        policy = Platform::SchedulingPolicy.for(configuration)
+        policy.validate!(starts_at: starts_at, ends_at: ends_at, room: room)
 
         attributes = {
           patient: patient,
@@ -17,7 +20,10 @@ module Clinic
           booked_clinician: booked_clinician,
           visit_type: visit_type,
           starts_at: starts_at,
-          ends_at: ends_at
+          ends_at: ends_at,
+          configuration: configuration,
+          scheduling_policy_key: policy.key,
+          scheduling_policy_version: policy.version
         }
         return create_appointment(practice: practice, **attributes) if request_key.nil?
 
@@ -35,7 +41,10 @@ module Clinic
             booked_clinician_id: booked_clinician&.id,
             visit_type_id: visit_type&.id,
             starts_at: starts_at.utc.iso8601(6),
-            ends_at: ends_at.utc.iso8601(6)
+            ends_at: ends_at.utc.iso8601(6),
+            clinic_configuration_version_id: configuration.id,
+            scheduling_policy_key: policy.key,
+            scheduling_policy_version: policy.version
           }
         ) do
           create_appointment(practice: practice, **attributes)
@@ -47,7 +56,8 @@ module Clinic
         raise ArgumentError, "The selected room or clinician is already reserved for that interval."
       end
 
-      def self.create_appointment(practice:, patient:, starts_at:, ends_at:, site:, room:, booked_clinician:, visit_type:)
+      def self.create_appointment(practice:, patient:, starts_at:, ends_at:, site:, room:, booked_clinician:, visit_type:,
+        configuration:, scheduling_policy_key:, scheduling_policy_version:)
         appointment = practice.appointments.new(
           patient: patient,
           site: site,
@@ -56,7 +66,10 @@ module Clinic
           visit_type: visit_type,
           starts_at: starts_at,
           ends_at: ends_at,
-          status: "scheduled"
+          status: "scheduled",
+          configuration_version: configuration,
+          scheduling_policy_key: scheduling_policy_key,
+          scheduling_policy_version: scheduling_policy_version
         )
         appointment.save!
         appointment

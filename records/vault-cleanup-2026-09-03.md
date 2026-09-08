@@ -33,12 +33,12 @@ Baseline active vault: 46 Markdown notes and 1,375,517 bytes. The final audit re
 
 | Area | Before | After | Disposition / limitation |
 | --- | ---: | ---: | --- |
-| Roadmap and Tasks | 84,300 bytes; detailed five-step tables inline | 59,321 bytes; 51 parent rows plus a compact 29-child status index retained | 29 dotted child contracts moved to `APPlyVault/03 Execution/Task Briefs/`; exact status strings and IDs remain in the canonical register |
+| Roadmap and Tasks | 84,300 bytes; detailed five-step tables inline | 59,321 bytes; 51 parent rows plus a compact 29-child status index retained | 29 dotted child contracts moved to `meta_clinic_vault/03 Execution/Task Briefs/`; exact status strings and IDs remain in the canonical register |
 | Progress Log | 48,434 bytes; 26 active-window entries plus compatibility headings | 10,462 bytes; dated index plus this implementation outcome | 26 prior active-window entries split to `records/progress/2026/09/`; existing monthly snapshots retained |
-| Decisions | Through D-058 | Through D-059 | Added D-059 for Shortcut pilot preparation and deferred cutover authority; no external workspace/OAuth/write occurred |
+| Decisions | Through D-058 | Through D-059 | Added D-059 for current Codex task pilot preparation and deferred cutover authority; no external workspace/OAuth/write occurred |
 | Risks | Duplicate R-14 | R-14 and new R-20 | Pharmacy risk retains R-14; patient-portal risk is R-20; correction record preserves the discrepancy without closing either risk |
 
-All affected source/task/decision/risk IDs were retained. Detailed generated briefs preserve outcome, boundary, dependencies, principal failure, exit evidence and limits in frontmatter and body. Historical progress wording remains event-dated. Limitations: future preflight should discover briefs by frontmatter rather than filename; no Shortcut IDs, owners, reviewers or dates were invented; active monthly archive counts were not rewritten.
+All affected source/task/decision/risk IDs were retained. Detailed generated briefs preserve outcome, boundary, dependencies, principal failure, exit evidence and limits in frontmatter and body. Historical progress wording remains event-dated. Limitations: future preflight should discover briefs by frontmatter rather than filename; no current Codex task IDs, owners, reviewers or dates were invented; active monthly archive counts were not rewritten.
 
 ## Continuing procedure
 

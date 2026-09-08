@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+if __name__ == '__main__':
+    raise SystemExit('META_CLINIC_DISCONNECTED_ENTRYPOINT: hosted execution disabled')
 """Render non-secret SSM parameters to stdout; does not contact AWS or deploy."""
 import argparse
 import base64
@@ -14,19 +16,19 @@ if not all(re.fullmatch(r'\d{12}\.dkr\.ecr\.us-east-[12]\.amazonaws\.com/[a-z0-9
     parser.error('Expected an immutable private ECR digest in US East')
 root = Path(__file__).resolve().parent
 files = {
-    'apply-run.sh': ('/usr/local/sbin/apply-run', '700'),
-    'install-release.sh': ('/usr/local/sbin/apply-install-release', '700'),
-    'apply-api.service': ('/etc/systemd/system/apply-api.service', '644'),
-    'apply-clinic-worker.service': ('/etc/systemd/system/apply-clinic-worker.service', '644'),
-    'apply-web.service': ('/etc/systemd/system/apply-web.service', '644'),
-    'postgres.sh': ('/usr/local/sbin/apply-postgres', '700'),
-    'apply-postgres.service': ('/etc/systemd/system/apply-postgres.service', '644'),
+    'meta_clinic-run.sh': ('/usr/local/sbin/meta_clinic-run', '700'),
+    'install-release.sh': ('/usr/local/sbin/meta_clinic-install-release', '700'),
+    'meta_clinic-api.service': ('/etc/systemd/system/meta_clinic-api.service', '644'),
+    'meta_clinic-clinic-worker.service': ('/etc/systemd/system/meta_clinic-clinic-worker.service', '644'),
+    'meta_clinic-web.service': ('/etc/systemd/system/meta_clinic-web.service', '644'),
+    'postgres.sh': ('/usr/local/sbin/meta_clinic-postgres', '700'),
+    'meta_clinic-postgres.service': ('/etc/systemd/system/meta_clinic-postgres.service', '644'),
     'nginx.conf': ('/etc/nginx/nginx.conf', '644'),
 }
-commands = ['set -eu', 'umask 077', 'test -f /etc/apply/bootstrap-ready']
+commands = ['set -eu', 'umask 077', 'test -f /etc/meta_clinic/bootstrap-ready']
 for source, (destination, mode) in files.items():
     encoded = base64.b64encode((root / source).read_bytes()).decode('ascii')
     commands.extend([f"printf '%s' '{encoded}' | base64 --decode > '{destination}'",
                      f"chmod {mode} '{destination}'"])
-commands.append(f"/usr/local/sbin/apply-install-release '{args.image}' '{args.web_image}'")
+commands.append(f"/usr/local/sbin/meta_clinic-install-release '{args.image}' '{args.web_image}'")
 print(json.dumps({'commands': ['\n'.join(commands)], 'executionTimeout': ['600']}))

@@ -2,7 +2,7 @@ module Clinic
   class BackgroundWork
     DEFAULT_LIMIT = 25
     MAX_LIMIT = 100
-    LOCK_NAME = "apply:clinic-background-work:v1"
+    LOCK_NAME = "meta_clinic:clinic-background-work:v1"
     SAFE_REMINDER_PROVIDERS = [ "", "synthetic" ].freeze
 
     def self.run_once(limit: DEFAULT_LIMIT, at: Time.current)
@@ -119,7 +119,7 @@ module Clinic
     end
 
     def safe_reminder_provider?
-      SAFE_REMINDER_PROVIDERS.include?(ENV["APPLY_REMINDERS_PROVIDER"].to_s)
+      SAFE_REMINDER_PROVIDERS.include?(ENV["META_CLINIC_REMINDERS_PROVIDER"].to_s)
     end
 
     def initiating_actor(subject, action:, site: nil)

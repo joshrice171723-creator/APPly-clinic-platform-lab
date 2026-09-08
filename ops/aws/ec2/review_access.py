@@ -32,7 +32,7 @@ def render(address, phase):
     server_name {address};
     if ($host != {address}) {{ return 444; }}
     location ^~ /.well-known/acme-challenge/ {{
-      root /var/lib/apply-acme;
+      root /var/lib/meta_clinic-acme;
       default_type text/plain;
       try_files $uri =404;
     }}
@@ -49,20 +49,20 @@ def render(address, phase):
   server {{
     listen 443 ssl default_server;
     server_name {address};
-    ssl_certificate /etc/letsencrypt/live/apply-staging-review/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/apply-staging-review/privkey.pem;
+    ssl_certificate /etc/letsencrypt/live/meta_clinic-staging-review/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/meta_clinic-staging-review/privkey.pem;
     ssl_protocols TLSv1.2 TLSv1.3;
     client_max_body_size 1m;
     if ($host != {address}) {{ return 444; }}
-    auth_basic "APPly staging - synthetic review only";
-    auth_basic_user_file /etc/nginx/apply-review.htpasswd;
+    auth_basic "meta_clinic staging - synthetic review only";
+    auth_basic_user_file /etc/nginx/meta_clinic-review.htpasswd;
     limit_req zone=review_requests burst=40 nodelay;
     limit_req_status 429;
     add_header X-Robots-Tag "noindex, nofollow, noarchive" always;
     add_header Cache-Control "private, no-store" always;
     add_header X-Content-Type-Options nosniff always;
 '''
-        for location, upstream in (("~ ^/(api(?:/|$)|up$)", "apply_api"), ("/", "apply_web")):
+        for location, upstream in (("~ ^/(api(?:/|$)|up$)", "meta_clinic_api"), ("/", "meta_clinic_web")):
             public += f'''
     location {location} {{
       proxy_pass http://{upstream};
@@ -94,5 +94,6 @@ def main():
         output.write(config)
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
+    raise SystemExit('META_CLINIC_DISCONNECTED_ENTRYPOINT: cloud execution disabled')
     main()

@@ -26,7 +26,7 @@ class ReviewAccessTest(unittest.TestCase):
         active = review_access.render("8.8.8.8", "active")
         self.assertEqual(1, active.count("location ~ ^/clinic(?:/|$) { return 404; }"))
         self.assertIn("server_name 8.8.8.8;", active)
-        self.assertIn("proxy_pass http://apply_web;", active)
+        self.assertIn("proxy_pass http://meta_clinic_web;", active)
 
     def test_new_reviewer_preserves_existing_allowlisted_gate(self):
         existing = "owner-review:$2y$10$ownerhash\n"
@@ -54,17 +54,17 @@ class ReviewAccessTest(unittest.TestCase):
                 review_access.render(value, "active")
 
     def prepare(self, directory, environment, origin):
-        source = (ROOT / "apply-run.sh").read_text().split("python3 - <<'PY'\n", 1)[1].split("\nPY\n", 1)[0]
+        source = (ROOT / "meta_clinic-run.sh").read_text().split("python3 - <<'PY'\n", 1)[1].split("\nPY\n", 1)[0]
         review = directory / "review-origin"
         runtime = directory / "runtime.env"
         if origin is not None:
             review.write_text(origin)
-        source = source.replace("'/etc/apply/review-origin'", repr(str(review)))
-        source = source.replace("'/run/apply/runtime.env'", repr(str(runtime)))
-        env = {"APPLY_ENVIRONMENT": environment}
+        source = source.replace("'/etc/meta_clinic/review-origin'", repr(str(review)))
+        source = source.replace("'/run/meta_clinic/runtime.env'", repr(str(runtime)))
+        env = {"META_CLINIC_ENVIRONMENT": environment}
         env.update({key: "test-reference" for key in (
-            "APPLY_SESSION_SECRET", "APPLY_ENCRYPTION_SECRET", "APPLY_DETERMINISTIC_SECRET",
-            "APPLY_SALT_SECRET", "APPLY_DATABASE_RUNTIME_SECRET")})
+            "META_CLINIC_SESSION_SECRET", "META_CLINIC_ENCRYPTION_SECRET", "META_CLINIC_DETERMINISTIC_SECRET",
+            "META_CLINIC_SALT_SECRET", "META_CLINIC_DATABASE_RUNTIME_SECRET")})
         result = subprocess.CompletedProcess([], 0, json.dumps({"SecretString": "A" * 64}), "")
         with patch.dict(os.environ, env, clear=True), patch("subprocess.run", return_value=result) as aws:
             try:

@@ -8,7 +8,7 @@ class WorkforceAccessTest < ActionDispatch::IntegrationTest
     host! "localhost:3000"
     @headers = { "Origin" => "http://localhost:3000", "REMOTE_ADDR" => "127.0.0.1" }
 
-    @practice = Clinic::Practice.create!(name: "Workforce Access Clinic", timezone: "UTC")
+    @practice = create_operational_practice!(name: "Workforce Access Clinic", timezone: "UTC")
     @assigned_site = @practice.sites.create!(code: "MAIN", name: "Main clinic", status: "active")
     @other_site = @practice.sites.create!(code: "NORTH", name: "North clinic", status: "active")
 
@@ -27,7 +27,7 @@ class WorkforceAccessTest < ActionDispatch::IntegrationTest
     grant_permissions!(@manager_membership, "roles.manage", "workforce.admin", "workforce.settings",
       "workforce.payroll.configure", "workforce.payroll.export")
 
-    @foreign_practice = Clinic::Practice.create!(name: "Foreign Workforce Clinic", timezone: "UTC")
+    @foreign_practice = create_operational_practice!(name: "Foreign Workforce Clinic", timezone: "UTC")
     @foreign_site = @foreign_practice.sites.create!(code: "FOREIGN", name: "Foreign clinic", status: "active")
     @foreign_user = create_user("foreign-workforce-employee")
     @foreign_membership = @foreign_practice.memberships.create!(user: @foreign_user)

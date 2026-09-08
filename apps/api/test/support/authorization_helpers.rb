@@ -1,4 +1,19 @@
 module AuthorizationHelpers
+  # Explicitly opt a synthetic fixture into operational use. New practices
+  # intentionally start draft by default; only setup tests should construct a
+  # draft directly. This helper keeps ordinary domain tests focused without
+  # changing production lifecycle behavior or invoking Omni setup authority.
+  def operational_practice(profile_key: nil, **attributes)
+    practice = Clinic::Practice.new(**attributes)
+    practice.initial_profile_key = profile_key if profile_key
+    practice.initial_configuration_lifecycle_state = "finalized"
+    practice
+  end
+
+  def create_operational_practice!(**attributes)
+    operational_practice(**attributes).tap(&:save!)
+  end
+
   def grant_permissions!(membership, *action_codes, scope_kind: "practice", site: nil, effective_from: 1.minute.ago, effective_until: nil)
     role = RoleVersion.create!(role_code: "test-#{SecureRandom.hex(8)}", version: 1)
     action_codes.each do |action_code|

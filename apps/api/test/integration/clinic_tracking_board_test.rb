@@ -9,7 +9,7 @@ class ClinicTrackingBoardTest < ActionDispatch::IntegrationTest
     @password = SecureRandom.hex(18)
     organization = Organization.create!(name: "Synthetic Tracking Board Organization")
     @user = User.create!(email_address: "tracking-board@example.invalid", password: @password)
-    @practice = Clinic::Practice.create!(name: "Synthetic Tracking Board Practice", organization: organization)
+    @practice = create_operational_practice!(name: "Synthetic Tracking Board Practice", organization: organization)
     @membership = @practice.memberships.create!(user: @user)
     grant_permissions!(@membership, "patients.read", "encounters.write", "observations.write", "notes.read", "notes.write", "notes.sign")
     @patient = @practice.patients.create!(display_name: "SYN_Board, Avery", reference: "SYN-BOARD-001")

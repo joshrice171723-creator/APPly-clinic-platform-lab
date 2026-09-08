@@ -8,7 +8,7 @@ class WorkforcePayrollJourneyTest < ActionDispatch::IntegrationTest
     host! "localhost:3000"
     @headers = { "Origin" => "http://localhost:3000", "REMOTE_ADDR" => "127.0.0.1" }
 
-    @practice = Clinic::Practice.create!(name: "Payroll Journey Clinic", timezone: "UTC")
+    @practice = create_operational_practice!(name: "Payroll Journey Clinic", timezone: "UTC")
     @site = @practice.sites.create!(code: "PAY", name: "Payroll clinic", status: "active", timezone_override: "UTC")
     @manager = create_user("payroll-manager")
     @manager_membership = @practice.memberships.create!(user: @manager)

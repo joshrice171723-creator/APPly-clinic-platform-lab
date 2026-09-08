@@ -11,7 +11,7 @@ module Clinic
           practice = Clinic::Practice.lock("FOR SHARE").find(practice_id)
           user = User.lock("FOR SHARE").find(actor.id)
           Clinic::Authorization.authorize!(actor: user, practice: practice, action: "inventory.#{action}")
-          ApplicationRecord.connection.execute("SELECT set_config('apply.inventory_action', #{ApplicationRecord.connection.quote("inventory.#{action}")}, true)")
+          ApplicationRecord.connection.execute("SELECT set_config('meta_clinic.inventory_action', #{ApplicationRecord.connection.quote("inventory.#{action}")}, true)")
           profile = practice.inventory_profiles.order(version: :desc).first
           unless action == "configure" || (profile && %w[configured synthetic].include?(profile.status) && profile.capabilities.include?("inventory"))
             raise ArgumentError, "Inventory posting is suspended or not configured. History remains available."

@@ -121,8 +121,11 @@ export function loginDestination(value: string | null): string {
     "/clinic/messages",
     "/clinic/settings",
     "/clinic/billing",
+    "/implementation",
   ]);
   return exact.has(value) ||
+    /^\/implementation\/practices\/\d+$/.test(value) ||
+    /^\/implementation\/practices\/\d+\/locations$/.test(value) ||
     /^\/clinic\/workforce(?:\/[^/]+)?$/.test(value) ||
     /^\/clinic\/inventory(?:\/.*)?$/.test(value) ||
     /^\/clinic\/billing(?:\/[^/]+)?$/.test(value) ||

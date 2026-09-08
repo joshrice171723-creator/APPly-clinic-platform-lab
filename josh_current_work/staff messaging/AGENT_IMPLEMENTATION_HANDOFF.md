@@ -4,7 +4,7 @@
 
 Checkpoint `cde37bd` is committed and pushed to `origin/main`.
 
-The isolated backend domain is implemented in APPly, but this handoff is not yet a complete product acceptance claim. Shared authorization, routes, seed permissions, UI routing, browser proof, and full automated verification remain pending because reminder and AI Scribe agents currently have uncommitted changes in the same checkout.
+The isolated backend domain is implemented in meta_clinic, but this handoff is not yet a complete product acceptance claim. Shared authorization, routes, seed permissions, UI routing, browser proof, and full automated verification remain pending because reminder and AI Scribe agents currently have uncommitted changes in the same checkout.
 
 ## Implemented checkpoint
 

@@ -1,127 +1,116 @@
-# Meta-clinic repository boundary
+# meta_clinic — exclusive workspace contract
 
-This is `joshrice171723-creator/APPly-clinic-platform-lab` in
-`C:\Users\joshr\Desktop\meta-clinic`. The founder's 2026-09-07 isolation
-instruction overrides inherited coordination, hosting, and integration rules.
+## STOP: identify the actual checkout before any task
 
-- Only write remotely to `joshrice171723-creator/APPly-clinic-platform-lab`.
-- `Fibrodysplasia/APPly` is read-only: no pushes, API commits, branches, PRs,
-  issues, settings changes, or task data. Commit locally in this repository.
-- Do not use APPly's Shortcut Agent Workspace or inherited external services.
-  Its Story-claim rules do not apply here. Coordinate in this task or the
-  destination repository; inspect local status and overlapping work first.
-- Use the destination-scoped deploy key. Never enable shared credentials,
-  HTTPS writes, alternate push targets, or bypass Git guards. Explicitly name
-  the destination for authorized GitHub API calls; shared CLI/MCP access has
-  broader permissions and must never write upstream.
-- Upstream authentication awaits a verified read-only credential. Do not
-  substitute the shared account login.
-- Keep Actions disabled. Do not run inherited deployment scripts. Before any
-  app/database/test/seed startup, verify isolated databases, ports, containers,
-  and local provider settings. Never reuse APPly resources or credentials.
-- Preserve this boundary during merges. [META-CLINIC.md](META-CLINIC.md)
-  explains controls, remaining setup, and the one-way update procedure.
+This project is **meta_clinic**, the independent, modular multi-clinic product.
+Its only working directory is `C:\Users\joshr\Desktop\meta-clinic`.
+The Codex section named **meta clinic** (including spelling/case variants)
+means this project, never the original application or its active tasks.
 
-The inherited contract remains applicable subject to this boundary.
+A sidebar label is not a filesystem sandbox. Verify the resolved working
+directory and Git root before reading, writing, running tools or delegating.
+Use explicit working directories for every command. If a task opens in a
+different checkout, do not inspect or edit that checkout: operate explicitly
+in the directory above, or ask for the task to be moved if tools cannot do so.
+Do not change the original repository, its branches, files, settings, runtime,
+database, ports, services, cloud resources, external task workspace, or Codex tasks.
+Do not consult its installed repository skills; use this checkout's local
+instructions. Inherited documents and historical results are background,
+not current project authority or proof that meta_clinic is deployed.
 
-# Inherited APPly repository agent contract
+## Hard remote and runtime boundary
 
-These instructions apply to the whole repository. APPly combines business planning with wholly synthetic application development; it is not an approved patient-record or confidential-applicant workspace.
+- The only authorized Git write destination is
+  `joshrice171723-creator/APPly-clinic-platform-lab`. This existing repository
+  slug is an explicit naming exception, not the product name. Do not rename
+  the remote repository without a separate request.
+- `Fibrodysplasia/APPly` is an explicitly named **read-only upstream**. No
+  pushes, API commits, branches, PRs, issues, settings or task data may be sent
+  there. Occasional source reads/fetches require the existing isolated
+  read-only setup; do not substitute shared credentials or fall back to the
+  original local checkout. The current request does not authorize fetching.
+- The upstream remote is currently removed. The URL above is provenance and
+  a deny rule only. Reconnecting for any future pull needs explicit approval.
+- This checkout is local-only: provider HTTP calls, copied hosted command
+  entrypoints, GitHub workflows and Sites publishing bindings are disabled.
+  Do not undo these disconnection controls to make an inherited test pass.
+- Preserve the destination-scoped deploy key, SSH allowlist, pre-push guard,
+  disabled upstream push URL and disabled HTTPS Git writes. Never bypass
+  hooks or broaden credentials. Shared GitHub tools can have broader powers;
+  this contract does not claim OS-level isolation.
+- Keep GitHub Actions disabled. Do not run inherited deployment/publishing
+  workflows, provider listeners, external integrations, or external task actions.
+  Coordinate locally in this task; no Story lookup or claim is required.
+- Before starting anything, verify meta_clinic-specific databases, container
+  names, volumes, ports and credentials. Do not reuse original-app resources.
+  Renaming configuration does not create or migrate a database or authorize
+  deployment. Prefer pure local tests and mocked transport.
 
-## Instruction layers
+These rules supersede conflicting copied instructions everywhere in this
+checkout, including workflows, skills, archived prompts, and nested files.
+See [META-CLINIC.md](META-CLINIC.md) for the existing Git controls.
 
-1. This file contains the repository-wide invariants and task router.
-2. Before changing a path, read the nearest applicable nested `AGENTS.md`. Tools that do not discover nested instructions automatically must read them explicitly.
-3. Load the relevant procedure from [`agent-harness/workflows/`](agent-harness/workflows/README.md) only when the task needs it.
-4. Load a repository skill from [`.agents/skills/`](.agents/skills/) only when explicitly invoked or when its description matches the task.
-5. Use Shortcut for the roadmap, active task coordination and status. Use the vault for current direction, requirements, decisions, risks and evidence. Do not create or maintain task lists, task briefs or status mirrors in the vault.
+## Naming and ownership
 
-More-specific instructions may add safeguards or commands; they may not weaken the boundaries in this file. Each explicitly delegated agent reviews the instructions and vault context relevant to its own bounded subtask.
+- Use `meta_clinic` for product text, package/path identifiers and commands;
+  `META_CLINIC_` for environment variables; `MetaClinic` where a language
+  requires a constant/class namespace. Keep the requested Desktop folder
+  `meta-clinic` unchanged. The knowledge folder is `meta_clinic_vault/`.
+- Ordinary verbs and third-party APIs containing "apply" are not branding.
+  Do not break them merely to achieve zero textual search matches.
+- Do not rewrite Git history, dependencies, credentials, or binary assets
+  with a text replacement. Preserve provenance and the exact allowlisted
+  upstream/destination identifiers in the safety controls.
+- Source and tests describe implemented behavior. Product proposals are not
+  implementation; copied deployment/test evidence is not meta_clinic proof.
+- Rails owns identity, tenancy, permissions, persistence and domain authority.
+  React owns presentation and transient interaction state. Preserve exact
+  amounts, CSRF/session guards, failed-write non-replay, record ownership,
+  audit and immutable history. Swappable modules cannot bypass core authority.
 
-## Harness and knowledge boundary
+## Clinic setup authority and delivery cadence
 
-- Root and nested `AGENTS.md` files are the stable, always-on policy and path-routing layer. Their location is part of agent discovery, so they remain beside the paths they govern.
-- `agent-harness/workflows/` contains reusable procedures; `.agents/skills/` contains on-demand capabilities; `bin/agent-*` and the verification commands provide deterministic checks. Host integrations are added only when selected, not maintained speculatively.
-- Shortcut's APPly **Agent Workspace** is the active task, claim and work-in-progress coordination plane. `APPlyVault/` is the software knowledge base for current direction, requirements, decisions, risks, research and dated evidence. Application source, tests, migrations and runbooks are executable truth for implemented behavior.
-- Prompt instructions do not create a runtime permission boundary. A plan/act skill cannot change tool availability, sandboxing, approvals or deployment authority.
+- Clinic module choices are Omni-only assisted implementation work performed
+  before operational use. Clinic administrators and `roles.manage` are not
+  platform setup authority.
+- Preserve explicit draft/finalized setup gates. Do not add feature-retirement,
+  removal, or shutdown workflows for operating clinics.
+- The current Omni path is synthetic and local-only. It does not imply
+  production Omni provisioning, hosted readiness, or any release approval.
+- Review relevant workflows and primary-source guidance before each epic,
+  then compare the completed result against them after verification.
+- Prefer three bounded useful agent lanes, cheaper models for routine work, and
+  a cohesive epic followed by one consolidated verification pass. Keep local delivery guidance separate from
+  claims of implementation, testing, or release acceptance.
+- Finalizing module composition is not go-live approval. New implementation
+  targets must remain blocked from operational writes until the separate
+  readiness decision is supported. Do not invent approvals or lock ordinary
+  operational settings merely because module composition is fixed.
 
-See [`agent-harness/README.md`](agent-harness/README.md) for the component map and skill catalog.
+## Working procedure
 
-## Non-negotiable boundaries
+1. Verify this checkout and run `git status --short`; preserve existing and
+   concurrent changes. Never reset, discard, or blindly stash another task's work.
+2. Read the nearest nested `AGENTS.md` and relevant local workflow/skill.
+   The root isolation contract always wins over inherited external routing.
+3. Select only necessary local product context from `PRODUCT.md`,
+   `meta_clinic_vault/00 Home.md`, its table of contents, and `docs/`.
+4. Review/explain/diagnose requests are read-only. Implement only requested
+   changes. Release, remote writes and destructive operations need explicit
+   target-specific authority. Stop and ask when material scope is unclear.
+5. Make cohesive scoped changes. Use independently generated synthetic data
+   only; no patient information, confidential applicants, real-derived
+   examples, credentials, tokens or private keys in source, logs or prompts.
+6. For consequential changes, use local failure-first reasoning: expected
+   outcome, failure hypothesis, detection, recovery and evidence limits.
+   Do not remove guards to pass tests or use UI visibility as authorization.
+7. After implementation, run proportionate safe checks, inspect the scoped
+   diff and status, and report actual results, omitted checks and blockers.
+   Do not run a copied verifier until its targets are confirmed isolated.
+8. No automatic commits, pushes, deployments, notifications or task changes.
+   Leave changes local unless the user requests those actions.
 
-- Use independently created synthetic data only. Never access, request, copy, upload, log, screenshot or commit patient information or real-derived examples.
-- Keep credentials, tokens, connection strings, private keys and recovery material out of notes, source, prompts, logs and Git.
-- Keep the consultancy, proposed software company, physician services and customer clinics distinct. Software work does not grant clinical, contractual, purchasing, filing, signing or data-access authority.
-- A source change does not authorize deployment, publication, external communication, spending, production access, live integration or real/confidential-data use.
-- Unknown facts remain unknown. Do not invent owners, dates, approvals, budgets, requirements, rates or completed reviews.
-- A build or test result is not security, legal, clinical, operational, HIPAA or release acceptance.
-
-If potentially sensitive information or a suspected incident appears, stop the affected inspection, avoid repeating the contents, preserve existing evidence and notify the user. Do not independently delete evidence, rewrite history, rotate credentials, change access or send external notices. Follow [`agent-harness/workflows/incident.md`](agent-harness/workflows/incident.md).
-
-## Task modes and authority
-
-- **Review, explain or diagnose:** inspect and report. Do not edit unless the user also requests a change.
-- **Implement:** make the smallest local change within the requested scope and run proportionate checks.
-- **Release or external action:** require explicit authorization for the exact target and action; follow the applicable runbook.
-- **Destructive or difficult-to-recover action:** resolve exact targets and authority first and prefer recoverable alternatives.
-
-When a missing choice would materially change the result or expand authority, stop and ask. Otherwise make bounded, reversible assumptions and state them.
-
-## Start read-only
-
-Before the first write:
-
-1. Run `git status --short` and preserve all existing and concurrent work. Do not reset, discard or blindly stash another person's changes.
-2. For any repository-changing task, use the configured Shortcut MCP to inspect the APPly **Agent Workspace** before editing. Search non-Done Stories for the same objective and review active claims for overlapping paths, branches or contracts. Reuse an exact unclaimed Story or create one bounded Story; place it in an existing Epic or Iteration only when the fit is clear.
-3. Claim the Story before editing: assign the current authenticated user, move it to **In Progress**, and add one concise comment with the agent/run identity, base commit, branch or worktree, intended outcome and bounded path scope. If another active claim overlaps, stop the conflicting write and coordinate in the Story instead of taking it over or creating a duplicate. Read-only review does not require a Story unless the user asks for one.
-4. Run `bin/agent-preflight --story sc-<id> --path <target>` for each major area in scope, or perform the equivalent checks manually.
-5. Read the applicable nested `AGENTS.md` and workflow playbooks, including [`shortcut-task.md`](agent-harness/workflows/shortcut-task.md) for repository-changing work.
-6. For implementation or vault changes, read `APPlyVault/00 Home.md` and use `APPlyVault/01 Table of Contents.md` to select only the relevant current notes, decisions, risks and evidence.
-7. Development starts with `docs/development/README.md` and the relevant section of `docs/architecture/software-architecture.md`; use the vault table of contents only for the product, decision, risk and evidence context the change needs.
-8. Briefly state the reviewed scope, material gaps or conflicts and intended changes.
-
-Do not edit, rename, delete, format broadly, install dependencies, run generators, change settings or deploy until the review and Story claim are complete. If Shortcut is unavailable, continue read-only diagnosis but do not begin a repository-changing task. External links are not reviewed merely because a vault note references them.
-
-## Canonical records
-
-| Information | Canonical location |
-| --- | --- |
-| Durable product definition | `PRODUCT.md` |
-| Orientation and priorities | `APPlyVault/00 Home.md` |
-| Context routes | `APPlyVault/01 Table of Contents.md` |
-| Clinic visual system | `APPlyVault/03 Execution/Design.md` |
-| Roadmap, task scope, acceptance, claim and status | Shortcut APPly / Agent Workspace; see `docs/development/shortcut.md` |
-| Explicit decisions and authority | `APPlyVault/03 Execution/Decisions.md` |
-| Risks and assumptions | `APPlyVault/03 Execution/Risks and Assumptions.md` |
-| Recent dated outcomes | `APPlyVault/03 Execution/Progress Log.md` |
-| Detailed historical evidence | `records/` |
-| Development and CI workflow | `docs/development/` |
-| Code ownership and architecture | `docs/architecture/software-architecture.md` |
-
-Preserve reported facts, observations, sourced background, proposals and decisions as distinct evidence types. Follow later decisions and current evidence without erasing superseded history. Do not mirror Shortcut status in the vault or create a parallel task, decision or status register.
-
-## Change discipline
-
-Use the current commands and ownership rules in `docs/development/`, `docs/architecture/`, application READMEs and the nearest nested instructions. Do not copy changing versions, ports, hosted state or implementation details into this root contract.
-
-- Work within the existing package, architecture, migration and lockfile boundaries described by the nearest instructions.
-- Keep changes independently reviewable. Do not overwrite, reformat or silently incorporate unrelated work.
-- Keep ordinary development screens focused on the task. Do not add persistent banners or repetitive UI copy that merely restates the synthetic/development or non-production status; record that context in repository documentation and agent guidance instead. This presentation rule never authorizes removing runtime access controls, real-data restrictions, release gates, or security checks.
-- Apply failure-first review proportionately:
-  - For an ordinary local edit, identify the principal failure and test or inspect for it.
-  - For authentication, authorization, tenancy, protected values, signing, billing, migrations, auditing, clinical workflows, infrastructure or release work, use the complete procedure in `agent-harness/workflows/failure-first.md` and the relevant playbook.
-- Use local tests, mocks, synthetic fixtures or authorized tabletops first. Do not remove guards to make a test pass.
-- Stop only the blocked or unsafe path; continue independent safe work.
-
-## Verification and handoff
-
-Before finishing:
-
-1. Inspect the scoped diff and working-tree state.
-2. Run the checks required by the nearest `AGENTS.md`; use `bin/agent-check` to list or run checks selected from changed paths. Harness changes use `bin/verify-agent-harness`; vault changes use `bin/verify-vault`.
-3. Verify that no unrelated work, secret or sensitive material was included.
-4. Update canonical vault records only when direction, requirements, risks, evidence or a decision actually changed. Refresh Home only when overall direction or priorities changed; do not copy mutable Story status into the vault.
-5. Update the claimed Shortcut Story with the bounded result, changed paths or pull request, checks and evidence, and remaining blockers or risks. Move it to **In Review** when review remains, or **Done** only when the Story's bounded acceptance is actually satisfied. A Story transition does not close a professional, clinical, security, operational or release gate.
-6. Report what changed, checks actually run and their outcomes, checks not run, remaining risks/gates and required human decisions.
-
-Never mark a Story, source review, professional gate, incident response, release or HIPAA assessment complete without the required evidence.
+No test, plan, source change or build grants clinical, privacy, HIPAA,
+security, legal, operational, financial or release acceptance. Unknown facts
+remain unknown. If potentially sensitive data appears, stop the affected
+inspection, do not repeat it, preserve evidence and notify the user.

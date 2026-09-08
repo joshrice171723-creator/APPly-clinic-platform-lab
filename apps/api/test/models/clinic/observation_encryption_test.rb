@@ -2,7 +2,7 @@ require "test_helper"
 
 class ClinicObservationEncryptionTest < ActiveSupport::TestCase
   test "typed values and units are encrypted while the legacy columns remain empty" do
-    practice = Clinic::Practice.create!(name: "Synthetic Observation Practice", timezone: "UTC")
+    practice = create_operational_practice!(name: "Synthetic Observation Practice", timezone: "UTC")
     patient = practice.patients.create!(display_name: "Synthetic Observation Patient", reference: "OBS-ENCRYPTED")
     user = User.create!(email_address: "observation-encryption@example.invalid", password: SecureRandom.hex(18))
     membership = practice.memberships.create!(user: user)
@@ -40,7 +40,7 @@ class ClinicObservationEncryptionTest < ActiveSupport::TestCase
   end
 
   test "all non-group value kinds round-trip without legacy scalar storage" do
-    practice = Clinic::Practice.create!(name: "Synthetic Value Kind Practice", timezone: "UTC")
+    practice = create_operational_practice!(name: "Synthetic Value Kind Practice", timezone: "UTC")
     patient = practice.patients.create!(display_name: "Synthetic Value Kind Patient", reference: "OBS-KINDS")
     user = User.create!(email_address: "observation-kinds@example.invalid", password: SecureRandom.hex(18))
     membership = practice.memberships.create!(user: user)
@@ -76,7 +76,7 @@ class ClinicObservationEncryptionTest < ActiveSupport::TestCase
   end
 
   test "ciphertext transplanted to another observation is unavailable" do
-    practice = Clinic::Practice.create!(name: "Synthetic Binding Practice", timezone: "UTC")
+    practice = create_operational_practice!(name: "Synthetic Binding Practice", timezone: "UTC")
     patient_one = practice.patients.create!(display_name: "Synthetic Binding Patient One", reference: "OBS-BIND-1")
     patient_two = practice.patients.create!(display_name: "Synthetic Binding Patient Two", reference: "OBS-BIND-2")
     user = User.create!(email_address: "observation-binding@example.invalid", password: SecureRandom.hex(18))
@@ -95,7 +95,7 @@ class ClinicObservationEncryptionTest < ActiveSupport::TestCase
   end
 
   test "an unsupported encrypted value version is unavailable" do
-    practice = Clinic::Practice.create!(name: "Synthetic Version Practice", timezone: "UTC")
+    practice = create_operational_practice!(name: "Synthetic Version Practice", timezone: "UTC")
     patient = practice.patients.create!(display_name: "Synthetic Version Patient", reference: "OBS-VERSION")
     user = User.create!(email_address: "observation-version@example.invalid", password: SecureRandom.hex(18))
     membership = practice.memberships.create!(user: user)
@@ -120,7 +120,7 @@ class ClinicObservationEncryptionTest < ActiveSupport::TestCase
   end
 
   test "a partial typed-value update preserves the other value fields" do
-    practice = Clinic::Practice.create!(name: "Synthetic Partial Observation Practice", timezone: "UTC")
+    practice = create_operational_practice!(name: "Synthetic Partial Observation Practice", timezone: "UTC")
     patient = practice.patients.create!(display_name: "Synthetic Partial Observation Patient", reference: "OBS-PARTIAL")
     user = User.create!(email_address: "observation-partial@example.invalid", password: SecureRandom.hex(18))
     membership = practice.memberships.create!(user: user)
@@ -139,7 +139,7 @@ class ClinicObservationEncryptionTest < ActiveSupport::TestCase
   end
 
   test "mixed value kinds are rejected instead of silently dropping protected input" do
-    practice = Clinic::Practice.create!(name: "Synthetic Mixed Observation Practice", timezone: "UTC")
+    practice = create_operational_practice!(name: "Synthetic Mixed Observation Practice", timezone: "UTC")
     patient = practice.patients.create!(display_name: "Synthetic Mixed Observation Patient", reference: "OBS-MIXED")
     user = User.create!(email_address: "observation-mixed@example.invalid", password: SecureRandom.hex(18))
     membership = practice.memberships.create!(user: user)

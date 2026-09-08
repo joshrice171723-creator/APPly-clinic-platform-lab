@@ -4,7 +4,7 @@ Date: 2026-09-04
 Decision owner: Joshua Rice  
 Status: Product scope approved; detailed implementation, qualified review, and release gates remain required.
 
-This record captures owner decisions made for the cash-pay billing roadmap. The canonical APPly decision register remains [Decisions.md](../../APPlyVault/03%20Execution/Decisions.md); this file is the capability-specific execution copy. It does not authorize real payment transactions, provider credentials, patient data, document delivery, or deployment by itself.
+This record captures owner decisions made for the cash-pay billing roadmap. The canonical meta_clinic decision register remains [Decisions.md](../../meta_clinic_vault/03%20Execution/Decisions.md); this file is the capability-specific execution copy. It does not authorize real payment transactions, provider credentials, patient data, document delivery, or deployment by itself.
 
 ## Approved product scope
 
@@ -40,7 +40,7 @@ This record captures owner decisions made for the cash-pay billing roadmap. The 
 | First patient portal scope | Billing-only portal first | Start with authenticated access to permitted billing documents and payment actions; do not expand to a full clinic portal in this increment. |
 | Receipt email delivery | Automatic email after payment | Send only to a verified, authorized address and record delivery attempts/failures. |
 | Receipt and billing-data retention | Applicable U.S., state, and clinic policy | Do not invent a universal retention period; configure the approved policy before real release. |
-| Accounting and tax boundary | APPly records payment facts; accounting system owns tax/GL | Do not build tax calculation or accounting export into the first release unless separately approved. |
+| Accounting and tax boundary | meta_clinic records payment facts; accounting system owns tax/GL | Do not build tax calculation or accounting export into the first release unless separately approved. |
 
 ## Rollout and portal verification decisions
 
@@ -61,7 +61,7 @@ These defaults may guide implementation unless the owner later overrides them. T
 - Generate receipts from an immutable server snapshot after a successful payment or refund. Reprints reference the original; corrections create a reissue and never overwrite history.
 - Generate PDF receipts for approved payments and email them only to a verified, authorized delivery address. Record delivery attempts and failures without placing sensitive payment data in logs.
 - Do not store raw check images by default. Keep the check boundary fail-closed until an approved provider and custody policy exist.
-- Use a hosted or Payment Element card surface. APPly must not store PAN or CVC; server-owned collection intents and signed, deduplicated webhook events remain the authority boundary.
+- Use a hosted or Payment Element card surface. meta_clinic must not store PAN or CVC; server-owned collection intents and signed, deduplicated webhook events remain the authority boundary.
 - Limit the patient portal to the authenticated patient's permitted financial documents and actions. Do not add unrelated clinical content merely to support billing.
 
 ## Still required before real-world enablement

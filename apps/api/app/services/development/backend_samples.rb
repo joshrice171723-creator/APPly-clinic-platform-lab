@@ -74,7 +74,7 @@ module Development
       raise "Synthetic backend samples are local only." unless Rails.env.development? || Rails.env.test?
 
       ApplicationRecord.transaction do
-        ApplicationRecord.connection.execute("SELECT pg_advisory_xact_lock(hashtextextended('apply:backend-samples:v2', 0))")
+        ApplicationRecord.connection.execute("SELECT pg_advisory_xact_lock(hashtextextended('meta_clinic:backend-samples:v2', 0))")
         roles = create_roles
         %w[A B].map { |label| create_practice(label, roles) }
       end
@@ -83,10 +83,11 @@ module Development
     def self.populate_practice!(practice:, actor:, label:)
       raise "Synthetic backend samples are local only." unless Rails.env.development? || Rails.env.test?
       raise ArgumentError, "The actor must belong to the selected practice." unless actor.clinic_membership&.practice_id == practice.id
+      require_finalized_configuration!(practice)
 
       ApplicationRecord.transaction do
         ApplicationRecord.connection.execute(
-          "SELECT pg_advisory_xact_lock(hashtextextended('apply:backend-samples:practice:#{practice.id}', 0))"
+          "SELECT pg_advisory_xact_lock(hashtextextended('meta_clinic:backend-samples:practice:#{practice.id}', 0))"
         )
         PaperTrail.request(whodunnit: actor.id.to_s,
           controller_info: { causal_id: "synthetic-backend-seed-v2-existing-practice" }) do
@@ -130,9 +131,13 @@ module Development
 
     def self.create_practice(label, roles)
       organization = Organization.find_or_create_by!(name: "#{PREFIX} Organization #{label}")
-      practice = Clinic::Practice.find_or_create_by!(organization: organization, name: "#{PREFIX} Practice #{label}") do |row|
-        row.timezone = "America/Chicago"
+      practice = Clinic::Practice.find_or_initialize_by(organization: organization, name: "#{PREFIX} Practice #{label}")
+      if practice.new_record?
+        practice.timezone = "America/Chicago"
+        practice.initial_configuration_lifecycle_state = "finalized"
+        practice.save!
       end
+      require_finalized_configuration!(practice)
       users = create_users(practice, label, roles)
       actor = users.fetch("admin").first
       inventory_actor = users.fetch("inventory").second
@@ -157,6 +162,13 @@ module Development
       practice
     end
     private_class_method :create_practice
+
+    def self.require_finalized_configuration!(practice)
+      return if practice.active_configuration_version&.finalized?
+
+      raise "Synthetic backend samples require a finalized configuration created with the fixture practice."
+    end
+    private_class_method :require_finalized_configuration!
 
     def self.seed_population_clinicians(practice, actor, label, candidates: [])
       users = [ actor, *candidates ].uniq.first(3)

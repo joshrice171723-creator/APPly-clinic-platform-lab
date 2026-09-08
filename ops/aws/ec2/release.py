@@ -61,7 +61,7 @@ def approve_scan(findings):
 
 
 def deploy(target, image, web_image, generation):
-    response = aws('ssm', 'send-command', '--document-name', 'apply-deploy-release',
+    response = aws('ssm', 'send-command', '--document-name', 'meta_clinic-deploy-release',
                    '--instance-ids', target['instance'], '--timeout-seconds', '60',
                    '--parameters', json.dumps({'image': [image], 'webImage': [web_image], 'generation': [generation]}))
     command_id = response['Command']['CommandId']
@@ -110,7 +110,7 @@ def main():
             scan(stage['repository'], digest)
             receipt['images'][component] = digest
     else:
-        receipt = json.loads(aws('ssm', 'get-parameter', '--name', '/apply/releases/staging')['Parameter']['Value'])
+        receipt = json.loads(aws('ssm', 'get-parameter', '--name', '/meta_clinic/releases/staging')['Parameter']['Value'])
         if receipt.get('format') != 2:
             raise RuntimeError('Staging is not a verified API/web pair; legacy releases cannot be promoted with this tool')
         sha = require(r'[a-f0-9]{40}', receipt['sha'])
@@ -144,7 +144,7 @@ def main():
     receipt['command'] = deploy(target, images['api'], images['web'], generation)
     receipt['generation'] = generation
     receipt['verified_at'] = datetime.now(timezone.utc).isoformat()
-    aws('ssm', 'put-parameter', '--name', f'/apply/releases/{args.environment}', '--type', 'String',
+    aws('ssm', 'put-parameter', '--name', f'/meta_clinic/releases/{args.environment}', '--type', 'String',
         '--overwrite', '--value', json.dumps(receipt))
     print(f'{args.environment} verified: {sha} / API {receipt["images"]["api"]} / web {receipt["images"]["web"]}', flush=True)
     if os.environ.get('GITHUB_STEP_SUMMARY'):
@@ -153,4 +153,5 @@ def main():
 
 
 if __name__ == '__main__':
+    raise SystemExit('META_CLINIC_DISCONNECTED_ENTRYPOINT: cloud execution disabled')
     main()

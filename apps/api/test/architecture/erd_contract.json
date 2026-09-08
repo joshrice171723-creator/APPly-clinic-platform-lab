@@ -8,6 +8,7 @@
     "clinic_clinician_assignments",
     "clinic_clinician_credentials",
     "clinic_clinician_profiles",
+    "clinic_configuration_versions",
     "clinic_conditions",
     "clinic_coverage_versions",
     "clinic_credit_notes",
@@ -20,6 +21,9 @@
     "clinic_encounter_participants",
     "clinic_encounters",
     "clinic_insurance_claims",
+    "clinic_implementation_provision_receipts",
+    "clinic_implementation_site_operation_receipts",
+    "clinic_implementation_targets",
     "clinic_inventory_catalog_events",
     "clinic_inventory_count_approvals",
     "clinic_inventory_counts",
@@ -93,6 +97,42 @@
       "cardinality": "||..o{",
       "child": "clinic_sites",
       "label": "operates"
+    },
+    {
+      "parent": "clinic_practices",
+      "cardinality": "||..|{",
+      "child": "clinic_configuration_versions",
+      "label": "configures"
+    },
+    {
+      "parent": "clinic_practices",
+      "cardinality": "||..o|",
+      "child": "clinic_implementation_targets",
+      "label": "implementation target"
+    },
+    {
+      "parent": "clinic_practices",
+      "cardinality": "||..o{",
+      "child": "clinic_implementation_site_operation_receipts",
+      "label": "scopes implementation site writes"
+    },
+    {
+      "parent": "clinic_implementation_targets",
+      "cardinality": "||..o{",
+      "child": "clinic_implementation_site_operation_receipts",
+      "label": "receipts"
+    },
+    {
+      "parent": "clinic_sites",
+      "cardinality": "||..o{",
+      "child": "clinic_implementation_site_operation_receipts",
+      "label": "records committed implementation writes"
+    },
+    {
+      "parent": "clinic_configuration_versions",
+      "cardinality": "|o..o{",
+      "child": "clinic_appointments",
+      "label": "pins scheduling policy"
     },
     {
       "parent": "clinic_practices",

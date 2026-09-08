@@ -2,7 +2,7 @@ require "test_helper"
 
 class SubscriptionWorkflowTest < ActiveSupport::TestCase
   setup do
-    @practice = Clinic::Practice.create!(name: "Dev Seed Catalog Clinic")
+    @practice = create_operational_practice!(name: "Dev Seed Catalog Clinic")
     @actor = User.create!(email_address: "catalog-admin@example.invalid", password: SecureRandom.hex(20))
     @membership = @practice.memberships.create!(user: @actor)
     grant_permissions!(@membership, "subscription_catalog.read", "subscription_catalog.write", "subscription_catalog.publish", "subscriptions.review", "billing.read", "billing.payment_record")
@@ -178,7 +178,7 @@ class SubscriptionWorkflowTest < ActiveSupport::TestCase
 
   def signed_event(agreement, intent, id:, type: "payment_intent.succeeded", **overrides)
     payload = { id: id, type: type, livemode: false, account: "development:#{@practice.id}",
-      data: { object: { id: "fixture_intent_#{intent.id}", amount: 1260, currency: "usd", metadata: { apply_collection_intent: intent.reference } } } }.merge(overrides)
+      data: { object: { id: "fixture_intent_#{intent.id}", amount: 1260, currency: "usd", metadata: { meta_clinic_collection_intent: intent.reference } } } }.merge(overrides)
     body = JSON.generate(payload)
     secret = "dev-seed-webhook-secret"
     timestamp = Time.current.to_i
@@ -238,7 +238,7 @@ class SubscriptionWorkflowTest < ActiveSupport::TestCase
     intent = pay(agreement)
     assert_raises(ArgumentError) { signed_event(agreement, intent, id: "wrong-account", account: "development:other") }
     assert_raises(ArgumentError) { signed_event(agreement, intent, id: "wrong-mode", livemode: true) }
-    assert_raises(ArgumentError) { signed_event(agreement, intent, id: "wrong-amount", data: { object: { id: "fixture_intent_#{intent.id}", amount: 1, currency: "usd", metadata: { apply_collection_intent: intent.reference } } }) }
+    assert_raises(ArgumentError) { signed_event(agreement, intent, id: "wrong-amount", data: { object: { id: "fixture_intent_#{intent.id}", amount: 1, currency: "usd", metadata: { meta_clinic_collection_intent: intent.reference } } }) }
     assert_empty agreement.invoice.payment_allocations
     signed_event(agreement, intent, id: "verified")
     assert_raises(Clinic::Billing::IngestProcessorEvent::ConflictingEvent) { signed_event(agreement, intent, id: "verified", type: "payment_intent.payment_failed") }

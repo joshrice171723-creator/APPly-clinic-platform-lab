@@ -260,7 +260,7 @@ export function BadgeAdminPage() {
               type="password"
               value={pin}
               onChange={(event) => setPin(event.target.value)}
-              helperText="4–12 digits. APPly stores only a slow hash."
+              helperText="4–12 digits. meta_clinic stores only a slow hash."
               slotProps={{
                 htmlInput: {
                   inputMode: "numeric",

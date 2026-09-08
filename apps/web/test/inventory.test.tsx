@@ -482,7 +482,7 @@ describe("inventory integration", () => {
     expect(groups[1].checkoutGroupId).toBeNull();
   });
 
-  it("keeps every canonical inventory screen on the same APPly-backed surface", () => {
+  it("keeps every canonical inventory screen on the same meta_clinic-backed surface", () => {
     const source = readFileSync(
       "src/features/inventory/InventoryApp.tsx",
       "utf8",

@@ -1,8 +1,8 @@
 module Staging
   class DemoClinic
     EMAIL = "staging-demo-user@example.test".freeze
-    ORGANIZATION_NAME = "APPly Staging Demo Organization [Synthetic]".freeze
-    PRACTICE_NAME = "APPly Staging Demo Clinic [Synthetic]".freeze
+    ORGANIZATION_NAME = "meta_clinic Staging Demo Organization [Synthetic]".freeze
+    PRACTICE_NAME = "meta_clinic Staging Demo Clinic [Synthetic]".freeze
     ROLE_CODE = "staging-demo-clinic-administrator".freeze
     PERMISSIONS = Development::TestClinic::DEFAULT_PERMISSIONS
 
@@ -73,7 +73,7 @@ module Staging
     private_class_method :managed_practice?
 
     def self.lock_demo!
-      ApplicationRecord.connection.execute("SELECT pg_advisory_xact_lock(hashtextextended('apply:staging-demo-clinic:v1', 0))")
+      ApplicationRecord.connection.execute("SELECT pg_advisory_xact_lock(hashtextextended('meta_clinic:staging-demo-clinic:v1', 0))")
     end
     private_class_method :lock_demo!
 

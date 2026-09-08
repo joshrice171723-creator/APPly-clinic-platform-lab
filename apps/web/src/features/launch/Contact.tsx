@@ -50,7 +50,7 @@ export function Contact() {
             />
           </div>
           <p className="form-note">
-            Use fictional details only. Your message is saved to APPly's inquiry
+            Use fictional details only. Your message is saved to meta_clinic's inquiry
             inbox; no email notification is sent yet.
           </p>
         </Form>

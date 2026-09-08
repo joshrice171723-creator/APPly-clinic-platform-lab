@@ -7,7 +7,7 @@ class ReminderExceptionQueueTest < ActionDispatch::IntegrationTest
     @password = SecureRandom.hex(18)
     organization = Organization.create!(name: "Reminder Exception Queue Organization")
     @user = User.create!(email_address: "reminder-exception-queue@example.invalid", password: @password)
-    @practice = Clinic::Practice.create!(name: "Reminder Exception Queue Practice", organization: organization)
+    @practice = create_operational_practice!(name: "Reminder Exception Queue Practice", organization: organization)
     @membership = @practice.memberships.create!(user: @user)
     grant_permissions!(@membership, "reminders.read", "reminders.write", "staff_messaging.read",
       "staff_messaging.send", "staff_messaging.create_conversation", "staff_messaging.transition")
@@ -21,7 +21,7 @@ class ReminderExceptionQueueTest < ActionDispatch::IntegrationTest
     @endpoint = endpoint_for(@practice, @patient, "reminder-patient@example.invalid")
 
     other_user = User.create!(email_address: "reminder-exception-other@example.invalid", password: SecureRandom.hex(18))
-    other_practice = Clinic::Practice.create!(name: "Other Reminder Exception Practice", organization: organization)
+    other_practice = create_operational_practice!(name: "Other Reminder Exception Practice", organization: organization)
     other_membership = other_practice.memberships.create!(user: other_user)
     grant_permissions!(other_membership, "reminders.write")
     other_patient = other_practice.patients.create!(display_name: "Other Reminder Patient", reference: "REMINDER-EXCEPTION-002")

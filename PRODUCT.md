@@ -1,5 +1,14 @@
 # Product
 
+## meta_clinic identity — current authority
+
+meta_clinic is an independent clinic-platform experiment for reusable core
+services and swappable clinic capabilities, including scheduling. This is not
+the original consultancy or its app. Its accounts, databases, services,
+deployment history, business ownership and task tracker do not transfer here.
+The inherited product description below describes the starting code, not an
+accepted business model for this project. Do not reconnect inherited services.
+
 <!-- impeccable:product-schema 1 -->
 
 ## Platform
@@ -8,7 +17,7 @@ web
 
 ## Users
 
-APPly contains two independent products that share a repository and account infrastructure but do not share a product identity.
+meta_clinic contains two independent products that share a repository and account infrastructure but do not share a product identity.
 
 - **Guidance portal:** new healthcare providers progressing from graduation through planning, opening and beginning to operate a clinic. They use a mentoring service, knowledge base and training experience on phones, tablets and computers.
 - **Clinic software:** staff and providers working inside member clinics. Staff are expected to use desktop and tablet devices; computers are required and tablets are a supported operating context. Mobile-phone use is unlikely and is not a primary clinic-design target. Exact clinical roles, permissions and workflows remain subject to workflow and professional review.
@@ -51,11 +60,11 @@ The clinic software centers its operational experience on an explicit, evidence-
 - The portal and clinic are unrelated products and must not be forced into one visual identity.
 - The clinic software should feel clean, crisp and professional, with high readability and no distracting frills.
 - The guidance portal may retain a warmer mentoring and editorial character appropriate to teaching and reassurance.
-- APPly remains a working name; no permanent public brand or trademark conclusion is implied.
+- meta_clinic remains a working name; no permanent public brand or trademark conclusion is implied.
 
 ## Evidence on Hand
 
-- Current product direction and boundaries are recorded in `APPlyVault/`.
+- Current product direction and boundaries are recorded in `meta_clinic_vault/`.
 - The clinic tracking board, appearance tokens, navigation shell and synthetic tests in `apps/web/` are the primary implemented design evidence.
 - The launch portal, knowledge/training foundation and responsive behavior exist in `apps/web/` but are outside the clinic design-system scope.
 - There are no approved real-patient examples, released clinical workflows, completed professional reviews or production clinic acceptance artifacts to use as design proof.

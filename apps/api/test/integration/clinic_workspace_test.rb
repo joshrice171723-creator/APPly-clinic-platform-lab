@@ -658,7 +658,7 @@ class ClinicWorkspaceTest < ActionDispatch::IntegrationTest
     end
     recall_a = build_recall.call("SYN-RECALL-A")
     recall_b = build_recall.call("SYN-RECALL-B")
-    ApplicationRecord.connection.execute("SELECT set_config('apply.inventory_action', 'inventory.hold', true)")
+    ApplicationRecord.connection.execute("SELECT set_config('meta_clinic.inventory_action', 'inventory.hold', true)")
     batch.holds.create!(practice: @practice, actor: @user, recall: recall_a, kind: "recalled", reason: "Synthetic A hold", request_key: SecureRandom.uuid)
 
     wire = Clinic::Inventory::InventoryWire.call(practice: @practice, actor: @user)

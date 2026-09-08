@@ -7,7 +7,7 @@ class InventoryReconciliationTest < ActionDispatch::IntegrationTest
     @headers = { "Origin" => "http://localhost:3000", "REMOTE_ADDR" => "127.0.0.1" }
     password = SecureRandom.hex(20)
     @actor = User.create!(email_address: "reconciliation@example.invalid", password: password)
-    @practice = Clinic::Practice.create!(name: "Reconciliation fixture")
+    @practice = create_operational_practice!(name: "Reconciliation fixture")
     @membership = @practice.memberships.create!(user: @actor)
     grant_permissions!(@membership, "inventory.read", "inventory.receive", "inventory.adjust", "procurement.read", "procurement.approve")
     @location = @practice.inventory_locations.create!(name: "Receiving shelf", kind: "storage")
@@ -53,7 +53,7 @@ class InventoryReconciliationTest < ActionDispatch::IntegrationTest
   end
 
   test "foreign order and receiving permission denial do not post" do
-    other = Clinic::Practice.create!(name: "Other fixture")
+    other = create_operational_practice!(name: "Other fixture")
     other_actor = User.create!(email_address: "other-reconciliation@example.invalid", password: SecureRandom.hex(20))
     other.memberships.create!(user: other_actor)
     foreign = other.inventory_purchase_orders.create!(actor: other_actor, number: "FOREIGN", status: "sent", destination: "Fixture", reason: "Fixture", request_key: SecureRandom.uuid, payload_digest: SecureRandom.hex(32))

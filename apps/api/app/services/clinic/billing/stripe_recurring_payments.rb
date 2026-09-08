@@ -14,7 +14,7 @@ module Clinic
         return unless subscription_id
         subscription = fetch_subscription(subscription_id, connection.account_id, gateway)
         intent = PaymentCollectionIntent.find_by(practice: connection.practice, processor: "stripe", mode: "test",
-          reference: subscription.dig("metadata", "apply_collection_intent"))
+          reference: subscription.dig("metadata", "meta_clinic_collection_intent"))
         return unless intent
         checkout = StripeCheckout.find_by!(practice: connection.practice, collection_intent: intent, account_id: connection.account_id)
         sync(checkout: checkout, actor: connection.connected_by, subscription: subscription,
@@ -66,7 +66,7 @@ module Clinic
         raise StripeGateway::Invalid, "Stripe recurring terms do not match this membership." unless
           terms["renewal"] == "automatic" && subscription["livemode"] == false &&
           (!checkout.subscription_id || subscription["id"] == checkout.subscription_id) &&
-          subscription.dig("metadata", "apply_collection_intent") == checkout.collection_intent.reference &&
+          subscription.dig("metadata", "meta_clinic_collection_intent") == checkout.collection_intent.reference &&
           subscription["application_fee_percent"].to_s.in?(["2.1", "2.10"]) &&
           items.is_a?(Array) && items.one? && subscription.dig("items", "has_more") == false && items.first["quantity"] == 1 &&
           price.is_a?(Hash) && price["unit_amount"] == (checkout.agreement.amount * 100).to_i && price["currency"] == "usd" &&

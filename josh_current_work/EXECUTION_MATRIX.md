@@ -1,15 +1,15 @@
 # Concurrent Capability Execution Matrix
 
-This document defines how to make meaningful progress across the five APPly capability roadmaps without creating shared-file, shared-database, or acceptance conflicts. It is a coordination and sequencing artifact, not a second task register. Shortcut remains authoritative for task ownership and status; the repository, tests, runtime, and audit evidence remain authoritative for implementation and acceptance.
+This document defines how to make meaningful progress across the five meta_clinic capability roadmaps without creating shared-file, shared-database, or acceptance conflicts. It is a coordination and sequencing artifact, not a second task register. current Codex task remains authoritative for task ownership and status; the repository, tests, runtime, and audit evidence remain authoritative for implementation and acceptance.
 
 ## Verified starting point
 
-- Authoritative repository: `C:\Users\joshr\Desktop\Work\APPly`, branch `joshuarice/sc-132/make-inventory-movement-ledger-p`; latest roadmap evidence refresh is `49572d1`, with the inventory/helper commit at `e1b3040` in history.
+- Authoritative repository: `C:\Users\joshr\Desktop\meta-clinic`, branch `joshuarice/sc-132/make-inventory-movement-ledger-p`; latest roadmap evidence refresh is `49572d1`, with the inventory/helper commit at `e1b3040` in history.
 - The working tree is clean at this checkpoint. The approved shared-checkout inventory work is included in that HEAD; no additional inventory diff is waiting to be staged.
-- The migration directory and both checked databases report 65 migrations applied, latest `20260903001400` (`apply_development` and `apply_test`).
+- The migration directory and both checked databases report 65 migrations applied, latest `20260903001400` (`meta_clinic_development` and `meta_clinic_test`).
 - Rails `/up` responds `200` on `127.0.0.1:3001`; the Vite root responds `200` on `127.0.0.1:3000`.
-- The five capability packets and the portal Shortcut story exist under this directory and in Shortcut.
-- Current Shortcut coordination: `sc-96`, `sc-97`, `sc-99`, `sc-102`, and `sc-120` In Review and owned; `sc-129` Done and owned.
+- The five capability packets and the portal current Codex task story exist under this directory and in current Codex task.
+- Current current Codex task coordination: `sc-96`, `sc-97`, `sc-99`, `sc-102`, and `sc-120` In Review and owned; `sc-129` Done and owned.
 
 ## Current checkpoint — 2026-09-04
 
@@ -41,24 +41,24 @@ Do not keep five broad capabilities open as five simultaneous coding projects. T
 
 ### Wave 0 — Shared baseline, serialized by the coordinator
 
-Confirm migration status, service health, branch/worktree state, current Shortcut claims, and the exact shared contract versions. This wave is currently satisfied for the development database, but must be repeated for any task-owned test database. Do not use the shared development database for concurrent mutation tests.
+Confirm migration status, service health, branch/worktree state, current current Codex task claims, and the exact shared contract versions. This wave is currently satisfied for the development database, but must be repeated for any task-owned test database. Do not use the shared development database for concurrent mutation tests.
 
 ### Wave 1 — Completed bounded checkpoints
 
-| Lane | Capability | Shortcut | Bounded outcome | Allowed ownership | Gate |
+| Lane | Capability | current Codex task | Bounded outcome | Allowed ownership | Gate |
 |---|---|---|---|---|---|
 | Build A | Staff messaging | `sc-99` | Inbox/conversation/composer frontend checkpoint is implemented and focused-tested; route wiring and live proof remain separate. | `apps/web/src/features/staff-messaging/` and its focused tests only. | Focused web check passes; live route wiring and narrow-layout observation remain. |
 | Build B | AI scribe | `sc-102` | Reviewer-edit, leave-warning, and server-authorized approval/export gating checkpoint is implemented and focused-tested; route wiring remains separate. | `apps/web/src/features/scribe/` and its focused tests only. | Focused test and typecheck pass; live browser/server integration remains. |
 | Evidence C | Patient reminders | `sc-97` | Rails security verification slice is recorded against a migrated task-owned database. | `apps/api/test/integration/patient_reminders_security_test.rb` only. | 2 runs, 14 assertions pass; delivery/recovery and live mutation evidence remain. |
 
-These three bounded checkpoints are now in Shortcut review. They converted the existing domain slices into focused evidence without resolving the shared-route or live-browser gaps.
+These three bounded checkpoints are now in current Codex task review. They converted the existing domain slices into focused evidence without resolving the shared-route or live-browser gaps.
 
 ### Wave 2 — Current integration and evidence queue
 
 | Capability | Next bounded slice | Dependency | Why it follows Wave 1 |
 |---|---|---|---|
 | Cash-pay billing | Attach the clean isolated full-suite result to `sc-96`, then complete serialized route/context and narrow-layout browser evidence. | `sc-96` is assigned/approved; focused and full isolated Rails checks are green. | Billing’s test blocker is cleared; remaining work is live integration evidence, not another billing mutation slice. |
-| Patient portal | Wire/verify the canonical patient portal route and lifecycle/access browser evidence under `sc-120`. | Patient-portal Shortcut story, lifecycle test, and assigned synthetic-account gate exist. | `/portal` is only launch/onboarding; it cannot substitute for patient-portal evidence. |
+| Patient portal | Wire/verify the canonical patient portal route and lifecycle/access browser evidence under `sc-120`. | Patient-portal current Codex task story, lifecycle test, and assigned synthetic-account gate exist. | `/portal` is only launch/onboarding; it cannot substitute for patient-portal evidence. |
 | Staff messaging + AI scribe | Integrate one visible route at a time, then capture desktop and narrow-layout evidence for the existing focused-tested workspaces. | `sc-99` and `sc-102` are in review; shared `App.tsx` route ownership stays with the coordinator. | Components exist but are not reachable from the current browser navigation. |
 | Patient reminders | Add provider callback signature/replay handling and durable worker/retry recovery as a separate slice after the current security evidence. | Reminder contract plus staff-messaging acknowledgement/escalation event contract. | Delivery reliability is a distinct state machine and should not be mixed into the security test slice. |
 
@@ -89,7 +89,7 @@ The coordinator exclusively owns:
 
 Agents may propose shared-contract changes in their handoff, but they do not edit those files as part of an isolated slice. Integrate shared changes one at a time after checking all affected capability contracts.
 
-Every implementation agent receives one branch or worktree, one bounded Shortcut story, an explicit file allowlist, an exclusion list, a task-owned database when Rails state is involved, and a single focused acceptance command. Never let two agents share a mutable Rails database or live browser session.
+Every implementation agent receives one branch or worktree, one bounded current Codex task story, an explicit file allowlist, an exclusion list, a task-owned database when Rails state is involved, and a single focused acceptance command. Never let two agents share a mutable Rails database or live browser session.
 
 ## Definition of meaningful progress
 
@@ -117,4 +117,4 @@ The next slice is not complete when only a roadmap, mockup, migration, typecheck
 - Browser/live integration evidence remains open for billing, patient portal, staff messaging, and AI scribe; current pages were observed without executing a mutation.
 - No capability is approved for real patient data, production use, HIPAA certification, clinical operations, or external provider execution.
 - Provider credentials, callbacks, durable workers, support/recovery procedures, retention/deletion review, accessibility evidence, and rollback evidence remain capability-specific gates.
-- Shortcut is the coordination/status authority; this file must not be used to infer that an active story is done.
+- current Codex task is the coordination/status authority; this file must not be used to infer that an active story is done.

@@ -4,6 +4,8 @@ module Clinic
 
     def self.authorize!(actor:, practice:, action:, site: nil, subject: nil, any_site: false, at: Current.business_time)
       normalized_action = Ability.normalize_permission(action)
+      require_finalized_for_operational_write!(practice: practice, actor: actor, action: normalized_action)
+      require_enabled_module!(practice: practice, actor: actor, action: normalized_action)
       rule = Ability.rule_for(normalized_action)
       ability = Ability.new(actor, practice: practice, at: at)
       target = subject || Ability.subjects_for(normalized_action).first
@@ -27,6 +29,8 @@ module Clinic
     # each call site and does not make an atomic capability imply another one.
     def self.authorize_with_legacy!(actor:, practice:, action:, legacy_action:, site: nil, any_site: false, at: Current.business_time)
       normalized = Ability.normalize_permission(action)
+      require_finalized_for_operational_write!(practice: practice, actor: actor, action: normalized)
+      require_enabled_module!(practice: practice, actor: actor, action: normalized)
       ability = Ability.new(actor, practice: practice, at: at)
       return ability.membership if ability.allowed_permission?(normalized, site: site, any_site: any_site)
 
@@ -47,5 +51,28 @@ module Clinic
     def self.normalize_action(action)
       Ability.normalize_permission(action)
     end
+
+    def self.require_enabled_module!(practice:, actor:, action:)
+      module_key = Platform::CapabilityRegistry.module_for(action)
+      return if Platform::CapabilityRegistry.enabled?(practice.active_configuration_version, module_key)
+
+      AuditRecorder.record!(practice: practice, actor: actor, action_code: action, outcome: :denied)
+      raise Denied, "This capability is not enabled for the clinic's active profile."
+    end
+    private_class_method :require_enabled_module!
+
+    def self.require_finalized_for_operational_write!(practice:, actor:, action:)
+      return unless Platform::CapabilityRegistry.operational_write?(action)
+      return if practice.operationally_ready?
+
+      AuditRecorder.record!(practice: practice, actor: actor, action_code: action, outcome: :denied)
+      message = if practice.active_configuration_version&.finalized?
+        "Clinic implementation readiness is still pending."
+      else
+        "Clinic setup must be finalized before operational writes are allowed."
+      end
+      raise Denied, message
+    end
+    private_class_method :require_finalized_for_operational_write!
   end
 end

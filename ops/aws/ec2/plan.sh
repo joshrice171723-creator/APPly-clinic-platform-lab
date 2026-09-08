@@ -1,4 +1,6 @@
 #!/bin/bash
+printf '%s\n' 'META_CLINIC_DISCONNECTED_ENTRYPOINT: hosted scripts disabled' >&2
+exit 1
 # Creates an unexecuted change set; never creates the proposed EC2 resources.
 set -euo pipefail
 [ "$#" = 3 ] || [ "$#" = 4 ] || { echo "Usage: bash plan.sh AWS_PROFILE EXPECTED_ACCOUNT_ID us-east-1|us-east-2 [--allow-root]" >&2; exit 2; }
@@ -22,9 +24,9 @@ if identity['Arn'].endswith(':root') and os.environ['ALLOW_ROOT'] != 'true':
 PY
 directory=$(cd "$(dirname "$0")" && pwd)
 aws cloudformation deploy --region "$AWS_REGION" \
-  --stack-name apply-synthetic-staging \
+  --stack-name meta_clinic-synthetic-staging \
   --template-file "$directory/stack.yaml" \
-  --capabilities CAPABILITY_IAM --tags Project=APPly Environment=synthetic-staging \
+  --capabilities CAPABILITY_IAM --tags Project=meta_clinic Environment=synthetic-staging \
   --parameter-overrides InstanceType=t3.micro \
   --no-execute-changeset
 echo 'Review the change set, costs, account and operator access before execution. No stack resources launched.'

@@ -1,5 +1,5 @@
 {
-  "name": "@apply/web",
+  "name": "@meta_clinic/web",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -7,11 +7,13 @@
     "node": ">=24.0.0"
   },
   "scripts": {
-    "dev": "vite --host 127.0.0.1 --port 3000 --strictPort",
+    "dev": "vite --host 127.0.0.1 --port 3100 --strictPort",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "format:check": "prettier --check src test *.json vite.config.ts index.html",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:properties": "vitest run test/properties --maxWorkers=2",
+    "test:properties:explore": "vitest run --config vitest.explorations.config.ts"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -25,6 +27,7 @@
     "@types/node": "26.4.0",
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.5",
+    "fast-check": "4.9.0",
     "prettier": "3.9.6",
     "typescript": "7.0.2",
     "vite": "8.2.2",

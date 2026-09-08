@@ -7,7 +7,7 @@ class ClinicAuditFailureTest < ActionDispatch::IntegrationTest
     @password = SecureRandom.hex(18)
     organization = Organization.create!(name: "Synthetic Audit Failure Organization")
     @user = User.create!(email_address: "audit-failure@example.invalid", password: @password)
-    @practice = Clinic::Practice.create!(name: "Synthetic Audit Failure Practice", organization: organization)
+    @practice = create_operational_practice!(name: "Synthetic Audit Failure Practice", organization: organization)
     @membership = @practice.memberships.create!(user: @user)
     grant_permissions!(@membership, "patients.read", "encounters.write")
     patient = @practice.patients.create!(display_name: "SYN_AuditFailure, Avery", reference: "SYN-AUDIT-FAILURE-001")

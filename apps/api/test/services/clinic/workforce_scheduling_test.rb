@@ -10,7 +10,7 @@ class WorkforceSchedulingTest < ActiveSupport::TestCase
   end
 
   setup do
-    @practice = Clinic::Practice.create!(name: "Workforce schedule test practice", timezone: "America/Chicago")
+    @practice = create_operational_practice!(name: "Workforce schedule test practice", timezone: "America/Chicago")
     @manager = create_employee("manager", @practice)
     @employee = create_employee("employee", @practice)
     @target = create_employee("target", @practice)
@@ -106,7 +106,7 @@ class WorkforceSchedulingTest < ActiveSupport::TestCase
   end
 
   test "tenant mismatch and disabled request flags fail closed" do
-    foreign = Clinic::Practice.create!(name: "Foreign workforce practice")
+    foreign = create_operational_practice!(name: "Foreign workforce practice")
     foreign_site = foreign.sites.create!(code: "OTHER", name: "Other site", status: "active")
     draft = Clinic::Workforce::ScheduleDraft.new(practice: @practice, site: foreign_site,
       created_by_id: @manager.membership.user_id, week_start_on: Date.new(2026, 9, 7), timezone: "UTC", status: "draft")

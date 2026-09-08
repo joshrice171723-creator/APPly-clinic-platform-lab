@@ -1,6 +1,6 @@
 # Clinic subscription implementation evidence — 2026-09-05
 
-This dated record covers sc-246, local development only. Shortcut owns current task status: https://app.shortcut.com/apply-1/story/246. The authoritative checkout is `C:\Users\joshr\Desktop\Work\APPly`, branch `main`, initial commit `856887b229152caeb94b6f2f4155b0247e2fdb03`. Joshua authorized the full local implementation and explicitly approved reconciling overlapping sc-95/sc-146 shared-file claims; their unfinished acceptance work was preserved.
+This dated record covers sc-246, local development only. current Codex task owns current task status: #246. The authoritative checkout is `C:\Users\joshr\Desktop\meta-clinic`, branch `main`, initial commit `856887b229152caeb94b6f2f4155b0247e2fdb03`. Joshua authorized the full local implementation and explicitly approved reconciling overlapping sc-95/sc-146 shared-file claims; their unfinished acceptance work was preserved.
 
 ## Implemented contracts
 
@@ -19,7 +19,7 @@ This dated record covers sc-246, local development only. Shortcut owns current t
 
 The existing development database received only the additive migration. No existing database was reset or dropped. The pre-existing dirty canonical schema was copied before work; only new subscription objects and the receipt constraint were committed. Unrelated schema changes and the existing API-client/inventory-CSS changes remain outside this task's commits.
 
-`bin/verify-subscriptions` creates two uniquely named `apply_subscription_verify_*` databases, checks fresh migration, empty rollback and reapply, runs independent-connection purchase/payment/refund races, backs up and restores populated records, and removes exactly those generated databases. For populated real deployments, rollback is not an approved workflow: restore a pre-change backup into a separate verified target or use a forward migration. Removing the receipt constraint extension after subscription receipts exist is expected to reject rollback.
+`bin/verify-subscriptions` creates two uniquely named `meta_clinic_subscription_verify_*` databases, checks fresh migration, empty rollback and reapply, runs independent-connection purchase/payment/refund races, backs up and restores populated records, and removes exactly those generated databases. For populated real deployments, rollback is not an approved workflow: restore a pre-change backup into a separate verified target or use a forward migration. Removing the receipt constraint extension after subscription receipts exist is expected to reject rollback.
 
 ## Evidence planes
 
@@ -92,7 +92,7 @@ Browser verification found and corrected a stale-summary issue: subscription mut
 ### Executed checks
 
 - `ruby bin/postgres exec bin/rails test test/services/clinic/subscription_workflow_test.rb test/integration/subscription_portal_test.rb`: expanded service/HTTP pass, 14 tests / 104 assertions at that checkpoint.
-- `ruby bin/postgres exec bin/rails test test/integration/subscription_portal_test.rb test/integration/patient_portal_test.rb test/services/development/subscription_patient_test.rb test/services/clinic/billing/payment_collection_boundary_test.rb`, with `RAILS_ENV=test` and `APPLY_TEST_DATABASE=apply_sc246_test`: final combined pass, 16 tests / 139 assertions, zero failures/errors/skips. Covers foreign-practice and another same-practice patient's payment/receipt denial, existing portal/payment boundaries, and targeted fixture repeatability/disabled-account rejection.
+- `ruby bin/postgres exec bin/rails test test/integration/subscription_portal_test.rb test/integration/patient_portal_test.rb test/services/development/subscription_patient_test.rb test/services/clinic/billing/payment_collection_boundary_test.rb`, with `RAILS_ENV=test` and `META_CLINIC_TEST_DATABASE=meta_clinic_sc246_test`: final combined pass, 16 tests / 139 assertions, zero failures/errors/skips. Covers foreign-practice and another same-practice patient's payment/receipt denial, existing portal/payment boundaries, and targeted fixture repeatability/disabled-account rejection.
 - `ruby bin/postgres exec bin/verify-subscriptions`: passed fresh migrations, empty rollback/reapply, duplicate checkout/payment intent/event/refund races using separate connections, populated backup/restore, and immutable restored history. Exactly the two generated databases were removed.
 - `ruby bin/postgres exec bin/verify-backend`: passed the existing independent-connection and restricted-runtime-role checks.
 - `npm test -- --run`: final frontend suite passed 179 tests across 17 files, including three added subscription presentation checks.
@@ -103,9 +103,9 @@ Browser verification found and corrected a stale-summary issue: subscription mut
 
 ### Database separation
 
-The initial additive migration and catalog/purchase UI walkthrough used `apply_development`; no reset/drop occurred. On Joshua's request to check agent collisions, the sc-246 API on 3101 was stopped, a read-only custom dump was saved under this task's `work/`, and it was restored into the newly created `apply_subscription_browser_90673ca9`. The API was restarted with `APPLY_DEVELOPMENT_DATABASE` pointing to that exact database; Vite uses 3100 and proxies to 3101. Subsequent browser payment/recovery writes are isolated there. A direct query after reconciliation showed four subscription events in the isolated database and only the original purchase event in `apply_development`.
+The initial additive migration and catalog/purchase UI walkthrough used `meta_clinic_development`; no reset/drop occurred. On Joshua's request to check agent collisions, the sc-246 API on 3101 was stopped, a read-only custom dump was saved under this task's `work/`, and it was restored into the newly created `meta_clinic_subscription_browser_90673ca9`. The API was restarted with `META_CLINIC_DEVELOPMENT_DATABASE` pointing to that exact database; Vite uses 3100 and proxies to 3101. Subsequent browser payment/recovery writes are isolated there. A direct query after reconciliation showed four subscription events in the isolated database and only the original purchase event in `meta_clinic_development`.
 
-Tests use `apply_sc246_test` or generated subscription scratch databases. The other active inventory task was observed in `APPly-inventory-program` on `codex/sc-253/inventory-program`, with distinct inventory test databases. There was no observed cross-agent same-table test write. Both tasks still share the Docker PostgreSQL server and host CPU/memory; Docker alone does not assign an agent-specific database. No unrelated process was stopped.
+Tests use `meta_clinic_sc246_test` or generated subscription scratch databases. The other active inventory task was observed in `meta_clinic-inventory-program` on `codex/sc-253/inventory-program`, with distinct inventory test databases. There was no observed cross-agent same-table test write. Both tasks still share the Docker PostgreSQL server and host CPU/memory; Docker alone does not assign an agent-specific database. No unrelated process was stopped.
 
 ### Browser evidence
 
@@ -119,7 +119,7 @@ The clinic operator issued a full USD 75.25 fixture refund through the UI. The s
 
 The last root HTTP verifier retry again failed during process startup with `Net::OpenTimeout` after fixture setup; generated scratch databases and child processes were removed. The source command is not marked passing and no startup guard was weakened. The connected subscription journey was independently exercised in the browser. Final `python bin/verify-agent-harness` passed 30 documents, 7 skills and 9 commands.
 
-The isolated 3100 frontend / 3101 API and `apply_subscription_browser_90673ca9` database are retained for local review. The original development database retains its original draft/published catalog and pending-purchase dev seed data; later payment and refund records are in the isolated database only. Shared default services and the other agent's worktree/database were left alone.
+The isolated 3100 frontend / 3101 API and `meta_clinic_subscription_browser_90673ca9` database are retained for local review. The original development database retains its original draft/published catalog and pending-purchase dev seed data; later payment and refund records are in the isolated database only. Shared default services and the other agent's worktree/database were left alone.
 
 ### Second-slice file map
 

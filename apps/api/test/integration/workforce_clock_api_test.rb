@@ -5,7 +5,7 @@ class WorkforceClockApiTest < ActionDispatch::IntegrationTest
     Rails.cache.clear
     host! "localhost:3000"
     @headers = { "Origin" => "http://localhost:3000", "REMOTE_ADDR" => "127.0.0.1" }
-    practice = Clinic::Practice.create!(name: "Clock API Clinic", timezone: "UTC")
+    practice = create_operational_practice!(name: "Clock API Clinic", timezone: "UTC")
     manager = User.create!(email_address: "clock-api-manager-#{SecureRandom.hex(5)}@example.invalid", password: "Manager-password-123!")
     manager_membership = Clinic::Membership.create!(practice: practice, user: manager)
     employee = User.create!(email_address: "clock-api-employee-#{SecureRandom.hex(5)}@example.invalid", password: "Employee-password-123!")

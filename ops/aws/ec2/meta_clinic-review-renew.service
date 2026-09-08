@@ -1,0 +1,9 @@
+[Unit]
+Description=Renew meta_clinic staging IP certificate and reload nginx
+After=network-online.target nginx.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+UMask=0077
+ExecStart=/opt/meta_clinic-certbot/bin/certbot renew --cert-name meta_clinic-staging-review --quiet --deploy-hook /usr/local/sbin/meta_clinic-review-cert-reload

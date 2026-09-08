@@ -9,7 +9,7 @@ module Development
     PROFILES = {
       "administrator" => {
         label: "Administrator",
-        description: "Administrator UI label; unrestricted local clinic workspace plus the APPly inquiry inbox.",
+        description: "Administrator UI label; unrestricted local clinic workspace plus the meta_clinic inquiry inbox.",
         admin: true,
         # Omni authorization is deliberately overridden in Ability. Keep the
         # original immutable role definition stable when new permissions are added.

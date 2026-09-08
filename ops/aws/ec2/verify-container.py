@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+if __name__ == '__main__':
+    raise SystemExit('META_CLINIC_DISCONNECTED_ENTRYPOINT: hosted execution disabled')
 """Test a local Linux image with disposable synthetic volumes; never contacts AWS."""
 import argparse
 import json
@@ -16,7 +18,7 @@ parser.add_argument('--web-image', required=True, help='Separately built static 
 parser.add_argument('--environment', choices=['staging', 'production'], default='production')
 args = parser.parse_args()
 root = Path(__file__).resolve().parent
-prefix = 'apply-check-' + secrets.token_hex(6)
+prefix = 'meta_clinic-check-' + secrets.token_hex(6)
 app, web, proxy = prefix + '-api', prefix + '-web', prefix + '-tls'
 volume, restore = prefix + '-data', prefix + '-restore'
 database, restored_database, network = prefix + '-postgres', prefix + '-restored', prefix + '-network'
@@ -24,7 +26,7 @@ env = os.environ.copy()
 runtime = {
     'RAILS_ENV': 'production', 'APP_SITE_ORIGIN': 'https://localhost:8443',
     'APP_DEPLOYMENT_ENV': args.environment,
-    'PGHOST': database, 'PGPORT': '5432', 'PGDATABASE': 'apply', 'PGUSER': 'apply_runtime', 'PGPASSWORD': secrets.token_hex(32),
+    'PGHOST': database, 'PGPORT': '5432', 'PGDATABASE': 'meta_clinic', 'PGUSER': 'meta_clinic_runtime', 'PGPASSWORD': secrets.token_hex(32),
     'APP_DEVELOPMENT_LOGIN': '1',  # Deliberately wrong flag: production must still deny.
     'RAILS_MAX_THREADS': '3', 'WEB_CONCURRENCY': '0', 'PORT': '3001', 'RAILS_LOG_LEVEL': 'warn',
 }
@@ -33,7 +35,7 @@ for key in ['SECRET_KEY_BASE', 'ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY',
     runtime[key] = secrets.token_hex(32)
 env.update(runtime)
 owner_password = secrets.token_hex(32)
-env.update(POSTGRES_PASSWORD=owner_password, POSTGRES_USER="apply_owner", POSTGRES_DB="apply")
+env.update(POSTGRES_PASSWORD=owner_password, POSTGRES_USER="meta_clinic_owner", POSTGRES_DB="meta_clinic")
 
 
 def run(*command, check=True, data=None):
@@ -62,8 +64,8 @@ with tempfile.TemporaryDirectory(prefix=prefix) as scratch:
     (tls / 'localhost.key').chmod(0o600)
     proxy_config = Path(scratch) / 'nginx.conf'
     proxy_config.write_text((root / 'nginx.conf').read_text()
-        .replace('include /etc/apply/upstreams/api.conf;', 'server 127.0.0.1:3001;')
-        .replace('include /etc/apply/upstreams/web.conf;', 'server 127.0.0.1:8080;'))
+        .replace('include /etc/meta_clinic/upstreams/api.conf;', 'server 127.0.0.1:3001;')
+        .replace('include /etc/meta_clinic/upstreams/web.conf;', 'server 127.0.0.1:8080;'))
     try:
         run('docker', 'network', 'create', '--internal', network)
         for name, data_volume in [(database, volume), (restored_database, restore)]:
@@ -72,23 +74,23 @@ with tempfile.TemporaryDirectory(prefix=prefix) as scratch:
                 '-v', data_volume + ':/var/lib/postgresql', '-e', 'POSTGRES_PASSWORD', '-e', 'POSTGRES_USER', '-e', 'POSTGRES_DB',
                 '--memory', '256m', '--memory-swap', '256m', 'postgres:18.6', '-c', 'shared_buffers=64MB', '-c', 'max_connections=20')
             for _ in range(60):
-                if run('docker', 'exec', name, 'pg_isready', '-U', 'apply_owner', '-d', 'apply', check=False).endswith('accepting connections'):
+                if run('docker', 'exec', name, 'pg_isready', '-U', 'meta_clinic_owner', '-d', 'meta_clinic', check=False).endswith('accepting connections'):
                     break
                 time.sleep(1)
             else:
                 raise RuntimeError('PostgreSQL readiness failed')
 
         def sql(name, text):
-            return run('docker', 'exec', '-i', name, 'psql', '-X', '-v', 'ON_ERROR_STOP=1', '-U', 'apply_owner', '-d', 'apply', data=text)
+            return run('docker', 'exec', '-i', name, 'psql', '-X', '-v', 'ON_ERROR_STOP=1', '-U', 'meta_clinic_owner', '-d', 'meta_clinic', data=text)
 
         def grants(name):
             # Generated values exist only in subprocess input, never command args/logs.
-            sql(name, "CREATE ROLE apply_runtime LOGIN PASSWORD '" + runtime['PGPASSWORD'] + "';")
+            sql(name, "CREATE ROLE meta_clinic_runtime LOGIN PASSWORD '" + runtime['PGPASSWORD'] + "';")
             sql(name, (root.parents[2] / 'apps/api/db/runtime_privileges.sql').read_text())
 
-        env.update(PGUSER='apply_owner', PGPASSWORD=owner_password)
+        env.update(PGUSER='meta_clinic_owner', PGPASSWORD=owner_password)
         run('docker', 'run', '--rm', *options(volume), args.image, './bin/rails', 'db:migrate', 'db:seed')
-        env.update(PGUSER='apply_runtime', PGPASSWORD=runtime['PGPASSWORD'])
+        env.update(PGUSER='meta_clinic_runtime', PGPASSWORD=runtime['PGPASSWORD'])
         grants(database)
 
         def start():
@@ -99,7 +101,7 @@ with tempfile.TemporaryDirectory(prefix=prefix) as scratch:
                 '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges:true', args.web_image)
             run('docker', 'run', '-d', '--name', proxy, '--network', 'container:' + app,
                 '-v', f'{proxy_config}:/etc/nginx/nginx.conf:ro',
-                '-v', f'{tls}:/etc/apply/tls:ro', 'nginx:stable-alpine')
+                '-v', f'{tls}:/etc/meta_clinic/tls:ro', 'nginx:stable-alpine')
             for _ in range(45):
                 status = request('/up')
                 if status == '200':
@@ -155,14 +157,14 @@ with tempfile.TemporaryDirectory(prefix=prefix) as scratch:
         run('docker', 'rm', '-f', proxy, web, app)
         start()
         run('docker', 'exec', app, './bin/rails', 'runner', check_record)
-        dump = subprocess.run(['docker', 'exec', database, 'pg_dump', '-U', 'apply_owner', '-d', 'apply', '--format=custom', '--no-owner', '--no-acl'], capture_output=True, check=True).stdout
-        result = subprocess.run(['docker', 'exec', '-i', restored_database, 'pg_restore', '-U', 'apply_owner', '-d', 'apply', '--exit-on-error', '--single-transaction', '--no-owner', '--no-acl'], input=dump, capture_output=True)
+        dump = subprocess.run(['docker', 'exec', database, 'pg_dump', '-U', 'meta_clinic_owner', '-d', 'meta_clinic', '--format=custom', '--no-owner', '--no-acl'], capture_output=True, check=True).stdout
+        result = subprocess.run(['docker', 'exec', '-i', restored_database, 'pg_restore', '-U', 'meta_clinic_owner', '-d', 'meta_clinic', '--exit-on-error', '--single-transaction', '--no-owner', '--no-acl'], input=dump, capture_output=True)
         assert result.returncode == 0, 'PostgreSQL restore failed; raw output suppressed'
         grants(restored_database)
         env['PGHOST'] = restored_database
         run('docker', 'run', '--rm', *options(restore), args.image, './bin/rails', 'runner', check_record)
         run('docker', 'run', '--rm', *options(restore), args.image, './bin/rails', 'runner',
-            "c=ApplicationRecord.connection; raise unless c.select_value('SELECT current_user')=='apply_runtime'; "
+            "c=ApplicationRecord.connection; raise unless c.select_value('SELECT current_user')=='meta_clinic_runtime'; "
             "raise if c.select_value(\"SELECT has_table_privilege(current_user,'contact_messages','TRUNCATE')\"); "
             "raise if c.select_value(\"SELECT has_schema_privilege(current_user,'public','CREATE')\")")
         print('Container recreation, separate PostgreSQL restore/decryption and restricted runtime role passed.', flush=True)

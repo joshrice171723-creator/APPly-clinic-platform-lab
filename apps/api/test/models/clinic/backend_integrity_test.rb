@@ -2,8 +2,8 @@ require "test_helper"
 
 class BackendIntegrityTest < ActiveSupport::TestCase
   setup do
-    @practice = Clinic::Practice.create!(name: "Synthetic Integrity")
-    @other = Clinic::Practice.create!(name: "Synthetic Other")
+    @practice = create_operational_practice!(name: "Synthetic Integrity")
+    @other = create_operational_practice!(name: "Synthetic Other")
     @user = User.create!(email_address: "integrity@example.invalid", password: SecureRandom.hex(20))
     @membership = @practice.memberships.create!(user: @user)
     grant_permissions!(@membership, *Development::TestClinic::DEFAULT_PERMISSIONS)

@@ -4,7 +4,7 @@
 
 ## Status and authority
 
-Implementation was authorized on 2026-09-06 and is in progress. The [implementation handoff](AGENT_IMPLEMENTATION_HANDOFF.md) records actual commits, verification and remaining gates; planning requirements below are not evidence of completion. Shortcut owns mutable task state. The original source map was based on `38547aff18e9` and rechecked at `ddbeb076904f`; implementation began from `5d2025c`.
+Implementation was authorized on 2026-09-06 and is in progress. The [implementation handoff](AGENT_IMPLEMENTATION_HANDOFF.md) records actual commits, verification and remaining gates; planning requirements below are not evidence of completion. current Codex task owns mutable task state. The original source map was based on `38547aff18e9` and rechecked at `ddbeb076904f`; implementation began from `5d2025c`.
 
 ## Objective and actors
 
@@ -30,17 +30,17 @@ Existing site operating hours and hour exceptions describe facility opening time
 
 ## End-to-end milestones
 
-| Order | Outcome | Shortcut outcome | Completion boundary |
+| Order | Outcome | current Codex task outcome | Completion boundary |
 | --- | --- | --- | --- |
-| 1 | Employment identity, site eligibility, and effective settings | [sc382](https://app.shortcut.com/apply-1/story/382) | An administrator links one directory member to one same-practice active membership, assigns allowed sites, sets practice defaults/site overrides, and can inactivate workforce access without silently mutating the global account. |
-| 2 | Badge and kiosk clock | [sc383](https://app.shortcut.com/apply-1/story/383) | A manager issues/revokes a printable random badge; an enrolled site kiosk resolves badge + optional PIN through a one-use challenge and persists one valid punch transition. |
-| 3 | Timecards and corrections | [sc384](https://app.shortcut.com/apply-1/story/384) | Employees/managers can read calculated periods; corrections preserve raw punches, require reason/provenance, follow approval policy, and freeze approved/exported versions. |
-| 4 | Schedule templates and publication | [sc385](https://app.shortcut.com/apply-1/story/385) | A manager creates templates and draft shifts, validates overlaps/site eligibility, publishes an immutable schedule version, and employees see only authorized published shifts. |
-| 5 | Optional employee requests | [sc386](https://app.shortcut.com/apply-1/story/386) | Enabled sites support availability changes, time-off, and shift swaps with explicit submit/approve/deny/cancel transitions and no direct schedule mutation. |
-| 6 | Optional payroll export | [sc387](https://app.shortcut.com/apply-1/story/387) | An authorized operator configures a bounded mapping, previews, creates an immutable export version from approved timecards, and records delivery/download outcome. |
-| 7 | Integrated evidence | [sc388](https://app.shortcut.com/apply-1/story/388) | Future audit evidence demonstrates tenant/site isolation, concurrency, retries, time-zone boundaries, kiosk containment, corrections, publication, and export reproducibility. |
+| 1 | Employment identity, site eligibility, and effective settings | [sc382](#382) | An administrator links one directory member to one same-practice active membership, assigns allowed sites, sets practice defaults/site overrides, and can inactivate workforce access without silently mutating the global account. |
+| 2 | Badge and kiosk clock | [sc383](#383) | A manager issues/revokes a printable random badge; an enrolled site kiosk resolves badge + optional PIN through a one-use challenge and persists one valid punch transition. |
+| 3 | Timecards and corrections | [sc384](#384) | Employees/managers can read calculated periods; corrections preserve raw punches, require reason/provenance, follow approval policy, and freeze approved/exported versions. |
+| 4 | Schedule templates and publication | [sc385](#385) | A manager creates templates and draft shifts, validates overlaps/site eligibility, publishes an immutable schedule version, and employees see only authorized published shifts. |
+| 5 | Optional employee requests | [sc386](#386) | Enabled sites support availability changes, time-off, and shift swaps with explicit submit/approve/deny/cancel transitions and no direct schedule mutation. |
+| 6 | Optional payroll export | [sc387](#387) | An authorized operator configures a bounded mapping, previews, creates an immutable export version from approved timecards, and records delivery/download outcome. |
+| 7 | Integrated evidence | [sc388](#388) | Future audit evidence demonstrates tenant/site isolation, concurrency, retries, time-zone boundaries, kiosk containment, corrections, publication, and export reproducibility. |
 
-The packet itself is covered by planning story [sc379](https://app.shortcut.com/apply-1/story/379). Dependencies are technical ordering, not a duplicate status register.
+The packet itself is covered by planning story [sc379](#379). Dependencies are technical ordering, not a duplicate status register.
 
 ## State ownership and critical invariants
 

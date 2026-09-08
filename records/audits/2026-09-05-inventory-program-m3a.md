@@ -1,8 +1,8 @@
 # Inventory M3a: bounded searchable activity reads
 
 Date: 2026-09-05. Base: `60c79a711c5eceb658941f96bef3dafba402ea0e`.
-Worktree: `C:/Users/joshr/Desktop/Work/APPly-inventory-program`.
-Branch: `codex/sc-253/inventory-program`. Claim and exact commit: [sc-275](https://app.shortcut.com/apply-1/story/275).
+Worktree: `C:/Users/joshr/Desktop/meta-clinic-inventory-program`.
+Branch: `codex/sc-253/inventory-program`. Claim and exact commit: [sc-275](https://unconfigured.invalid/meta_clinic/local-task/story/275).
 
 This is the first cohesive screen-specific read slice following [M2 completion](2026-09-05-inventory-program-m2c.md). The [original audit](2026-09-05-inventory-program-audit.md) contains rankings and dependencies for all ten improvements. M3 remains broader than this ledger slice.
 

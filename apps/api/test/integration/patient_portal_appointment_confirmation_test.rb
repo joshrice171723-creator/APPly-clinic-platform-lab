@@ -132,7 +132,7 @@ class PatientPortalAppointmentConfirmationTest < ActionDispatch::IntegrationTest
     }, headers: csrf_headers, as: :json
     assert_response :not_found
 
-    foreign_practice = Clinic::Practice.create!(
+    foreign_practice = create_operational_practice!(
       name: "Foreign Confirmation Practice",
       organization: @practice.organization
     )
