@@ -1,4 +1,30 @@
-# APPly repository agent contract
+# Meta-clinic repository boundary
+
+This is `joshrice171723-creator/APPly-clinic-platform-lab` in
+`C:\Users\joshr\Desktop\meta-clinic`. The founder's 2026-09-07 isolation
+instruction overrides inherited coordination, hosting, and integration rules.
+
+- Only write remotely to `joshrice171723-creator/APPly-clinic-platform-lab`.
+- `Fibrodysplasia/APPly` is read-only: no pushes, API commits, branches, PRs,
+  issues, settings changes, or task data. Commit locally in this repository.
+- Do not use APPly's Shortcut Agent Workspace or inherited external services.
+  Its Story-claim rules do not apply here. Coordinate in this task or the
+  destination repository; inspect local status and overlapping work first.
+- Use the destination-scoped deploy key. Never enable shared credentials,
+  HTTPS writes, alternate push targets, or bypass Git guards. Explicitly name
+  the destination for authorized GitHub API calls; shared CLI/MCP access has
+  broader permissions and must never write upstream.
+- Upstream authentication awaits a verified read-only credential. Do not
+  substitute the shared account login.
+- Keep Actions disabled. Do not run inherited deployment scripts. Before any
+  app/database/test/seed startup, verify isolated databases, ports, containers,
+  and local provider settings. Never reuse APPly resources or credentials.
+- Preserve this boundary during merges. [META-CLINIC.md](META-CLINIC.md)
+  explains controls, remaining setup, and the one-way update procedure.
+
+The inherited contract remains applicable subject to this boundary.
+
+# Inherited APPly repository agent contract
 
 These instructions apply to the whole repository. APPly combines business planning with wholly synthetic application development; it is not an approved patient-record or confidential-applicant workspace.
 

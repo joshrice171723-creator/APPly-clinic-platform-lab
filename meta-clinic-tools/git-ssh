@@ -1,0 +1,27 @@
+#!/bin/sh
+set -eu
+
+# Git may supply this protocol negotiation option before its host/command.
+if [ "${1-}" = '-o' ] && [ "${2-}" = 'SendEnv=GIT_PROTOCOL' ]; then
+  shift 2
+fi
+
+if [ "$#" -ne 2 ] || [ "$1" != 'git@github.com' ]; then
+  printf '%s\n' 'BLOCKED: unexpected SSH invocation in meta-clinic.' >&2
+  exit 1
+fi
+
+case "$2" in
+  "git-upload-pack 'joshrice171723-creator/APPly-clinic-platform-lab.git'"|\
+  "git-receive-pack 'joshrice171723-creator/APPly-clinic-platform-lab.git'") ;;
+  *)
+    printf '%s\n' 'BLOCKED: SSH access is restricted to the personal meta-clinic repository.' >&2
+    exit 1
+    ;;
+esac
+
+exec 'C:/Windows/System32/OpenSSH/ssh.exe' -F NUL \
+  -o IdentitiesOnly=yes -o IdentityAgent=none -o BatchMode=yes \
+  -o PasswordAuthentication=no -o KbdInteractiveAuthentication=no \
+  -o StrictHostKeyChecking=yes \
+  -i C:/Users/joshr/.ssh/meta-clinic-origin-ed25519 "$@"

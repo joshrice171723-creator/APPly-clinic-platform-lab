@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+
+# Reject every destination except the dedicated personal repository.
+case "${2-}" in
+  git@github.com:joshrice171723-creator/APPly-clinic-platform-lab.git) ;;
+  *)
+    printf '%s\n' 'BLOCKED: meta-clinic may push only to its personal origin repository.' >&2
+    exit 1
+    ;;
+esac
+
+expected='git@github.com:joshrice171723-creator/APPly-clinic-platform-lab.git'
+actual=$(git remote get-url --push --all origin)
+if [ "$actual" != "$expected" ]; then
+  printf '%s\n' 'BLOCKED: origin push destinations no longer match the allowlist.' >&2
+  exit 1
+fi
